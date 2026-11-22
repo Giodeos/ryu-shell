@@ -1,0 +1,23 @@
+# KDE
+.directory
+
+# Editores
+.vscode/
+.idea/
+*.swp
+*~
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Cachés y temporales
+.cache/
+*.log
+*.tmp
+*.bak
+__pycache__/
+
+# Colores generados por matugen en cada equipo
+generated/
+

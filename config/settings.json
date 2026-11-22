@@ -1,0 +1,43 @@
+{
+  "appearance": {
+    "matugenScheme": "vibrant",
+    "surfaceStyle": "glass",
+    "motif": "ryu",
+    "barTintPercent": 30,
+    "clockFullColor": false,
+    "blur": "medium",
+    "performanceMode": "auto"
+  },
+  "fonts": {
+    "ui": "Space Grotesk",
+    "clock": "Outfit",
+    "icons": "Symbols Nerd Font",
+    "titleDragon": "Cinzel",
+    "titlePacman": "Press Start 2P"
+  },
+  "clock": {
+    "style": "2",
+    "format": "12h",
+    "leadingZero": true,
+    "suffix": "a.m.",
+    "suffixPosition": "baseline",
+    "dayCase": "Dom",
+    "showYear": false,
+    "clickShowsLongDate": true
+  },
+  "bar": {
+    "height": 45,
+    "motifIconSize": 26,
+    "systemIconSize": 18
+  },
+  "sizes": {
+    "trayIcon": 18,
+    "panelIcon": 22,
+    "launcherIcon": 48,
+    "dockIcon": 48
+  },
+  "monitors": {
+    "DP-3": { "scale": 1.0 },
+    "HDMI-A-1": { "scale": 1.25 }
+  }
+}
