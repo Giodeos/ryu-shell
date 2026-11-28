@@ -1,0 +1,239 @@
+pragma Singleton
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// ============================================================
+//  Ryu Shell · Tema central
+//  Colores (matugen + respaldo Obsidiana), fuentes, medidas,
+//  radios, espaciado y animaciones. Todo sale de aquí.
+//  Uso:  import qs.theme   →   Theme.primary, Theme.font.ui …
+// ============================================================
+
+Singleton {
+    id: root
+
+    // ---------- Rutas ----------
+    readonly property string colorsPath: Quickshell.env("HOME") + "/.config/ryu-shell/colors.json"
+    readonly property string settingsPath: Quickshell.shellDir + "/config/settings.json"
+
+    // ---------- Ajustes (settings.json) ----------
+    FileView {
+        id: settingsFile
+        path: root.settingsPath
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+
+        JsonAdapter {
+            id: settings
+
+            property JsonObject appearance: JsonObject {
+                property string matugenScheme: "vibrant"
+                property string surfaceStyle: "glass"      // glass | modern | transparent
+                property string motif: "ryu"               // ryu | pacman | dragon
+                property int barTintPercent: 30
+                property bool clockFullColor: false
+                property string blur: "medium"
+                property string performanceMode: "auto"
+            }
+
+            property JsonObject fonts: JsonObject {
+                property string ui: "Space Grotesk"
+                property string clock: "Outfit"
+                property string icons: "Symbols Nerd Font"
+                property string titleDragon: "Cinzel"
+                property string titlePacman: "Press Start 2P"
+            }
+
+            property JsonObject bar: JsonObject {
+                property int height: 45
+                property int motifIconSize: 26
+                property int systemIconSize: 18
+            }
+
+            property JsonObject sizes: JsonObject {
+                property int trayIcon: 18
+                property int panelIcon: 22
+                property int launcherIcon: 48
+                property int dockIcon: 48
+            }
+        }
+    }
+
+    // ---------- Colores de matugen (colors.json) ----------
+    // Si el archivo no existe o falla, quedan los valores de
+    // respaldo "Obsidiana" (violeta / cian).
+    FileView {
+        id: colorsFile
+        path: root.colorsPath
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+
+        JsonAdapter {
+            id: mat
+            property string primary: "#C77DFF"
+            property string primaryText: "#2A0A45"
+            property string primaryContainer: "#4B1D72"
+            property string primaryContainerText: "#F0DBFF"
+            property string secondary: "#22D3EE"
+            property string secondaryText: "#00363F"
+            property string secondaryContainer: "#004E5A"
+            property string tertiary: "#F0A8D0"
+            property string tertiaryText: "#4A1035"
+            property string error: "#FFB4AB"
+            property string errorText: "#690005"
+            property string background: "#121016"
+            property string backgroundText: "#E7E0EB"
+            property string surface: "#121016"
+            property string surfaceDim: "#121016"
+            property string surfaceContainerLow: "#1A171F"
+            property string surfaceContainer: "#1E1B23"
+            property string surfaceContainerHigh: "#29252E"
+            property string surfaceContainerHighest: "#343039"
+            property string surfaceText: "#E7E0EB"
+            property string surfaceVariantText: "#CBC3D2"
+            property string outline: "#958E9C"
+            property string outlineVariant: "#4A4550"
+            property string shadow: "#000000"
+        }
+    }
+
+    // ---------- Paleta pública (animada al cambiar wallpaper) ----------
+    property color primary: mat.primary
+    property color primaryText: mat.primaryText
+    property color primaryContainer: mat.primaryContainer
+    property color primaryContainerText: mat.primaryContainerText
+    property color secondary: mat.secondary
+    property color secondaryText: mat.secondaryText
+    property color secondaryContainer: mat.secondaryContainer
+    property color tertiary: mat.tertiary
+    property color tertiaryText: mat.tertiaryText
+    property color error: mat.error
+    property color errorText: mat.errorText
+    property color background: mat.background
+    property color backgroundText: mat.backgroundText
+    property color surface: mat.surface
+    property color surfaceDim: mat.surfaceDim
+    property color surfaceContainerLow: mat.surfaceContainerLow
+    property color surfaceContainer: mat.surfaceContainer
+    property color surfaceContainerHigh: mat.surfaceContainerHigh
+    property color surfaceContainerHighest: mat.surfaceContainerHighest
+    property color surfaceText: mat.surfaceText
+    property color surfaceVariantText: mat.surfaceVariantText
+    property color outline: mat.outline
+    property color outlineVariant: mat.outlineVariant
+    property color shadow: mat.shadow
+
+    Behavior on primary { ColorAnimation { duration: root.anim.slow; easing.type: root.anim.easing } }
+    Behavior on secondary { ColorAnimation { duration: root.anim.slow; easing.type: root.anim.easing } }
+    Behavior on tertiary { ColorAnimation { duration: root.anim.slow; easing.type: root.anim.easing } }
+    Behavior on background { ColorAnimation { duration: root.anim.slow; easing.type: root.anim.easing } }
+    Behavior on surface { ColorAnimation { duration: root.anim.slow; easing.type: root.anim.easing } }
+    Behavior on surfaceText { ColorAnimation { duration: root.anim.slow; easing.type: root.anim.easing } }
+
+    // Capa fija Pac-Man (no sigue a matugen)
+    readonly property QtObject pacman: QtObject {
+        readonly property color yellow: "#FFD400"
+        readonly property color pink: "#FFB8FF"
+        readonly property color cyan: "#00FFFF"
+        readonly property color orange: "#FFB852"
+        readonly property color red: "#FF0000"
+        readonly property color eaten: "#2121FF"
+    }
+
+    // ---------- Colores derivados ----------
+    // Texto del reloj: blanco casi neutro
+    readonly property color clockText: "#F2F0F5"
+
+    // Fondo de la barra: oscuro translúcido teñido con primary
+    readonly property real barTint: settings.appearance.barTintPercent / 100
+    readonly property color barBackground: {
+        const base = Qt.tint(root.background, root.alpha(root.primary, root.barTint));
+        if (root.surfaceStyle === "modern") return root.alpha(base, 0.95);
+        if (root.surfaceStyle === "transparent") return "transparent";
+        return root.alpha(base, 0.72);   // glass
+    }
+    readonly property color barBorder: root.primary
+
+    // Estados de interacción (capa de primary)
+    readonly property QtObject state: QtObject {
+        readonly property real hover: 0.08
+        readonly property real pressed: 0.12
+        readonly property real focus: 0.16
+    }
+
+    // ---------- Superficie ----------
+    readonly property string surfaceStyle: settings.appearance.surfaceStyle
+    readonly property int borderWidth: surfaceStyle === "modern" ? 2 : 1
+    readonly property string motif: settings.appearance.motif
+
+    // ---------- Tipografía ----------
+    readonly property QtObject font: QtObject {
+        readonly property string ui: settings.fonts.ui
+        readonly property string clock: settings.fonts.clock
+        readonly property string icons: settings.fonts.icons
+        readonly property string titleDragon: settings.fonts.titleDragon
+        readonly property string titlePacman: settings.fonts.titlePacman
+
+        readonly property int xs: 11
+        readonly property int sm: 13
+        readonly property int md: 15
+        readonly property int lg: 20
+        readonly property int xl: 28
+
+        readonly property int regular: Font.Normal    // 400
+        readonly property int medium: Font.Medium     // 500
+        readonly property int bold: Font.Bold         // 700
+    }
+
+    // ---------- Radios ----------
+    readonly property QtObject radius: QtObject {
+        readonly property int xs: 3
+        readonly property int sm: 6
+        readonly property int md: 8
+        readonly property int lg: 12
+        readonly property int xl: 15
+        readonly property int full: 999
+    }
+
+    // ---------- Espaciado ----------
+    readonly property QtObject spacing: QtObject {
+        readonly property int xs: 4
+        readonly property int sm: 8
+        readonly property int md: 12
+        readonly property int lg: 16
+        readonly property int xl: 24
+    }
+
+    // ---------- Tamaños ----------
+    readonly property QtObject size: QtObject {
+        readonly property int barHeight: settings.bar.height
+        readonly property int motifIcon: settings.bar.motifIconSize
+        readonly property int systemIcon: settings.bar.systemIconSize
+        readonly property int trayIcon: settings.sizes.trayIcon
+        readonly property int panelIcon: settings.sizes.panelIcon
+        readonly property int launcherIcon: settings.sizes.launcherIcon
+        readonly property int dockIcon: settings.sizes.dockIcon
+    }
+
+    // ---------- Animaciones ----------
+    readonly property QtObject anim: QtObject {
+        readonly property int fast: 150
+        readonly property int normal: 250
+        readonly property int slow: 400
+        readonly property int easing: Easing.OutCubic
+    }
+
+    // ---------- Utilidades ----------
+    function alpha(c, a) {
+        return Qt.rgba(c.r, c.g, c.b, a);
+    }
+    // Mezcla un color con una capa de primary (hover/pressed/focus)
+    function layer(base, amount) {
+        return Qt.tint(base, alpha(root.primary, amount));
+    }
+}
