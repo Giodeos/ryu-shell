@@ -54,6 +54,7 @@ Singleton {
                 property string design: "marco"            // marco | glass | islas | compacta
                 property string position: "top"            // top | bottom | left | right
                 property int frameThickness: 6
+                property int gap: 8                        // separación de A, B y C con el borde
                 property int height: 45
                 property int motifIconSize: 26
                 property int systemIconSize: 18
@@ -177,7 +178,9 @@ Singleton {
     readonly property string motif: settings.appearance.motif
 
     // ---------- Barra: diseño y posición ----------
-    readonly property string barDesign: settings.bar.design         // marco | glass | islas | compacta
+    // marco = D · Marco vivo, glass = A · Glass continua,
+    // islas = B · Islas, compacta = C · Compacta
+    readonly property string barDesign: settings.bar.design
     readonly property string barPosition: settings.bar.position     // top | bottom | left | right
     readonly property bool barVertical: barPosition === "left" || barPosition === "right"
 
@@ -223,6 +226,7 @@ Singleton {
     readonly property QtObject size: QtObject {
         readonly property int barHeight: settings.bar.height
         readonly property int frame: settings.bar.frameThickness
+        readonly property int barGap: settings.bar.gap
         readonly property int motifIcon: settings.bar.motifIconSize
         readonly property int systemIcon: settings.bar.systemIconSize
         readonly property int trayIcon: settings.sizes.trayIcon

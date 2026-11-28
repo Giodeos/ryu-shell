@@ -7,6 +7,7 @@ import qs.theme
 //  Ryu Shell · Reloj de la barra
 //  Horizontal (por defecto):  09:47 p.m. · Dom 22 Nov
 //  Vertical (barra lateral):  09 / 47 / p.m. / — / Dom / 22
+//  Apilado (diseño C):        09:47 p.m. arriba, Dom 22 Nov abajo
 //  Clic → fecha larga con año (vuelve sola a los 6 s)
 // ============================================================
 
@@ -14,6 +15,7 @@ Item {
     id: root
 
     property bool vertical: false
+    property bool stacked: false
     property bool showLong: false
     readonly property real suffixScale: 0.42
 
@@ -41,13 +43,19 @@ Item {
     readonly property int numberSize: Theme.font.lg
     readonly property int suffixSize: Math.max(Theme.font.xs, Math.round(numberSize * suffixScale))
 
-    implicitWidth: vertical ? colLayout.implicitWidth : rowLayout.implicitWidth
-    implicitHeight: vertical ? colLayout.implicitHeight : rowLayout.implicitHeight
+    readonly property string mode: vertical ? "vertical" : (stacked ? "stacked" : "row")
+    readonly property int stackSize: Theme.font.md + 1
+    readonly property int stackSuffixSize: Math.max(10, Math.round(stackSize * 0.6))
+
+    implicitWidth: mode === "vertical" ? colLayout.implicitWidth
+                 : mode === "stacked" ? stackLayout.implicitWidth : rowLayout.implicitWidth
+    implicitHeight: mode === "vertical" ? colLayout.implicitHeight
+                  : mode === "stacked" ? stackLayout.implicitHeight : rowLayout.implicitHeight
 
     // ---------- Horizontal ----------
     RowLayout {
         id: rowLayout
-        visible: !root.vertical
+        visible: root.mode === "row"
         anchors.centerIn: parent
         spacing: 0
 
@@ -106,10 +114,67 @@ Item {
         }
     }
 
+    // ---------- Apilado (C · Compacta) ----------
+    ColumnLayout {
+        id: stackLayout
+        visible: root.mode === "stacked"
+        anchors.centerIn: parent
+        spacing: 0
+
+        RowLayout {
+            spacing: 0
+            Layout.alignment: Qt.AlignHCenter
+
+            Text {
+                text: root.hh
+                font.family: Theme.font.clock
+                font.pixelSize: root.stackSize
+                font.weight: Theme.font.bold
+                font.features: { "tnum": 1 }
+                color: root.numberColor
+                Layout.alignment: Qt.AlignBaseline
+            }
+            Text {
+                text: ":"
+                font.family: Theme.font.clock
+                font.pixelSize: root.stackSize
+                font.weight: Theme.font.bold
+                color: root.accentColor
+                Layout.alignment: Qt.AlignBaseline
+            }
+            Text {
+                text: root.mm
+                font.family: Theme.font.clock
+                font.pixelSize: root.stackSize
+                font.weight: Theme.font.bold
+                font.features: { "tnum": 1 }
+                color: root.numberColor
+                Layout.alignment: Qt.AlignBaseline
+            }
+            Text {
+                text: root.suffix
+                font.family: Theme.font.clock
+                font.pixelSize: root.stackSuffixSize
+                font.weight: Theme.font.medium
+                color: root.accentColor
+                Layout.alignment: Qt.AlignBaseline
+                Layout.leftMargin: 2
+            }
+        }
+        Text {
+            text: root.showLong ? root.dateLong : root.dateShort
+            font.family: Theme.font.ui
+            font.pixelSize: Theme.font.xs
+            font.weight: Theme.font.medium
+            color: Theme.surfaceVariantText
+            Layout.alignment: Qt.AlignHCenter
+        }
+    }
+
     // ---------- Vertical ----------
     ColumnLayout {
         id: colLayout
-        visible: root.vertical
+        visible: root.mode === "vertical"
         anchors.centerIn: parent
         spacing: 0
 

@@ -1,67 +1,91 @@
 import QtQuick
 import Quickshell
-import Quickshell.Wayland
 import qs.theme
-import qs.widgets
 
 // ============================================================
-//  Ryu Shell · Barra (una por pantalla)
-//  Esqueleto: izquierda | centro (reloj) | derecha
+//  Ryu Shell · Barra de una pantalla
+//  Carga el diseño elegido en settings.json (bar.design):
+//    "marco"    → D · Marco vivo (por defecto)
+//    "glass"    → A · Glass continua
+//    "islas"    → B · Islas
+//    "compacta" → C · Compacta
+//  Cualquier otro valor usa el Marco vivo.
+//  Al cambiar el ajuste, la barra se reemplaza en vivo.
 // ============================================================
 
-PanelWindow {
-    id: bar
+Scope {
+    id: root
 
     required property var modelData
-    screen: modelData
 
-    anchors {
-        top: true
-        left: true
-        right: true
-    }
-    margins {
-        top: Theme.spacing.sm
-        left: Theme.spacing.sm
-        right: Theme.spacing.sm
+    readonly property string design: Theme.barDesign
+    readonly property bool floating: design === "glass" || design === "islas" || design === "compacta"
+
+    // ---------- D · Marco vivo + sus cuatro franjas de reserva ----------
+    // El borde con la barra reserva su alto; los otros, el grosor del marco.
+    function edgeSize(edge) {
+        return Theme.barPosition === edge ? Theme.size.barHeight : Theme.size.frame;
     }
 
-    implicitHeight: Theme.size.barHeight
-    color: "transparent"
+    LazyLoader {
+        active: !root.floating
 
-    WlrLayershell.namespace: "dock"
-    WlrLayershell.layer: WlrLayer.Top
-
-    Rectangle {
-        id: body
-        anchors.fill: parent
-        radius: Theme.radius.lg
-        color: Theme.barBackground
-        border.width: Theme.borderWidth
-        border.color: Theme.barBorder
-
-        // ---------- Izquierda (workspaces, tarea 4.3) ----------
-        Row {
-            id: leftSection
-            anchors.left: parent.left
-            anchors.leftMargin: Theme.spacing.md
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Theme.spacing.sm
+        Scope {
+            MarcoVivo {
+                modelData: root.modelData
+            }
+            Exclusion {
+                screen: root.modelData
+                edge: "top"
+                size: root.edgeSize("top")
+            }
+            Exclusion {
+                screen: root.modelData
+                edge: "bottom"
+                size: root.edgeSize("bottom")
+            }
+            Exclusion {
+                screen: root.modelData
+                edge: "left"
+                size: root.edgeSize("left")
+            }
+            Exclusion {
+                screen: root.modelData
+                edge: "right"
+                size: root.edgeSize("right")
+            }
         }
+    }
 
-        // ---------- Centro ----------
-        Clock {
-            id: clock
-            anchors.centerIn: parent
+    // ---------- A, B y C: barras flotantes ----------
+    LazyLoader {
+        active: root.design === "glass"
+        BarGlass {
+            modelData: root.modelData
         }
+    }
 
-        // ---------- Derecha (sistema, bandeja, más adelante) ----------
-        Row {
-            id: rightSection
-            anchors.right: parent.right
-            anchors.rightMargin: Theme.spacing.md
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Theme.spacing.sm
+    LazyLoader {
+        active: root.design === "islas"
+        BarIslas {
+            modelData: root.modelData
+        }
+    }
+
+    LazyLoader {
+        active: root.design === "compacta"
+        BarCompacta {
+            modelData: root.modelData
+        }
+    }
+
+    // Reserva de espacio de las flotantes: separación + alto de la barra
+    LazyLoader {
+        active: root.floating
+        Exclusion {
+            screen: root.modelData
+            edge: Theme.barPosition
+            size: Theme.size.barGap + Theme.size.barHeight
         }
     }
 }

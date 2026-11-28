@@ -29,6 +29,7 @@
     "design": "marco",
     "position": "top",
     "frameThickness": 6,
+    "gap": 8,
     "height": 45,
     "motifIconSize": 26,
     "systemIconSize": 18

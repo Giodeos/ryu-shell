@@ -1,0 +1,49 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import qs.theme
+
+// ============================================================
+//  Ryu Shell · Ventana base de las barras flotantes (A, B, C)
+//  Se pega al borde elegido en settings.json (arriba, abajo,
+//  izquierda o derecha) con una separación (bar.gap).
+//  fullLength: true  → ocupa todo el borde (A y B)
+//  fullLength: false → se centra y mide lo que su contenido (C)
+//  La reserva de espacio la hace Exclusion.qml, no esta ventana.
+// ============================================================
+
+PanelWindow {
+    id: win
+
+    required property var modelData
+    screen: modelData
+
+    property bool fullLength: true
+    property int lengthHint: 100      // largo cuando no es fullLength
+
+    readonly property string pos: Theme.barPosition
+    readonly property bool vertical: Theme.barVertical
+    readonly property int gap: Theme.size.barGap
+
+    anchors {
+        top: win.pos === "top" || (win.vertical && win.fullLength)
+        bottom: win.pos === "bottom" || (win.vertical && win.fullLength)
+        left: win.pos === "left" || (!win.vertical && win.fullLength)
+        right: win.pos === "right" || (!win.vertical && win.fullLength)
+    }
+    margins {
+        top: win.gap
+        bottom: win.gap
+        left: win.gap
+        right: win.gap
+    }
+
+    implicitWidth: win.vertical ? Theme.size.barHeight : win.lengthHint
+    implicitHeight: win.vertical ? win.lengthHint : Theme.size.barHeight
+
+    exclusionMode: ExclusionMode.Ignore
+    color: "transparent"
+
+    WlrLayershell.namespace: "dock"
+    WlrLayershell.layer: WlrLayer.Top
+}
