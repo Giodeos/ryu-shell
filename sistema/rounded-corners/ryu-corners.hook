@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = kwin
+
+[Action]
+Description = Ryu: recompilando Rounded Corners para la nueva KWin...
+When = PostTransaction
+Exec = /usr/local/bin/ryu-corners-rebuild

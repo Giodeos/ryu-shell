@@ -1,0 +1,19 @@
+#!/bin/bash
+# Ryu Shell · Recompila Rounded Corners cuando se actualiza KWin
+set -e
+
+SRC=/opt/KDE-Rounded-Corners
+
+chown -R root:root "$SRC"
+cd "$SRC"
+
+echo ":: Ryu: actualizando código de Rounded Corners..."
+git pull --ff-only || echo ":: Ryu: sin conexión, se usa el código actual."
+
+echo ":: Ryu: recompilando Rounded Corners para la nueva KWin..."
+rm -rf "$SRC/build"
+cmake -S "$SRC" -B "$SRC/build" -DCMAKE_INSTALL_PREFIX=/usr > /dev/null
+cmake --build "$SRC/build" -j"$(nproc)" > /dev/null
+cmake --install "$SRC/build" > /dev/null
+
+echo ":: Ryu: Rounded Corners listo. Cierra sesión para aplicarlo."
