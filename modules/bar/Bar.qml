@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.theme
+import qs.widgets
 
 // ============================================================
 //  Ryu Shell · Barra (una por pantalla)
@@ -28,7 +29,7 @@ PanelWindow {
     implicitHeight: Theme.size.barHeight
     color: "transparent"
 
-    WlrLayershell.namespace: "ryu-shell-bar"
+    WlrLayershell.namespace: "dock"
     WlrLayershell.layer: WlrLayer.Top
 
     Rectangle {
