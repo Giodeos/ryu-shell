@@ -26,6 +26,9 @@
     "clickShowsLongDate": true
   },
   "bar": {
+    "design": "marco",
+    "position": "top",
+    "frameThickness": 6,
     "height": 45,
     "motifIconSize": 26,
     "systemIconSize": 18

@@ -10,6 +10,8 @@ import Quickshell.Io
 //  Colores (matugen + respaldo Obsidiana), fuentes, medidas,
 //  radios, espaciado y animaciones. Todo sale de aquí.
 //  Uso:  import qs.theme   →   Theme.primary, Theme.font.ui …
+//  Todas las medidas son píxeles lógicos: se adaptan solas a
+//  la escala de cada pantalla (KTC, TV 4K…).
 // ============================================================
 
 Singleton {
@@ -49,6 +51,9 @@ Singleton {
             }
 
             property JsonObject bar: JsonObject {
+                property string design: "marco"            // marco | glass | islas | compacta
+                property string position: "top"            // top | bottom | left | right
+                property int frameThickness: 6
                 property int height: 45
                 property int motifIconSize: 26
                 property int systemIconSize: 18
@@ -171,6 +176,11 @@ Singleton {
     readonly property int borderWidth: surfaceStyle === "modern" ? 2 : 1
     readonly property string motif: settings.appearance.motif
 
+    // ---------- Barra: diseño y posición ----------
+    readonly property string barDesign: settings.bar.design         // marco | glass | islas | compacta
+    readonly property string barPosition: settings.bar.position     // top | bottom | left | right
+    readonly property bool barVertical: barPosition === "left" || barPosition === "right"
+
     // ---------- Tipografía ----------
     readonly property QtObject font: QtObject {
         readonly property string ui: settings.fonts.ui
@@ -212,6 +222,7 @@ Singleton {
     // ---------- Tamaños ----------
     readonly property QtObject size: QtObject {
         readonly property int barHeight: settings.bar.height
+        readonly property int frame: settings.bar.frameThickness
         readonly property int motifIcon: settings.bar.motifIconSize
         readonly property int systemIcon: settings.bar.systemIconSize
         readonly property int trayIcon: settings.sizes.trayIcon

@@ -8,7 +8,8 @@ import qs.widgets
 // ============================================================
 //  Ryu Shell · Diseño D · Marco vivo (por defecto)
 //  Una capa del tamaño de la pantalla que dibuja el marco:
-//  barra arriba, bordes finos a los lados y abajo, esquinas
+//  la barra en el borde elegido (arriba, abajo, izquierda o
+//  derecha) y bordes finos en los otros tres, con esquinas
 //  internas curvas y trazo de color. Solo la barra recibe
 //  clics; el resto deja pasar el mouse a las ventanas.
 //  Todo se mide en píxeles lógicos: se adapta a cada pantalla.
@@ -20,10 +21,17 @@ PanelWindow {
     required property var modelData
     screen: modelData
 
-    // Medidas del marco (salen del tema)
-    readonly property int frameTop: Theme.size.barHeight
-    readonly property int frameSide: 6
+    // ---------- Medidas (salen del tema) ----------
+    readonly property string pos: Theme.barPosition
+    readonly property bool vertical: Theme.barVertical
+    readonly property int barSize: Theme.size.barHeight
+    readonly property int thin: Theme.size.frame
     readonly property int innerRadius: Theme.radius.xl
+
+    readonly property int edgeTop: pos === "top" ? barSize : thin
+    readonly property int edgeBottom: pos === "bottom" ? barSize : thin
+    readonly property int edgeLeft: pos === "left" ? barSize : thin
+    readonly property int edgeRight: pos === "right" ? barSize : thin
 
     anchors {
         top: true
@@ -58,10 +66,10 @@ PanelWindow {
                 height: frame.height
             }
             PathRectangle {
-                x: root.frameSide
-                y: root.frameTop
-                width: frame.width - root.frameSide * 2
-                height: frame.height - root.frameTop - root.frameSide
+                x: root.edgeLeft
+                y: root.edgeTop
+                width: frame.width - root.edgeLeft - root.edgeRight
+                height: frame.height - root.edgeTop - root.edgeBottom
                 radius: root.innerRadius
             }
         }
@@ -73,10 +81,10 @@ PanelWindow {
             strokeWidth: Theme.borderWidth
 
             PathRectangle {
-                x: root.frameSide + 0.5
-                y: root.frameTop + 0.5
-                width: frame.width - root.frameSide * 2 - 1
-                height: frame.height - root.frameTop - root.frameSide - 1
+                x: root.edgeLeft + 0.5
+                y: root.edgeTop + 0.5
+                width: frame.width - root.edgeLeft - root.edgeRight - 1
+                height: frame.height - root.edgeTop - root.edgeBottom - 1
                 radius: root.innerRadius
             }
         }
@@ -85,32 +93,45 @@ PanelWindow {
     // ---------- Barra (única zona que recibe clics) ----------
     Item {
         id: barArea
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: root.frameTop
+        x: root.pos === "right" ? frame.width - root.barSize : 0
+        y: root.pos === "bottom" ? frame.height - root.barSize : 0
+        width: root.vertical ? root.barSize : frame.width
+        height: root.vertical ? frame.height : root.barSize
 
-        // Izquierda: workspaces (tarea 4.3)
-        Row {
-            id: leftSection
-            anchors.left: parent.left
-            anchors.leftMargin: Theme.spacing.lg
-            anchors.verticalCenter: parent.verticalCenter
+        // Inicio (izquierda o arriba): workspaces, tarea 4.3
+        Grid {
+            id: startSection
+            rows: root.vertical ? -1 : 1
+            columns: root.vertical ? 1 : -1
             spacing: Theme.spacing.sm
+
+            anchors.left: root.vertical ? undefined : parent.left
+            anchors.leftMargin: Theme.spacing.lg
+            anchors.verticalCenter: root.vertical ? undefined : parent.verticalCenter
+            anchors.top: root.vertical ? parent.top : undefined
+            anchors.topMargin: Theme.spacing.lg
+            anchors.horizontalCenter: root.vertical ? parent.horizontalCenter : undefined
         }
 
         // Centro: reloj
         Clock {
             anchors.centerIn: parent
+            vertical: root.vertical
         }
 
-        // Derecha: sistema y bandeja (más adelante)
-        Row {
-            id: rightSection
-            anchors.right: parent.right
-            anchors.rightMargin: Theme.spacing.lg
-            anchors.verticalCenter: parent.verticalCenter
+        // Final (derecha o abajo): sistema y bandeja, más adelante
+        Grid {
+            id: endSection
+            rows: root.vertical ? -1 : 1
+            columns: root.vertical ? 1 : -1
             spacing: Theme.spacing.sm
+
+            anchors.right: root.vertical ? undefined : parent.right
+            anchors.rightMargin: Theme.spacing.lg
+            anchors.verticalCenter: root.vertical ? undefined : parent.verticalCenter
+            anchors.bottom: root.vertical ? parent.bottom : undefined
+            anchors.bottomMargin: Theme.spacing.lg
+            anchors.horizontalCenter: root.vertical ? parent.horizontalCenter : undefined
         }
     }
 }
