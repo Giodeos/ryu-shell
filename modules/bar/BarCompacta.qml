@@ -29,9 +29,14 @@ BarWindow {
             horizontalItemAlignment: Grid.AlignHCenter
             verticalItemAlignment: Grid.AlignVCenter
 
-            // Inicio (lanzador y workspaces, más adelante)
+            // Inicio: escritorios (el lanzador, más adelante)
             BarSection {
                 vertical: bar.vertical
+
+                Workspaces {
+                    screenName: bar.modelData.name
+                    vertical: bar.vertical
+                }
             }
 
             // Reloj

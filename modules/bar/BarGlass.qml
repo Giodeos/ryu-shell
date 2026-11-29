@@ -22,7 +22,7 @@ BarWindow {
         border.width: Theme.borderWidth
         border.color: Theme.barBorder
 
-        // ---------- Inicio (workspaces, tarea 4.3) ----------
+        // ---------- Inicio: escritorios ----------
         BarSection {
             id: startSection
             vertical: bar.vertical
@@ -33,6 +33,11 @@ BarWindow {
             anchors.top: bar.vertical ? parent.top : undefined
             anchors.topMargin: Theme.spacing.lg
             anchors.horizontalCenter: bar.vertical ? parent.horizontalCenter : undefined
+
+            Workspaces {
+                screenName: bar.modelData.name
+                vertical: bar.vertical
+            }
         }
 
         // ---------- Centro: reloj ----------

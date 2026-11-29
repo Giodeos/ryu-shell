@@ -21,7 +21,7 @@ BarWindow {
         Region { item: endIsland }
     }
 
-    // ---------- Isla de inicio (workspaces, tarea 4.3) ----------
+    // ---------- Isla de inicio: escritorios ----------
     Island {
         id: startIsland
         vertical: bar.vertical
@@ -31,6 +31,11 @@ BarWindow {
 
         BarSection {
             vertical: bar.vertical
+
+            Workspaces {
+                screenName: bar.modelData.name
+                vertical: bar.vertical
+            }
         }
     }
 

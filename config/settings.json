@@ -34,6 +34,13 @@
     "motifIconSize": 26,
     "systemIconSize": 18
   },
+  "workspaces": {
+    "alwaysVisible": 5,
+    "screenRanges": {
+      "DP-3": [1, 5],
+      "HDMI-A-1": [6, 10]
+    }
+  },
   "sizes": {
     "trayIcon": 18,
     "panelIcon": 22,

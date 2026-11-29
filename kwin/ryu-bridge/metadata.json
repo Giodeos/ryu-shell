@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Id": "ryu-bridge",
+        "Name": "Ryu Shell Bridge",
+        "Description": "Envía a Ryu Shell el escritorio de cada pantalla y sus ventanas",
+        "Authors": [{ "Name": "Giodeos" }],
+        "License": "GPL-3.0",
+        "Version": "1.0",
+        "EnabledByDefault": true
+    },
+    "KPackageStructure": "KWin/Script",
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}

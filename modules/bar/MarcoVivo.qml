@@ -98,7 +98,7 @@ PanelWindow {
         width: root.vertical ? root.barSize : frame.width
         height: root.vertical ? frame.height : root.barSize
 
-        // Inicio (izquierda o arriba): workspaces, tarea 4.3
+        // Inicio (izquierda o arriba): escritorios
         Grid {
             id: startSection
             rows: root.vertical ? -1 : 1
@@ -111,6 +111,11 @@ PanelWindow {
             anchors.top: root.vertical ? parent.top : undefined
             anchors.topMargin: Theme.spacing.lg
             anchors.horizontalCenter: root.vertical ? parent.horizontalCenter : undefined
+
+            Workspaces {
+                screenName: root.modelData.name
+                vertical: root.vertical
+            }
         }
 
         // Centro: reloj

@@ -60,6 +60,11 @@ Singleton {
                 property int systemIconSize: 18
             }
 
+            property JsonObject workspaces: JsonObject {
+                property int alwaysVisible: 5              // con una sola pantalla
+                property var screenRanges: ({ "DP-3": [1, 5], "HDMI-A-1": [6, 10] })
+            }
+
             property JsonObject sizes: JsonObject {
                 property int trayIcon: 18
                 property int panelIcon: 22
@@ -183,6 +188,10 @@ Singleton {
     readonly property string barDesign: settings.bar.design
     readonly property string barPosition: settings.bar.position     // top | bottom | left | right
     readonly property bool barVertical: barPosition === "left" || barPosition === "right"
+
+    // ---------- Escritorios (workspaces) ----------
+    readonly property int wsAlwaysVisible: settings.workspaces.alwaysVisible
+    readonly property var wsScreenRanges: settings.workspaces.screenRanges
 
     // ---------- Tipografía ----------
     readonly property QtObject font: QtObject {
