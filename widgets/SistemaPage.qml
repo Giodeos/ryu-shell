@@ -1,0 +1,307 @@
+import QtQuick
+import QtQuick.Shapes
+import Quickshell
+import Quickshell.Io
+import qs.theme
+import qs.services
+
+// ============================================================
+//  Ryu Shell · Pestaña "Sistema" del menú
+//  Anillos: CPU, GPU, RAM (temperatura grande, uso abajo) y
+//  NVMe (temperatura grande, marca del disco abajo).
+//  Más consumo: los 3 programas que más CPU usan ahora
+//  (se suman los procesos de un mismo programa; se ignoran
+//  los hilos del kernel, que no usan RAM).
+//  "Monitor del sistema →" abre el monitor de KDE.
+//  Solo mide mientras esta página existe (pestaña abierta).
+// ============================================================
+
+Column {
+    id: root
+
+    spacing: Theme.spacing.md
+
+    // ---------- Activar las lecturas solo mientras se ve ----------
+    Component.onCompleted: SystemStats.users++
+    Component.onDestruction: SystemStats.users--
+
+    // ---------- Marca del disco (primera palabra del modelo) ----------
+    FileView {
+        id: diskModel
+        path: SystemStats.nvmeHwmon ? SystemStats.nvmeHwmon + "/device/model" : ""
+        blockLoading: true
+        printErrors: false
+    }
+
+    readonly property string diskBrand: {
+        const t = diskModel.path !== "" ? diskModel.text().trim() : "";
+        return t !== "" ? t.split(/\s+/)[0] : "disco";
+    }
+
+    // ---------- Programas que más consumen ----------
+    property var topApps: []
+
+    Timer {
+        interval: 2500
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: if (!topProc.running) topProc.running = true
+    }
+
+    Process {
+        id: topProc
+        command: ["sh", "-c",
+            "LC_ALL=C top -b -n 2 -d 0.5 -e k -w 512 -o %CPU | awk '/^ *PID/{n++; next} n==2 && $1 ~ /^[0-9]+$/' | head -n 80; echo CORES:$(nproc)"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = this.text.trim().split("\n");
+                let cores = 1;
+                const apps = {};
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (line.startsWith("CORES:")) { cores = Number(line.slice(6)) || 1; continue; }
+                    const f = line.split(/\s+/);
+                    if (f.length < 12) continue;
+                    const name = f.slice(11).join(" ");
+                    if (name === "top" || name === "awk" || name === "sh" || name === "head") continue;
+                    const resKiB = parseFloat(f[5]) || 0;
+                    if (resKiB <= 0) continue;                 // hilos del kernel
+                    const cpu = parseFloat(f[8]) || 0;
+                    if (!apps[name]) apps[name] = { name: name, cpu: 0, ram: 0 };
+                    apps[name].cpu += cpu;
+                    apps[name].ram += resKiB;
+                }
+                const list = Object.keys(apps).map(k => apps[k]);
+                list.sort((a, b) => (b.cpu - a.cpu) || (b.ram - a.ram));
+                root.topApps = list.slice(0, 3).map(a => ({
+                    name: a.name.charAt(0).toUpperCase() + a.name.slice(1),
+                    cpu: (a.cpu / cores).toFixed(1).replace(".", ",") + "%",
+                    ram: root.formatRam(a.ram)
+                }));
+            }
+        }
+    }
+
+    function formatRam(kib) {
+        if (kib >= 1048576) return (kib / 1048576).toFixed(1).replace(".", ",") + " GiB";
+        return Math.round(kib / 1024) + " MiB";
+    }
+
+    function pct(v) { return Math.round(v * 100) + "%"; }
+    function deg(v) { return v > 0 ? Math.round(v) + " °C" : "– °C"; }
+
+    // ---------- Anillo ----------
+    component Ring: Column {
+        id: ring
+
+        property real value: 0          // 0..1
+        property int glyph: 0
+        property string label: ""
+        property string main: ""        // grande (temperatura)
+        property string sub: ""         // pequeño (uso o marca)
+        property color tint: Theme.primary
+
+        width: (root.width - Theme.spacing.sm * 3) / 4
+        spacing: 4
+
+        Item {
+            width: 52
+            height: 52
+            anchors.horizontalCenter: parent.horizontalCenter
+
+            Shape {
+                anchors.fill: parent
+                preferredRendererType: Shape.CurveRenderer
+
+                // Fondo del anillo
+                ShapePath {
+                    fillColor: Theme.alpha(ring.tint, 0.08)
+                    strokeColor: Theme.alpha(ring.tint, 0.2)
+                    strokeWidth: 4
+                    PathAngleArc { centerX: 26; centerY: 26; radiusX: 22; radiusY: 22; startAngle: 0; sweepAngle: 360 }
+                }
+
+                // Avance
+                ShapePath {
+                    fillColor: "transparent"
+                    strokeColor: ring.tint
+                    strokeWidth: 4
+                    capStyle: ShapePath.RoundCap
+                    PathAngleArc {
+                        centerX: 26; centerY: 26; radiusX: 22; radiusY: 22
+                        startAngle: -90
+                        sweepAngle: Math.max(0.5, Math.min(1, ring.value) * 360)
+                    }
+                }
+            }
+
+            Text {
+                anchors.centerIn: parent
+                text: String.fromCodePoint(ring.glyph)
+                font.family: Theme.font.icons
+                font.pixelSize: 22
+                color: ring.tint
+            }
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: ring.label
+            font.family: Theme.font.ui
+            font.pixelSize: Theme.font.xs
+            font.letterSpacing: 0.6
+            color: Theme.surfaceVariantText
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: ring.main
+            font.family: Theme.font.clock
+            font.pixelSize: Theme.font.md
+            font.weight: Theme.font.bold
+            color: Theme.clockText
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: ring.sub
+            font.family: Theme.font.ui
+            font.pixelSize: Theme.font.xs
+            color: Theme.surfaceVariantText
+        }
+    }
+
+    // ---------- Fila de anillos ----------
+    Row {
+        width: parent.width
+        spacing: Theme.spacing.sm
+
+        Ring {
+            glyph: 0xF061A
+            label: "CPU"
+            value: SystemStats.cpuUsage
+            main: root.deg(SystemStats.cpuTemp)
+            sub: root.pct(SystemStats.cpuUsage)
+        }
+        Ring {
+            glyph: 0xF08AE
+            label: "GPU"
+            value: SystemStats.gpuUsage
+            main: root.deg(SystemStats.gpuTemp)
+            sub: root.pct(SystemStats.gpuUsage)
+        }
+        Ring {
+            glyph: 0xF035B
+            label: "RAM"
+            value: SystemStats.ramUsage
+            main: root.deg(SystemStats.ramTemp)
+            sub: root.pct(SystemStats.ramUsage)
+        }
+        Ring {
+            glyph: 0xF02CA
+            label: "NVMe"
+            value: SystemStats.nvmeTemp / 100
+            main: root.deg(SystemStats.nvmeTemp)
+            sub: root.diskBrand
+            tint: Theme.secondary
+        }
+    }
+
+    // ---------- Más consumo ----------
+    Column {
+        width: parent.width
+        spacing: 4
+
+        Row {
+            width: parent.width
+            leftPadding: 8
+            rightPadding: 8
+
+            Text {
+                width: parent.width - 16 - 52 - 72
+                text: "MÁS CONSUMO"
+                font.family: Theme.font.ui
+                font.pixelSize: Theme.font.xs
+                font.letterSpacing: 0.6
+                color: Theme.surfaceVariantText
+            }
+            Text {
+                width: 52
+                horizontalAlignment: Text.AlignRight
+                text: "CPU"
+                font.family: Theme.font.ui
+                font.pixelSize: Theme.font.xs
+                color: Theme.surfaceVariantText
+            }
+            Text {
+                width: 72
+                horizontalAlignment: Text.AlignRight
+                text: "RAM"
+                font.family: Theme.font.ui
+                font.pixelSize: Theme.font.xs
+                color: Theme.surfaceVariantText
+            }
+        }
+
+        Repeater {
+            model: root.topApps
+
+            delegate: Rectangle {
+                id: appRow
+                required property var modelData
+
+                width: root.width
+                height: 28
+                radius: Theme.radius.md
+                color: Theme.alpha(Theme.primary, 0.06)
+
+                Row {
+                    anchors.fill: parent
+                    leftPadding: 8
+                    rightPadding: 8
+
+                    Text {
+                        width: parent.width - 16 - 52 - 72
+                        anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: appRow.modelData.name
+                        font.family: Theme.font.ui
+                        font.pixelSize: Theme.font.sm
+                        color: Theme.surfaceText
+                    }
+                    Text {
+                        width: 52
+                        anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: Text.AlignRight
+                        text: appRow.modelData.cpu
+                        font.family: Theme.font.clock
+                        font.pixelSize: Theme.font.sm
+                        color: Theme.primary
+                    }
+                    Text {
+                        width: 72
+                        anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: Text.AlignRight
+                        text: appRow.modelData.ram
+                        font.family: Theme.font.clock
+                        font.pixelSize: Theme.font.sm
+                        color: Theme.surfaceVariantText
+                    }
+                }
+            }
+        }
+    }
+
+    // ---------- Enlace al monitor ----------
+    Text {
+        anchors.right: parent.right
+        text: "Monitor del sistema →"
+        font.family: Theme.font.ui
+        font.pixelSize: Theme.font.xs
+        color: linkHover.hovered ? Theme.clockText : Theme.primary
+
+        HoverHandler { id: linkHover; cursorShape: Qt.PointingHandCursor }
+        TapHandler { onTapped: Quickshell.execDetached(["plasma-systemmonitor"]) }
+    }
+}

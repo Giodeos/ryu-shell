@@ -8,6 +8,8 @@ import qs.widgets
 //  Tres cápsulas separadas que dejan ver el wallpaper entre
 //  ellas. Cada isla crece con su contenido. Entre islas el
 //  mouse pasa a las ventanas de abajo.
+//  Al pasar el mouse por los íconos del sistema sale el panel
+//  con el contenido de ese ícono, alineado al final de la isla.
 // ============================================================
 
 BarWindow {
@@ -50,7 +52,7 @@ BarWindow {
         }
     }
 
-    // ---------- Isla final (sistema y bandeja, más adelante) ----------
+    // ---------- Isla final: indicadores del sistema ----------
     Island {
         id: endIsland
         vertical: bar.vertical
@@ -60,6 +62,21 @@ BarWindow {
 
         BarSection {
             vertical: bar.vertical
+
+            SystemIndicators {
+                id: indicators
+                vertical: bar.vertical
+                onIconHovered: key => menu.tab = key
+            }
         }
+    }
+
+    // ---------- Panel del sistema ----------
+    SystemMenuPopup {
+        id: menu
+        barWindow: bar
+        target: indicators
+        targetHovered: indicators.iconsHovered
+        endMargin: endIsland.padding
     }
 }

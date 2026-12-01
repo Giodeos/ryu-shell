@@ -37,6 +37,7 @@ Singleton {
                 property string surfaceStyle: "glass"      // glass | modern | transparent
                 property string motif: "ryu"               // ryu | pacman | dragon
                 property int barTintPercent: 30
+                property int panelOpacity: 97              // opacidad de paneles y menús (%)
                 property bool clockFullColor: false
                 property string blur: "medium"
                 property string performanceMode: "auto"
@@ -57,7 +58,7 @@ Singleton {
                 property int gap: 8                        // separación de A, B y C con el borde
                 property int height: 45
                 property int motifIconSize: 26
-                property int systemIconSize: 18
+                property int systemIconSize: 25
             }
 
             property JsonObject workspaces: JsonObject {
@@ -162,13 +163,19 @@ Singleton {
 
     // Fondo de la barra: oscuro translúcido teñido con primary
     readonly property real barTint: settings.appearance.barTintPercent / 100
+    readonly property color barBase: Qt.tint(root.background, root.alpha(root.primary, root.barTint))
     readonly property color barBackground: {
-        const base = Qt.tint(root.background, root.alpha(root.primary, root.barTint));
-        if (root.surfaceStyle === "modern") return root.alpha(base, 0.95);
+        if (root.surfaceStyle === "modern") return root.alpha(root.barBase, 0.95);
         if (root.surfaceStyle === "transparent") return "transparent";
-        return root.alpha(base, 0.72);   // glass
+        return root.alpha(root.barBase, 0.72);   // glass
     }
     readonly property color barBorder: root.primary
+
+    // Paneles y menús: casi sólidos para que se lean bien
+    // (se ajusta con appearance.panelOpacity en settings.json)
+    readonly property real panelOpacity: Math.max(0, Math.min(100, settings.appearance.panelOpacity)) / 100
+    readonly property color panelBackground: root.alpha(root.surfaceContainer, root.panelOpacity)   // paneles flotantes
+    readonly property color barSolid: root.alpha(root.barBase, root.panelOpacity)                  // Marco vivo con el menú abierto
 
     // Estados de interacción (capa de primary)
     readonly property QtObject state: QtObject {
@@ -185,9 +192,29 @@ Singleton {
     // ---------- Barra: diseño y posición ----------
     // marco = D · Marco vivo, glass = A · Glass continua,
     // islas = B · Islas, compacta = C · Compacta
-    readonly property string barDesign: settings.bar.design
-    readonly property string barPosition: settings.bar.position     // top | bottom | left | right
+    //
+    // Pruebas temporales: el dragón de la barra puede cambiar el
+    // diseño y la posición sin tocar settings.json. Al reiniciar
+    // la shell se vuelve a lo guardado.
+    property string designOverride: ""
+    property string positionOverride: ""
+
+    readonly property var designCycle: ["marco", "glass", "islas", "compacta"]
+    readonly property var positionCycle: ["top", "right", "bottom", "left"]
+
+    readonly property string barDesign: designOverride !== "" ? designOverride : settings.bar.design
+    readonly property string barPosition: positionOverride !== "" ? positionOverride : settings.bar.position     // top | bottom | left | right
     readonly property bool barVertical: barPosition === "left" || barPosition === "right"
+
+    function nextDesign() {
+        const i = root.designCycle.indexOf(root.barDesign);
+        root.designOverride = root.designCycle[(i + 1) % root.designCycle.length];
+    }
+
+    function nextPosition() {
+        const i = root.positionCycle.indexOf(root.barPosition);
+        root.positionOverride = root.positionCycle[(i + 1) % root.positionCycle.length];
+    }
 
     // ---------- Escritorios (workspaces) ----------
     readonly property int wsAlwaysVisible: settings.workspaces.alwaysVisible
@@ -259,5 +286,12 @@ Singleton {
     // Mezcla un color con una capa de primary (hover/pressed/focus)
     function layer(base, amount) {
         return Qt.tint(base, alpha(root.primary, amount));
+    }
+    // Paso gradual de un color a otro (t = 0 → a, t = 1 → b)
+    function mix(a, b, t) {
+        return Qt.rgba(a.r + (b.r - a.r) * t,
+                       a.g + (b.g - a.g) * t,
+                       a.b + (b.b - a.b) * t,
+                       a.a + (b.a - a.a) * t);
     }
 }

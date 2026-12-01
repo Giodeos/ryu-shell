@@ -7,6 +7,10 @@ import qs.widgets
 //  Como RyuBar: una sola barra flotante de borde a borde.
 //  Inicio (workspaces) | centro (reloj) | final (sistema).
 //  Horizontal arriba/abajo o vertical izquierda/derecha.
+//  Los grupos se colocan con x/y (no con anclas) para que el
+//  cambio horizontal ↔ vertical en vivo no los deje perdidos.
+//  Al pasar el mouse por los íconos del sistema sale el
+//  panel del sistema (pestañas Sistema · Sonido · Bluetooth · Red).
 // ============================================================
 
 BarWindow {
@@ -22,17 +26,15 @@ BarWindow {
         border.width: Theme.borderWidth
         border.color: Theme.barBorder
 
+        readonly property int margin: Theme.spacing.lg
+
         // ---------- Inicio: escritorios ----------
         BarSection {
             id: startSection
             vertical: bar.vertical
 
-            anchors.left: bar.vertical ? undefined : parent.left
-            anchors.leftMargin: Theme.spacing.lg
-            anchors.verticalCenter: bar.vertical ? undefined : parent.verticalCenter
-            anchors.top: bar.vertical ? parent.top : undefined
-            anchors.topMargin: Theme.spacing.lg
-            anchors.horizontalCenter: bar.vertical ? parent.horizontalCenter : undefined
+            x: bar.vertical ? Math.round((body.width - width) / 2) : body.margin
+            y: bar.vertical ? body.margin : Math.round((body.height - height) / 2)
 
             Workspaces {
                 screenName: bar.modelData.name
@@ -46,17 +48,27 @@ BarWindow {
             vertical: bar.vertical
         }
 
-        // ---------- Final (sistema y bandeja, más adelante) ----------
+        // ---------- Final: indicadores del sistema ----------
         BarSection {
             id: endSection
             vertical: bar.vertical
 
-            anchors.right: bar.vertical ? undefined : parent.right
-            anchors.rightMargin: Theme.spacing.lg
-            anchors.verticalCenter: bar.vertical ? undefined : parent.verticalCenter
-            anchors.bottom: bar.vertical ? parent.bottom : undefined
-            anchors.bottomMargin: Theme.spacing.lg
-            anchors.horizontalCenter: bar.vertical ? parent.horizontalCenter : undefined
+            x: bar.vertical ? Math.round((body.width - width) / 2) : body.width - width - body.margin
+            y: bar.vertical ? body.height - height - body.margin : Math.round((body.height - height) / 2)
+
+            SystemIndicators {
+                id: indicators
+                vertical: bar.vertical
+                onIconHovered: key => menu.tab = key
+            }
         }
+    }
+
+    // ---------- Panel del sistema ----------
+    SystemMenuPopup {
+        id: menu
+        barWindow: bar
+        target: indicators
+        targetHovered: indicators.iconsHovered
     }
 }

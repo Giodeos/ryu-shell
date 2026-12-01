@@ -4,6 +4,7 @@
     "surfaceStyle": "glass",
     "motif": "ryu",
     "barTintPercent": 30,
+    "panelOpacity": 97,
     "clockFullColor": false,
     "blur": "medium",
     "performanceMode": "auto"
@@ -32,7 +33,7 @@
     "gap": 8,
     "height": 45,
     "motifIconSize": 26,
-    "systemIconSize": 18
+    "systemIconSize": 25
   },
   "workspaces": {
     "alwaysVisible": 5,
