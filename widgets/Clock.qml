@@ -8,7 +8,13 @@ import qs.theme
 //  Horizontal (por defecto):  09:47 p.m. · Dom 22 Nov
 //  Vertical (barra lateral):  09 / 47 / p.m. / — / Dom / 22
 //  Apilado (diseño C):        09:47 p.m. arriba, Dom 22 Nov abajo
-//  Clic → fecha larga con año (vuelve sola a los 6 s)
+//  Calendario (4.7):
+//    hovered → el mouse está sobre el reloj (abre el calendario)
+//    pinned  → clic: el calendario queda fijo hasta otro clic
+//    open    → el calendario está abierto (lo pone quien lo abre)
+//  Con el mouse encima, el calendario abierto o fijo, la fecha
+//  corta pasa a la larga con animación: "Martes, 01 de diciembre"
+//  (horizontal y apilado; en vertical no cambia).
 // ============================================================
 
 Item {
@@ -16,7 +22,10 @@ Item {
 
     property bool vertical: false
     property bool stacked: false
-    property bool showLong: false
+    property bool pinned: false
+    property bool open: false
+    readonly property bool hovered: area.containsMouse
+    readonly property bool expanded: root.hovered || root.pinned || root.open
     readonly property real suffixScale: 0.42
 
     readonly property var daysShort: ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"]
@@ -36,7 +45,8 @@ Item {
     readonly property string suffix: h24 < 12 ? "a.m." : "p.m."
     readonly property string dayShort: daysShort[now.getDay()]
     readonly property string dateShort: dayShort + " " + now.getDate() + " " + monthsShort[now.getMonth()]
-    readonly property string dateLong: daysLong[now.getDay()] + ", " + now.getDate() + " de " + monthsLong[now.getMonth()] + " de " + now.getFullYear()
+    readonly property string dateLong: daysLong[now.getDay()] + ", " + String(now.getDate()).padStart(2, "0")
+                                       + " de " + monthsLong[now.getMonth()]
 
     readonly property color numberColor: Theme.clockText
     readonly property color accentColor: Theme.primary
@@ -51,6 +61,57 @@ Item {
                  : mode === "stacked" ? stackLayout.implicitWidth : rowLayout.implicitWidth
     implicitHeight: mode === "vertical" ? colLayout.implicitHeight
                   : mode === "stacked" ? stackLayout.implicitHeight : rowLayout.implicitHeight
+
+    scale: area.pressed ? 0.96 : 1.0
+    Behavior on scale {
+        NumberAnimation { duration: Theme.anim.fast; easing.type: Theme.anim.easing }
+    }
+
+    // ---------- Fecha que cambia de corta a larga ----------
+    // El ancho se anima y los dos textos se funden entre sí.
+    component SwapDate: Item {
+        id: swap
+        property int pixelSize: Theme.font.md
+        property color textColor: Theme.surfaceText
+        property bool centerText: false
+
+        implicitWidth: root.expanded ? longText.implicitWidth : shortText.implicitWidth
+        implicitHeight: shortText.implicitHeight
+        baselineOffset: shortText.baselineOffset
+        clip: true
+
+        Behavior on implicitWidth {
+            NumberAnimation { duration: Theme.anim.normal; easing.type: Theme.anim.easing }
+        }
+
+        Text {
+            id: shortText
+            x: swap.centerText ? Math.round((swap.width - width) / 2) : 0
+            text: root.dateShort
+            font.family: Theme.font.ui
+            font.pixelSize: swap.pixelSize
+            font.weight: Theme.font.medium
+            color: swap.textColor
+            opacity: root.expanded ? 0 : 1
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.anim.normal; easing.type: Theme.anim.easing }
+            }
+        }
+
+        Text {
+            id: longText
+            x: swap.centerText ? Math.round((swap.width - width) / 2) : 0
+            text: root.dateLong
+            font.family: Theme.font.ui
+            font.pixelSize: swap.pixelSize
+            font.weight: Theme.font.medium
+            color: swap.textColor
+            opacity: root.expanded ? 1 : 0
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.anim.normal; easing.type: Theme.anim.easing }
+            }
+        }
+    }
 
     // ---------- Horizontal ----------
     RowLayout {
@@ -104,12 +165,9 @@ Item {
             Layout.leftMargin: Theme.spacing.sm
             Layout.rightMargin: Theme.spacing.sm
         }
-        Text {
-            text: root.showLong ? root.dateLong : root.dateShort
-            font.family: Theme.font.ui
-            font.pixelSize: Theme.font.md
-            font.weight: Theme.font.medium
-            color: Theme.surfaceText
+        SwapDate {
+            pixelSize: Theme.font.md
+            textColor: Theme.surfaceText
             Layout.alignment: Qt.AlignBaseline
         }
     }
@@ -161,17 +219,15 @@ Item {
                 Layout.leftMargin: 2
             }
         }
-        Text {
-            text: root.showLong ? root.dateLong : root.dateShort
-            font.family: Theme.font.ui
-            font.pixelSize: Theme.font.xs
-            font.weight: Theme.font.medium
-            color: Theme.surfaceVariantText
+        SwapDate {
+            pixelSize: Theme.font.xs
+            textColor: Theme.surfaceVariantText
+            centerText: true
             Layout.alignment: Qt.AlignHCenter
         }
     }
 
-    // ---------- Vertical ----------
+    // ---------- Vertical (sin fecha larga: no cabe) ----------
     ColumnLayout {
         id: colLayout
         visible: root.mode === "vertical"
@@ -231,18 +287,12 @@ Item {
         }
     }
 
+    // ---------- Mouse: hover abre, clic fija/suelta ----------
     MouseArea {
+        id: area
         anchors.fill: parent
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: {
-            root.showLong = !root.showLong;
-            if (root.showLong) backTimer.restart();
-        }
-    }
-
-    Timer {
-        id: backTimer
-        interval: 6000
-        onTriggered: root.showLong = false
+        onClicked: root.pinned = !root.pinned
     }
 }

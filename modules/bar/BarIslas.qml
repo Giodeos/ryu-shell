@@ -10,6 +10,8 @@ import qs.widgets
 //  mouse pasa a las ventanas de abajo.
 //  Al pasar el mouse por los íconos del sistema sale el panel
 //  con el contenido de ese ícono, alineado al final de la isla.
+//  Al pasar el mouse por el reloj sale el calendario, centrado
+//  bajo la isla central (clic en el reloj lo deja fijo).
 // ============================================================
 
 BarWindow {
@@ -48,6 +50,7 @@ BarWindow {
         anchors.centerIn: parent
 
         Clock {
+            id: clock
             vertical: bar.vertical
         }
     }
@@ -78,5 +81,13 @@ BarWindow {
         target: indicators
         targetHovered: indicators.iconsHovered
         endMargin: endIsland.padding
+    }
+
+    // ---------- Calendario ----------
+    CalendarPopup {
+        barWindow: bar
+        target: clock
+        targetHovered: clock.hovered
+        pinned: clock.pinned
     }
 }

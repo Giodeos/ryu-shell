@@ -1,0 +1,623 @@
+import QtQuick
+import Quickshell
+import qs.theme
+import qs.services
+
+// ============================================================
+//  Ryu Shell · Contenido del calendario
+//  · Encabezado "Martes, 01 de diciembre": solo con la barra
+//    vertical (en horizontal la fecha larga va en el reloj)
+//  · Título "Diciembre 2026 ▾": clic → meses → años
+//    (clic en un año → sus meses; en un mes → sus días)
+//  · Flechas y rueda: mes, año o bloque de 12 años según la vista
+//  · Botón Hoy: vuelve al mes actual
+//  · Mes con la semana desde el lunes y número de semana (ISO)
+//  · Hoy resaltado; festivos y domingos en color de error
+//  · Fases lunares (aproximadas, pueden correrse un día):
+//    ícono pequeño debajo del número en luna nueva, cuartos y
+//    luna llena
+//  · Próximos 3 festivos con su nombre y cuánto falta
+//  open: al pasar a true vuelve siempre al mes actual.
+// ============================================================
+
+Item {
+    id: root
+
+    property bool open: false
+    onOpenChanged: if (root.open) root.goToday()
+
+    // ---------- Medidas ----------
+    readonly property int cell: 40
+    readonly property int cellGap: 2
+    readonly property int columns: 8          // Sem + 7 días
+    readonly property int headRow: 26
+    readonly property int contentWidth: root.columns * root.cell + (root.columns - 1) * root.cellGap
+    readonly property int viewsHeight: root.headRow + 6 * root.cell + 6 * root.cellGap
+
+    // Tamaños de letra del calendario (más grandes que la barra)
+    readonly property int titleSize: Theme.font.lg       // 20 · encabezado
+    readonly property int monthSize: Theme.font.md + 2   // 17 · mes y año
+    readonly property int daySize: Theme.font.md         // 15 · días
+    readonly property int headSize: Theme.font.sm        // 13 · L M M J V S D
+    readonly property int weekSize: Theme.font.xs + 1    // 12 · número de semana
+    readonly property int listSize: Theme.font.md        // 15 · próximos festivos
+    readonly property int smallSize: Theme.font.sm       // 13 · "en 7 días"
+    readonly property int moonSize: 11                   // ícono de luna
+
+    implicitWidth: root.contentWidth
+    implicitHeight: col.implicitHeight
+    width: implicitWidth
+    height: implicitHeight
+
+    // ---------- Textos ----------
+    readonly property var daysLong: ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"]
+    readonly property var monthsLong: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+    readonly property var monthsTitle: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
+    readonly property var monthsShort: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
+    readonly property var headers: ["Sem", "L", "M", "M", "J", "V", "S", "D"]
+
+    // ---------- Hoy (cambia solo al cambiar de día) ----------
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
+    }
+
+    readonly property int todayKey: Festivos.keyOf(clock.date)
+    readonly property var today: new Date(Math.floor(root.todayKey / 10000),
+                                          Math.floor(root.todayKey / 100) % 100 - 1,
+                                          root.todayKey % 100)
+    readonly property int todayYear: root.today.getFullYear()
+    readonly property int todayMonth: root.today.getMonth()
+    readonly property string todayHoliday: Festivos.nameOf(root.today)
+    readonly property string dateTitle: root.daysLong[root.today.getDay()] + ", "
+                                        + String(root.today.getDate()).padStart(2, "0")
+                                        + " de " + root.monthsLong[root.todayMonth]
+
+    // ---------- Vista: días · meses · años ----------
+    property string mode: "days"
+    property int viewYear: root.todayYear
+    property int viewMonth: root.todayMonth
+    readonly property bool onCurrentMonth: root.mode === "days"
+                                           && root.viewYear === root.todayYear
+                                           && root.viewMonth === root.todayMonth
+    readonly property int yearsStart: Math.floor(root.viewYear / 12) * 12
+
+    readonly property string navTitle: root.mode === "days" ? root.monthsTitle[root.viewMonth] + " " + root.viewYear
+                                     : root.mode === "months" ? String(root.viewYear)
+                                     : root.yearsStart + " – " + (root.yearsStart + 11)
+
+    function goToday() {
+        root.viewYear = root.todayYear;
+        root.viewMonth = root.todayMonth;
+        root.mode = "days";
+    }
+
+    function shiftMonth(n) {
+        const d = new Date(root.viewYear, root.viewMonth + n, 1);
+        root.viewYear = d.getFullYear();
+        root.viewMonth = d.getMonth();
+    }
+
+    // Flechas y rueda: según la vista
+    function step(n) {
+        if (root.mode === "days") root.shiftMonth(n);
+        else if (root.mode === "months") root.viewYear += n;
+        else root.viewYear += 12 * n;
+    }
+
+    // Clic en el título: días → meses → años → días
+    function zoomOut() {
+        root.mode = root.mode === "days" ? "months"
+                  : root.mode === "months" ? "years"
+                  : "days";
+    }
+
+    // ---------- Fases lunares (fases medias, aproximadas) ----------
+    // 0 si ese día no hay fase principal; si hay, el glifo de la luna.
+    function moonGlyph(d) {
+        const syn = 29.530588861;          // mes lunar (días)
+        const ref = 2451550.09765;         // luna nueva de referencia (6 ene 2000)
+        const start = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86400000 + 2440587.5;
+        const n0 = (start - ref) / syn;
+        const n1 = (start + 1 - ref) / syn;
+        const phases = [[0, 0xF0F64], [0.25, 0xF0F61], [0.5, 0xF0F62], [0.75, 0xF0F63]];
+        for (let i = 0; i < phases.length; i++) {
+            const k = phases[i][0];
+            if (Math.floor(n1 - k) > Math.floor(n0 - k)) return phases[i][1];
+        }
+        return 0;
+    }
+
+    // 6 semanas fijas (el panel no cambia de alto entre meses)
+    readonly property var cells: {
+        const first = new Date(root.viewYear, root.viewMonth, 1);
+        const offset = (first.getDay() + 6) % 7;       // lunes = 0
+        const out = [];
+        for (let r = 0; r < 6; r++) {
+            const monday = new Date(root.viewYear, root.viewMonth, 1 - offset + r * 7);
+            out.push({ week: true, label: String(Festivos.weekNumber(monday)),
+                       inMonth: true, today: false, holiday: "", sunday: false, moon: 0 });
+            for (let c = 0; c < 7; c++) {
+                const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + c);
+                out.push({ week: false, label: String(d.getDate()),
+                           inMonth: d.getMonth() === root.viewMonth,
+                           today: Festivos.keyOf(d) === root.todayKey,
+                           holiday: Festivos.nameOf(d),
+                           sunday: c === 6,
+                           moon: root.moonGlyph(d) });
+            }
+        }
+        return out;
+    }
+
+    // ---------- Próximos festivos ----------
+    readonly property var nextHolidays: Festivos.upcoming(root.today, 3)
+
+    function whenText(date) {
+        const n = Festivos.daysBetween(root.today, date);
+        if (n === 0) return "Hoy";
+        if (n === 1) return "Mañana";
+        return "en " + n + " días";
+    }
+
+    // ---------- Rueda del mouse ----------
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.NoButton
+        onWheel: wheel => {
+            if (wheel.angleDelta.y > 0) root.step(-1);
+            else if (wheel.angleDelta.y < 0) root.step(1);
+        }
+    }
+
+    // ---------- Botón de flecha ----------
+    component NavButton: Item {
+        id: btn
+        property int glyph: 0
+        signal clicked()
+
+        width: 34
+        height: 34
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.radius.full
+            color: btnArea.containsMouse ? Theme.alpha(Theme.primary, Theme.state.focus) : "transparent"
+            Behavior on color {
+                ColorAnimation { duration: Theme.anim.fast; easing.type: Theme.anim.easing }
+            }
+        }
+
+        Text {
+            anchors.centerIn: parent
+            text: String.fromCodePoint(btn.glyph)
+            font.family: Theme.font.icons
+            font.pixelSize: 24
+            color: Theme.primary
+            scale: btnArea.pressed ? 0.88 : 1.0
+        }
+
+        MouseArea {
+            id: btnArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: btn.clicked()
+        }
+    }
+
+    // ---------- Casilla de mes o año ----------
+    component PickCell: Item {
+        id: pick
+        property string label: ""
+        property bool current: false     // mes/año de hoy
+        property bool selected: false    // el que se está viendo
+        signal picked()
+
+        width: Math.floor((root.contentWidth - 2 * Theme.spacing.sm) / 3)
+        height: Math.floor((root.viewsHeight - 3 * Theme.spacing.sm) / 4)
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.radius.lg
+            color: pick.current ? Theme.primary
+                 : pickArea.containsMouse ? Theme.alpha(Theme.primary, Theme.state.focus)
+                 : pick.selected ? Theme.alpha(Theme.primary, Theme.state.hover)
+                 : "transparent"
+            border.width: pick.selected && !pick.current ? 1 : 0
+            border.color: Theme.alpha(Theme.primary, 0.6)
+            Behavior on color {
+                ColorAnimation { duration: Theme.anim.fast; easing.type: Theme.anim.easing }
+            }
+        }
+
+        Text {
+            anchors.centerIn: parent
+            text: pick.label
+            font.family: Theme.font.ui
+            font.pixelSize: root.daySize
+            font.weight: pick.current ? Theme.font.bold : Theme.font.medium
+            color: pick.current ? Theme.primaryText : Theme.surfaceText
+        }
+
+        MouseArea {
+            id: pickArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: pick.picked()
+        }
+    }
+
+    Column {
+        id: col
+        width: root.contentWidth
+        spacing: Theme.spacing.md
+
+        // ---------- Encabezado (solo barra vertical) ----------
+        Column {
+            visible: Theme.barVertical
+            width: parent.width
+            spacing: 2
+
+            Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+                text: root.dateTitle
+                font.family: Theme.font.ui
+                font.pixelSize: root.titleSize
+                font.weight: Theme.font.regular
+                color: Theme.surfaceText
+            }
+        }
+
+        // Festivo de hoy (siempre visible si hoy es festivo)
+        Text {
+            visible: root.todayHoliday !== ""
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            text: "Hoy es festivo · " + root.todayHoliday
+            font.family: Theme.font.ui
+            font.pixelSize: root.smallSize
+            font.weight: Theme.font.medium
+            color: Theme.error
+        }
+
+        // ---------- Navegación ----------
+        Item {
+            width: parent.width
+            height: 34
+
+            // Título: clic → meses → años
+            Item {
+                id: titleBtn
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                width: titleRow.width + Theme.spacing.md * 2
+                height: 34
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Theme.radius.full
+                    color: titleArea.containsMouse ? Theme.alpha(Theme.primary, Theme.state.focus) : "transparent"
+                    Behavior on color {
+                        ColorAnimation { duration: Theme.anim.fast; easing.type: Theme.anim.easing }
+                    }
+                }
+
+                Row {
+                    id: titleRow
+                    anchors.centerIn: parent
+                    spacing: Theme.spacing.xs
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.navTitle
+                        font.family: Theme.font.ui
+                        font.pixelSize: root.monthSize
+                        font.weight: Theme.font.bold
+                        color: Theme.primary
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: String.fromCodePoint(0xF0140)
+                        font.family: Theme.font.icons
+                        font.pixelSize: 20
+                        color: Theme.primary
+                        rotation: root.mode === "days" ? 0 : 180
+                        Behavior on rotation {
+                            NumberAnimation { duration: Theme.anim.normal; easing.type: Theme.anim.easing }
+                        }
+                    }
+                }
+
+                MouseArea {
+                    id: titleArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.zoomOut()
+                }
+            }
+
+            // Hoy · ‹ · ›
+            Row {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+
+                Item {
+                    id: todayBtn
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: todayText.implicitWidth + Theme.spacing.md * 2
+                    height: 28
+                    opacity: root.onCurrentMonth ? 0 : 1
+                    visible: opacity > 0
+                    Behavior on opacity {
+                        NumberAnimation { duration: Theme.anim.fast; easing.type: Theme.anim.easing }
+                    }
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: Theme.radius.full
+                        color: todayArea.containsMouse ? Theme.alpha(Theme.primary, Theme.state.focus * 1.5)
+                                                       : Theme.alpha(Theme.primary, Theme.state.hover)
+                        border.width: 1
+                        border.color: Theme.alpha(Theme.primary, 0.6)
+                    }
+
+                    Text {
+                        id: todayText
+                        anchors.centerIn: parent
+                        text: "Hoy"
+                        font.family: Theme.font.ui
+                        font.pixelSize: root.smallSize
+                        font.weight: Theme.font.bold
+                        color: Theme.primary
+                    }
+
+                    MouseArea {
+                        id: todayArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.goToday()
+                    }
+                }
+
+                NavButton {
+                    glyph: 0xF0141
+                    onClicked: root.step(-1)
+                }
+
+                NavButton {
+                    glyph: 0xF0142
+                    onClicked: root.step(1)
+                }
+            }
+        }
+
+        // ---------- Vistas (mismo tamaño: el panel no salta) ----------
+        Item {
+            width: root.contentWidth
+            height: root.viewsHeight
+
+            // ----- Días -----
+            Grid {
+                columns: root.columns
+                spacing: root.cellGap
+                opacity: root.mode === "days" ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity {
+                    NumberAnimation { duration: Theme.anim.fast; easing.type: Theme.anim.easing }
+                }
+
+                // Encabezados: Sem L M M J V S D
+                Repeater {
+                    model: root.headers
+
+                    Text {
+                        required property var modelData
+                        required property int index
+
+                        width: root.cell
+                        height: root.headRow
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        text: modelData
+                        font.family: Theme.font.ui
+                        font.pixelSize: index === 0 ? root.weekSize : root.headSize
+                        font.weight: Theme.font.bold
+                        color: index === 0 ? Theme.alpha(Theme.outline, 0.8)
+                             : index === 7 ? Theme.error
+                             : Theme.surfaceVariantText
+                    }
+                }
+
+                // Semanas y días
+                Repeater {
+                    model: root.cells
+
+                    Item {
+                        id: dayCell
+                        required property var modelData
+
+                        readonly property bool isWeek: modelData.week
+                        readonly property bool isToday: modelData.today
+                        readonly property bool isHoliday: modelData.holiday !== ""
+                        readonly property bool inMonth: modelData.inMonth
+                        readonly property bool hasMoon: !isWeek && inMonth && modelData.moon !== 0
+
+                        width: root.cell
+                        height: root.cell
+
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: root.cell - 4
+                            height: root.cell - 4
+                            radius: Theme.radius.full
+                            color: dayCell.isWeek ? "transparent"
+                                 : dayCell.isToday ? Theme.primary
+                                 : (dayCell.isHoliday && dayCell.inMonth) ? Theme.alpha(Theme.error, 0.16)
+                                 : "transparent"
+                        }
+
+                        // Número (sube un poco si hay luna debajo)
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: dayCell.hasMoon ? -5 : 0
+                            text: dayCell.modelData.label
+                            font.family: dayCell.isWeek ? Theme.font.ui : Theme.font.clock
+                            font.pixelSize: dayCell.isWeek ? root.weekSize : root.daySize
+                            font.weight: dayCell.isToday ? Theme.font.bold : Theme.font.medium
+                            font.features: { "tnum": 1 }
+                            color: dayCell.isWeek ? Theme.alpha(Theme.outline, 0.8)
+                                 : dayCell.isToday ? Theme.primaryText
+                                 : (dayCell.isHoliday || dayCell.modelData.sunday) ? Theme.error
+                                 : Theme.surfaceText
+                            opacity: dayCell.isWeek || dayCell.inMonth ? 1 : 0.35
+                        }
+
+                        // Fase lunar: debajo del número, centrada
+                        Text {
+                            visible: dayCell.hasMoon
+                            width: root.cell
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: 10
+                            horizontalAlignment: Text.AlignHCenter
+                            text: dayCell.hasMoon ? String.fromCodePoint(dayCell.modelData.moon) : ""
+                            font.family: Theme.font.icons
+                            font.pixelSize: root.moonSize
+                            color: dayCell.isToday ? Theme.primaryText : Theme.surfaceVariantText
+                        }
+                    }
+                }
+            }
+
+            // ----- Meses -----
+            Grid {
+                columns: 3
+                spacing: Theme.spacing.sm
+                opacity: root.mode === "months" ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity {
+                    NumberAnimation { duration: Theme.anim.fast; easing.type: Theme.anim.easing }
+                }
+
+                Repeater {
+                    model: 12
+
+                    PickCell {
+                        required property int index
+                        label: root.monthsTitle[index]
+                        current: root.viewYear === root.todayYear && index === root.todayMonth
+                        selected: index === root.viewMonth
+                        onPicked: {
+                            root.viewMonth = index;
+                            root.mode = "days";
+                        }
+                    }
+                }
+            }
+
+            // ----- Años -----
+            Grid {
+                columns: 3
+                spacing: Theme.spacing.sm
+                opacity: root.mode === "years" ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity {
+                    NumberAnimation { duration: Theme.anim.fast; easing.type: Theme.anim.easing }
+                }
+
+                Repeater {
+                    model: 12
+
+                    PickCell {
+                        required property int index
+                        readonly property int year: root.yearsStart + index
+                        label: String(year)
+                        current: year === root.todayYear
+                        selected: year === root.viewYear
+                        onPicked: {
+                            root.viewYear = year;
+                            root.mode = "months";
+                        }
+                    }
+                }
+            }
+        }
+
+        // ---------- Separador ----------
+        Rectangle {
+            width: parent.width
+            height: 1
+            color: Theme.outlineVariant
+        }
+
+        // ---------- Próximos festivos ----------
+        Text {
+            text: "Próximos festivos"
+            font.family: Theme.font.ui
+            font.pixelSize: root.smallSize + 1
+            font.weight: Theme.font.bold
+            color: Theme.surfaceVariantText
+        }
+
+        Column {
+            width: parent.width
+            spacing: Theme.spacing.xs
+
+            Repeater {
+                model: root.nextHolidays
+
+                Item {
+                    id: hRow
+                    required property var modelData
+
+                    width: parent.width
+                    height: 26
+
+                    Text {
+                        id: hDate
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 66
+                        text: hRow.modelData.date.getDate() + " " + root.monthsShort[hRow.modelData.date.getMonth()]
+                        font.family: Theme.font.clock
+                        font.pixelSize: root.listSize
+                        font.weight: Theme.font.medium
+                        font.features: { "tnum": 1 }
+                        color: Theme.primary
+                    }
+
+                    Text {
+                        anchors.left: hDate.right
+                        anchors.right: hWhen.left
+                        anchors.rightMargin: Theme.spacing.sm
+                        anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: hRow.modelData.name
+                        font.family: Theme.font.ui
+                        font.pixelSize: root.listSize
+                        color: Theme.surfaceText
+                    }
+
+                    Text {
+                        id: hWhen
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.whenText(hRow.modelData.date)
+                        font.family: Theme.font.ui
+                        font.pixelSize: root.smallSize
+                        color: Theme.surfaceVariantText
+                    }
+                }
+            }
+        }
+    }
+}

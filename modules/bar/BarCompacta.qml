@@ -12,6 +12,8 @@ import qs.widgets
 //  Vertical: reloj vertical.
 //  Al pasar el mouse por los íconos del sistema sale el panel
 //  con el contenido de ese ícono, alineado al final de la cápsula.
+//  Al pasar el mouse por el reloj sale el calendario, centrado
+//  bajo el reloj (clic en el reloj lo deja fijo).
 // ============================================================
 
 BarWindow {
@@ -51,6 +53,7 @@ BarWindow {
 
             // Reloj
             Clock {
+                id: clock
                 vertical: bar.vertical
                 stacked: !bar.vertical
             }
@@ -75,5 +78,13 @@ BarWindow {
         target: indicators
         targetHovered: indicators.iconsHovered
         endMargin: bar.endPadding
+    }
+
+    // ---------- Calendario ----------
+    CalendarPopup {
+        barWindow: bar
+        target: clock
+        targetHovered: clock.hovered
+        pinned: clock.pinned
     }
 }

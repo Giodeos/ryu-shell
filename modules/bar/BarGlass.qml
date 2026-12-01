@@ -11,6 +11,8 @@ import qs.widgets
 //  cambio horizontal ↔ vertical en vivo no los deje perdidos.
 //  Al pasar el mouse por los íconos del sistema sale el
 //  panel del sistema (pestañas Sistema · Sonido · Bluetooth · Red).
+//  Al pasar el mouse por el reloj sale el calendario
+//  (clic en el reloj lo deja fijo).
 // ============================================================
 
 BarWindow {
@@ -44,6 +46,7 @@ BarWindow {
 
         // ---------- Centro: reloj ----------
         Clock {
+            id: clock
             anchors.centerIn: parent
             vertical: bar.vertical
         }
@@ -70,5 +73,13 @@ BarWindow {
         barWindow: bar
         target: indicators
         targetHovered: indicators.iconsHovered
+    }
+
+    // ---------- Calendario ----------
+    CalendarPopup {
+        barWindow: bar
+        target: clock
+        targetHovered: clock.hovered
+        pinned: clock.pinned
     }
 }

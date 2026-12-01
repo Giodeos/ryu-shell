@@ -12,6 +12,9 @@ import qs.theme
 //  · Sale hacia el escritorio según la posición de la barra.
 //  · Su borde FINAL queda fijo, alineado con el final de la
 //    barra (lado del logo); el panel crece hacia el otro lado.
+//  · centered: true → el panel se centra sobre el target (reloj)
+//    y los hexágonos brotan desde el centro del lado de la barra.
+//  · pinned: true → queda abierto aunque el mouse salga.
 //  · Separada de la barra lo mismo que la barra del borde del
 //    monitor (bar.gap). Un "puente" invisible cubre ese espacio.
 //  · KDE corre la capa lo que ocupa la barra cuando está arriba
@@ -31,6 +34,8 @@ PanelWindow {
     required property Item target
     required property var barWindow
     property bool targetHovered: false
+    property bool pinned: false
+    property bool centered: false
     property bool wantsKeyboard: false
     property int gap: Theme.size.barGap
     property int padding: Theme.spacing.lg
@@ -48,8 +53,8 @@ PanelWindow {
     readonly property int offX: root.pos === "left" ? root.edge : 0
     readonly property int offY: root.pos === "top" ? root.edge : 0
 
-    // Abierto mientras el mouse esté en el ícono, el puente o el panel
-    readonly property bool wanted: root.targetHovered || cardHover.hovered || bridgeHover.hovered
+    // Abierto mientras el mouse esté en el target, el puente o el panel (o si está fijo)
+    readonly property bool wanted: root.pinned || root.targetHovered || cardHover.hovered || bridgeHover.hovered
 
     // shown: se quiere abierto · armed: preparado y en pantalla
     property bool shown: false
@@ -144,8 +149,9 @@ PanelWindow {
         if (root.armed) root.startForm();
     }
 
-    // ---------- Borde final del panel (fijo, a lo largo de la barra) ----------
-    property real endAlong: 0
+    // ---------- Posición a lo largo de la barra ----------
+    property real endAlong: 0       // borde final (modo normal)
+    property real centerAlong: 0    // centro del target (modo centered)
 
     function place() {
         const bw = root.barWindow;
@@ -155,10 +161,18 @@ PanelWindow {
         if (!root.vertical) {
             const barX = bw.fullLength ? root.gap : Math.round((scr.width - bw.width) / 2);
             root.endAlong = barX + p.x + root.target.width + root.endMargin;
+            root.centerAlong = barX + p.x + root.target.width / 2;
         } else {
             const barY = bw.fullLength ? root.gap : Math.round((scr.height - bw.height) / 2);
             root.endAlong = barY + p.y + root.target.height + root.endMargin;
+            root.centerAlong = barY + p.y + root.target.height / 2;
         }
+    }
+
+    // Inicio del panel a lo largo de la barra (según su largo)
+    function alongStart(len, limit) {
+        const start = root.centered ? root.centerAlong - len / 2 : root.endAlong - len;
+        return Math.max(root.gap, Math.min(Math.round(start), limit - root.gap - len));
     }
 
     // ---------- Ventana: pantalla completa, transparente ----------
@@ -207,12 +221,13 @@ PanelWindow {
         width: Math.round(inner.width + root.padding * 2)
         height: Math.round(inner.height + root.padding * 2)
 
-        // El borde final queda fijo; crece hacia el otro lado
+        // Normal: el borde final queda fijo y crece hacia el otro lado.
+        // Centered: centrado sobre el target.
         x: root.vertical
            ? (root.pos === "left" ? root.edge + root.gap - root.offX : root.width - root.edge - root.gap - card.width)
-           : Math.max(root.gap, Math.round(root.endAlong - card.width))
+           : root.alongStart(card.width, root.width)
         y: root.vertical
-           ? Math.max(root.gap, Math.round(root.endAlong - card.height))
+           ? root.alongStart(card.height, root.height + root.offY)
            : (root.pos === "top" ? root.edge + root.gap - root.offY : root.height - root.edge - root.gap - card.height)
 
         opacity: root.progress
@@ -258,9 +273,12 @@ PanelWindow {
             readonly property real rh: s * 0.75                // paso entre filas
             readonly property int cols: Math.ceil(width / cw) + 2
             readonly property int rows: Math.ceil(height / rh) + 2
-            // Origen de la onda: esquina del logo, del lado de la barra
-            readonly property real ox: root.pos === "left" ? 0 : width
-            readonly property real oy: root.pos === "top" ? 0 : height
+            // Origen de la onda: esquina del logo, o centro del lado
+            // de la barra si el panel está centrado (reloj)
+            readonly property real ox: root.centered && !root.vertical ? width / 2
+                                     : (root.pos === "left" ? 0 : width)
+            readonly property real oy: root.centered && root.vertical ? height / 2
+                                     : (root.pos === "top" ? 0 : height)
             readonly property real diag: Math.max(1, Math.sqrt(width * width + height * height))
             readonly property string glyph: String.fromCodePoint(0xF02D8)
 
@@ -274,7 +292,7 @@ PanelWindow {
                     readonly property int c: index % hexLayer.cols
                     readonly property real cx: (c - 0.5) * hexLayer.cw + (r % 2 ? hexLayer.cw / 2 : 0)
                     readonly property real cy: (r - 0.5) * hexLayer.rh
-                    // Distancia a la esquina del logo (0 cerca, 1 lejos)
+                    // Distancia al origen de la onda (0 cerca, 1 lejos)
                     readonly property real d: Math.sqrt(Math.pow(cx - hexLayer.ox, 2) + Math.pow(cy - hexLayer.oy, 2)) / hexLayer.diag
                     // Aparece con la onda…
                     readonly property real a: root.clamp01((root.form - d * 0.5) / 0.25)
