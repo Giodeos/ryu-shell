@@ -7,8 +7,11 @@ import qs.services
 
 // ============================================================
 //  Ryu Shell · Indicadores del sistema
-//  Pulso · Volumen · Bluetooth · Red · Logo Ryu Shell
+//  Bandeja · Pulso · Volumen · Bluetooth · Red · Logo Ryu Shell
 //  Fila en barras horizontales, columna en las verticales.
+//
+//  Bandeja: cajón plegable (widgets/SystemTray.qml); no cuenta
+//  para el menú de pestañas.
 //
 //  Al pasar el mouse por un ícono se emite
 //  iconHovered("pul" | "vol" | "bt" | "net").
@@ -156,6 +159,12 @@ Grid {
                 else if (wheel.angleDelta.y < 0) icon.wheelDown();
             }
         }
+    }
+
+    // ---------- Bandeja (cajón) ----------
+    SystemTray {
+        vertical: root.vertical
+        collapsed: root.collapsed
     }
 
     // ---------- Íconos ----------
