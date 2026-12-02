@@ -1,6 +1,8 @@
 import QtQuick
 import Quickshell
 import qs.theme
+import qs.services
+import qs.widgets
 
 // ============================================================
 //  Ryu Shell · Barra de una pantalla
@@ -11,6 +13,11 @@ import qs.theme
 //    "compacta" → C · Compacta
 //  Cualquier otro valor usa el Marco vivo.
 //  Al cambiar el ajuste, la barra se reemplaza en vivo.
+//
+//  Notificaciones (4.17): en Marco vivo salen de la bolsa del
+//  lado derecho del marco (MarcoVivo.qml); en A, B y C, de una
+//  capa aparte (widgets/NotificationPopups.qml). Solo en la
+//  pantalla principal.
 // ============================================================
 
 Scope {
@@ -86,6 +93,14 @@ Scope {
             screen: root.modelData
             edge: Theme.barPosition
             size: Theme.size.barGap + Theme.size.barHeight
+        }
+    }
+
+    // Globos de notificación de las flotantes (pantalla principal)
+    LazyLoader {
+        active: root.floating && Notifications.isMainScreen(root.modelData)
+        NotificationPopups {
+            modelData: root.modelData
         }
     }
 }

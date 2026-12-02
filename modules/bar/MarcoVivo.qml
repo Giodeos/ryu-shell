@@ -3,6 +3,7 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
 import qs.theme
+import qs.services
 import qs.widgets
 
 // ============================================================
@@ -16,6 +17,8 @@ import qs.widgets
 //  dibujan en la barra (creciendo hacia el lado contrario al
 //  logo) y el panel se estira desde la barra hacia el
 //  escritorio. Todo es UNA sola forma: sin uniones ni líneas.
+//  Bandeja y campana no se esconden: las pestañas las empujan
+//  y quedan justo antes de la primera pestaña.
 //  Se recoge 350 ms después de sacar el mouse de la zona de
 //  pestañas y del panel.
 //
@@ -23,6 +26,16 @@ import qs.widgets
 //  bolsa del marco, centrada bajo el reloj, que crece desde el
 //  centro. Clic en el reloj → queda fijo hasta otro clic.
 //  Calendario y menú del sistema no se abren a la vez.
+//
+//  Notificaciones (4.17): bolsa de un borde FINO del marco,
+//  cerca de la esquina de arriba, solo en la pantalla principal:
+//    · borde derecho (barra arriba, abajo o a la izquierda)
+//    · borde izquierdo (barra a la derecha)
+//  Se estira desde el marco hacia el escritorio con los globos
+//  y, si está abierto, el historial de la campana (el mouse
+//  sobre el historial lo mantiene abierto).
+//  Mientras el menú del sistema está abierto se recoge (y el
+//  tiempo de los globos se pausa) para no pisarse en esa esquina.
 //
 //  El borde es una franja rellena entre dos contornos
 //  paralelos (no un trazo): mismo grosor en rectas y curvas.
@@ -108,6 +121,21 @@ PanelWindow {
         onTriggered: root.calShown = false
     }
 
+    // ---------- Notificaciones: estado ----------
+    readonly property bool notifHere: Notifications.isMainScreen(root.modelData)
+    readonly property bool notifLeft: root.pos === "right"          // barra a la derecha → borde izquierdo
+    readonly property bool notifBlocked: root.progress > 0.01       // menú del sistema abierto
+    readonly property bool notifWanted: root.notifHere && !root.notifBlocked
+                                        && (notifColumn.height > 2 || Notifications.historyOpen)
+    property real notifProgress: root.notifWanted ? 1 : 0
+    Behavior on notifProgress {
+        NumberAnimation { duration: Theme.anim.slow; easing.type: Theme.anim.easing }
+    }
+
+    Component.onDestruction: {
+        if (root.notifHere) Notifications.historyHovered = false;
+    }
+
     // ---------- Menú del sistema: medidas ----------
     readonly property int pad: Theme.spacing.lg
     readonly property int logoGap: 40
@@ -119,6 +147,12 @@ PanelWindow {
 
     readonly property real tabsLength: root.vertical ? tabs.implicitHeight : tabs.implicitWidth
     readonly property real menuEnd: root.logoStart - root.logoGap
+
+    // Inicio de las pestañas (crece con el menú) y final de la campana
+    readonly property real tabsStart: root.menuEnd - root.progress * root.tabsLength
+    readonly property real leadEnd: root.vertical
+        ? endSection.y + indicators.y + indicators.leadEnd
+        : endSection.x + indicators.x + indicators.leadEnd
 
     // Largo (a lo largo de la barra) y fondo (hacia el escritorio) del panel
     readonly property real targetAlong: root.vertical
@@ -150,8 +184,16 @@ PanelWindow {
     readonly property real calA0: root.calCenter - root.calProgress * root.calAlong / 2
     readonly property real calA1: root.calCenter + root.calProgress * root.calAlong / 2
 
+    // ---------- Notificaciones: medidas (borde fino lateral) ----------
+    readonly property int notifPad: Theme.spacing.sm
+    readonly property real notifDepth: Notifications.cardWidth + root.notifPad * 2
+    readonly property real notifDepthNow: root.notifProgress * root.notifDepth
+    readonly property real notifA0: root.edgeTop + 30
+    readonly property real notifAlong: notifColumn.height + root.notifPad * 2
+    readonly property real notifA1: root.notifA0 + root.notifAlong
+
     // Opacidad del relleno: pasa a sólido con cualquier panel abierto
-    readonly property real solidness: Math.max(root.progress, root.calProgress)
+    readonly property real solidness: Math.max(root.progress, root.calProgress, root.notifProgress)
 
     // ---------- Ventana ----------
     anchors {
@@ -167,6 +209,7 @@ PanelWindow {
         Region { item: barArea }
         Region { item: drawerBox }
         Region { item: calBox }
+        Region { item: notifBox }
     }
 
     WlrLayershell.namespace: "dock"
@@ -179,7 +222,8 @@ PanelWindow {
     //   grosor → contorno paralelo; entre los dos queda el borde.
     // Cada curva ajusta su radio para que la franja sea pareja.
     // En el borde de la barra puede haber dos bolsas (menú del
-    // sistema y calendario); se dibujan en orden y sin pisarse.
+    // sistema y calendario) y en un borde fino lateral la de las
+    // notificaciones; se dibujan en orden y sin pisarse.
     function innerPath(inset) {
         const W = frame.width, H = frame.height;
         const L = root.edgeLeft + inset, T = root.edgeTop + inset;
@@ -211,14 +255,11 @@ PanelWindow {
             return { p: p, end: s1 + f };
         }
 
-        // Todas las bolsas del borde, en el orden en que se recorre
+        // Todas las bolsas de un borde, en el orden en que se recorre
         // base = punto donde empieza el borde; rev = se recorre al revés
-        function bumps(S, e, nv, len, base, rev) {
-            const list = [
-                { a0: root.drawerA0, a1: root.drawerA1, d: root.drawerDepth },
-                { a0: root.calA0, a1: root.calA1, d: root.calDepthNow }
-            ].map(o => rev ? { s0: base - o.a1, s1: base - o.a0, d: o.d }
-                           : { s0: o.a0 - base, s1: o.a1 - base, d: o.d });
+        function bumps(S, e, nv, len, base, rev, items) {
+            const list = items.map(o => rev ? { s0: base - o.a1, s1: base - o.a0, d: o.d }
+                                            : { s0: o.a0 - base, s1: o.a1 - base, d: o.d });
             list.sort((p, q) => p.s0 - q.s0);
             let out = "", minS = -1e9;
             for (let i = 0; i < list.length; i++) {
@@ -229,14 +270,26 @@ PanelWindow {
             return out;
         }
 
+        const barItems = [
+            { a0: root.drawerA0, a1: root.drawerA1, d: root.drawerDepth },
+            { a0: root.calA0, a1: root.calA1, d: root.calDepthNow }
+        ];
+        const notifItems = [
+            { a0: root.notifA0, a1: root.notifA1, d: root.notifDepthNow }
+        ];
+        const rightItems = root.pos === "right" ? barItems : notifItems;
+        const leftItems = root.pos === "left" ? barItems
+                        : root.notifLeft ? notifItems
+                        : [];
+
         let p = "M" + n(L + r) + "," + n(T);
-        if (root.pos === "top") p += bumps([L, T], [1, 0], [0, 1], R - L, L, false);
+        if (root.pos === "top") p += bumps([L, T], [1, 0], [0, 1], R - L, L, false, barItems);
         p += " L" + n(R - r) + "," + n(T) + " A" + n(r) + "," + n(r) + " 0 0 1 " + n(R) + "," + n(T + r);
-        if (root.pos === "right") p += bumps([R, T], [0, 1], [-1, 0], B - T, T, false);
+        p += bumps([R, T], [0, 1], [-1, 0], B - T, T, false, rightItems);
         p += " L" + n(R) + "," + n(B - r) + " A" + n(r) + "," + n(r) + " 0 0 1 " + n(R - r) + "," + n(B);
-        if (root.pos === "bottom") p += bumps([R, B], [-1, 0], [0, -1], R - L, R, true);
+        if (root.pos === "bottom") p += bumps([R, B], [-1, 0], [0, -1], R - L, R, true, barItems);
         p += " L" + n(L + r) + "," + n(B) + " A" + n(r) + "," + n(r) + " 0 0 1 " + n(L) + "," + n(B - r);
-        if (root.pos === "left") p += bumps([L, B], [0, -1], [1, 0], B - T, B, true);
+        p += bumps([L, B], [0, -1], [1, 0], B - T, B, true, leftItems);
         p += " L" + n(L) + "," + n(T + r) + " A" + n(r) + "," + n(r) + " 0 0 1 " + n(L + r) + "," + n(T) + " Z";
         return p;
     }
@@ -312,6 +365,8 @@ PanelWindow {
                 id: indicators
                 vertical: root.vertical
                 collapsed: root.menuShown || root.progress > 0.01
+                // Bandeja y campana: justo antes de la primera pestaña
+                leadShift: Math.min(0, root.tabsStart - Theme.spacing.md - root.leadEnd)
                 onIconHovered: key => root.openMenu(key)
             }
         }
@@ -323,7 +378,7 @@ PanelWindow {
             enabled: root.menuShown
             visible: root.progress > 0.01
 
-            readonly property real a0: root.menuEnd - root.progress * root.tabsLength
+            readonly property real a0: root.tabsStart
             x: root.vertical ? 0 : zone.a0
             y: root.vertical ? zone.a0 : 0
             width: root.vertical ? barArea.width : root.logoStart - zone.a0
@@ -420,6 +475,68 @@ PanelWindow {
             y: root.pos === "top" ? root.pad
              : root.pos === "bottom" ? calBox.height - root.pad - height
              : Math.round((calBox.height - height) / 2)
+        }
+    }
+
+    // ---------- Notificaciones (bolsa de un borde fino lateral) ----------
+    Item {
+        id: notifBox
+        clip: true
+        visible: root.notifProgress > 0.01
+
+        x: root.notifLeft ? root.edgeLeft : frame.width - root.edgeRight - root.notifDepthNow
+        y: root.notifA0
+        width: root.notifDepthNow
+        height: root.notifAlong
+
+        Column {
+            id: notifColumn
+            // Pegada al marco: sale desde el borde
+            x: root.notifLeft ? root.notifPad : notifBox.width - root.notifPad - width
+            y: root.notifPad
+            width: Notifications.cardWidth
+            opacity: root.notifProgress
+
+            // Historial (campana)
+            Item {
+                id: notifHist
+                width: parent.width
+
+                property real open: Notifications.historyOpen ? 1 : 0
+                Behavior on open {
+                    NumberAnimation { duration: Theme.anim.slow; easing.type: Theme.anim.easing }
+                }
+
+                height: Math.round((histPage.implicitHeight + Theme.spacing.sm * 2) * notifHist.open)
+                clip: true
+                visible: notifHist.open > 0.01
+
+                HoverHandler {
+                    enabled: root.notifHere
+                    onHoveredChanged: Notifications.historyHovered = hovered
+                }
+
+                NotificationHistory {
+                    id: histPage
+                    x: Theme.spacing.md
+                    y: Theme.spacing.sm
+                    opacity: notifHist.open
+                }
+            }
+
+            // Globos
+            Repeater {
+                model: root.notifHere ? Notifications.popups : []
+
+                NotificationCard {
+                    required property var modelData
+                    required property int index
+                    notif: modelData
+                    framed: false
+                    divider: index > 0 || Notifications.historyOpen
+                    paused: root.notifBlocked
+                }
+            }
         }
     }
 }
