@@ -37,6 +37,13 @@ import qs.widgets
 //  Mientras el menú del sistema está abierto se recoge (y el
 //  tiempo de los globos se pausa) para no pisarse en esa esquina.
 //
+//  Avisos de volumen/brillo (4.9): bolsa del MISMO borde fino
+//  lateral que las notificaciones, centrada en alto, solo en la
+//  pantalla principal. Se estira desde el marco (desde el
+//  centro) y el contenido entra deslizándose y aparece. Si hay
+//  globos de notificación, se corre hacia abajo para no pisarlos.
+//  Mouse encima → se queda; rueda/clic ajustan.
+//
 //  El borde es una franja rellena entre dos contornos
 //  paralelos (no un trazo): mismo grosor en rectas y curvas.
 //
@@ -132,8 +139,18 @@ PanelWindow {
         NumberAnimation { duration: Theme.anim.slow; easing.type: Theme.anim.easing }
     }
 
+    // ---------- Avisos de volumen/brillo: estado ----------
+    readonly property bool osdWanted: root.notifHere && Osd.shown
+    property real osdProgress: root.osdWanted ? 1 : 0
+    Behavior on osdProgress {
+        NumberAnimation { duration: Theme.anim.slow; easing.type: Theme.anim.easing }
+    }
+
     Component.onDestruction: {
-        if (root.notifHere) Notifications.historyHovered = false;
+        if (root.notifHere) {
+            Notifications.historyHovered = false;
+            Osd.hovered = false;
+        }
     }
 
     // ---------- Menú del sistema: medidas ----------
@@ -192,8 +209,22 @@ PanelWindow {
     readonly property real notifAlong: notifColumn.height + root.notifPad * 2
     readonly property real notifA1: root.notifA0 + root.notifAlong
 
+    // ---------- Avisos: medidas (mismo borde que las notificaciones) ----------
+    readonly property real osdAlong: osdPage.implicitHeight + root.pad * 2
+    readonly property real osdDepth: osdPage.implicitWidth + root.pad * 2
+    readonly property real osdDepthNow: root.osdProgress * root.osdDepth
+    // Centro del borde lateral; más abajo si los globos llegan hasta ahí
+    readonly property real osdCenter: {
+        const top = root.edgeTop, bottom = frame.height - root.edgeBottom;
+        let c = (top + bottom) / 2;
+        if (root.notifProgress > 0.01) c = Math.max(c, root.notifA1 + 24 + root.osdAlong / 2);
+        return Math.min(c, bottom - root.innerRadius - 24 - root.osdAlong / 2);
+    }
+    readonly property real osdA0: root.osdCenter - root.osdProgress * root.osdAlong / 2
+    readonly property real osdA1: root.osdCenter + root.osdProgress * root.osdAlong / 2
+
     // Opacidad del relleno: pasa a sólido con cualquier panel abierto
-    readonly property real solidness: Math.max(root.progress, root.calProgress, root.notifProgress)
+    readonly property real solidness: Math.max(root.progress, root.calProgress, root.notifProgress, root.osdProgress)
 
     // ---------- Ventana ----------
     anchors {
@@ -210,6 +241,7 @@ PanelWindow {
         Region { item: drawerBox }
         Region { item: calBox }
         Region { item: notifBox }
+        Region { item: osdBox }
     }
 
     WlrLayershell.namespace: "dock"
@@ -274,12 +306,13 @@ PanelWindow {
             { a0: root.drawerA0, a1: root.drawerA1, d: root.drawerDepth },
             { a0: root.calA0, a1: root.calA1, d: root.calDepthNow }
         ];
-        const notifItems = [
-            { a0: root.notifA0, a1: root.notifA1, d: root.notifDepthNow }
+        const sideItems = [
+            { a0: root.notifA0, a1: root.notifA1, d: root.notifDepthNow },
+            { a0: root.osdA0, a1: root.osdA1, d: root.osdDepthNow }
         ];
-        const rightItems = root.pos === "right" ? barItems : notifItems;
+        const rightItems = root.pos === "right" ? barItems : sideItems;
         const leftItems = root.pos === "left" ? barItems
-                        : root.notifLeft ? notifItems
+                        : root.notifLeft ? sideItems
                         : [];
 
         let p = "M" + n(L + r) + "," + n(T);
@@ -537,6 +570,32 @@ PanelWindow {
                     paused: root.notifBlocked
                 }
             }
+        }
+    }
+
+    // ---------- Avisos de volumen/brillo (bolsa del borde lateral) ----------
+    Item {
+        id: osdBox
+        clip: true
+        visible: root.osdProgress > 0.01
+
+        x: root.notifLeft ? root.edgeLeft : frame.width - root.edgeRight - root.osdDepthNow
+        y: root.osdA0
+        width: root.osdDepthNow
+        height: root.osdA1 - root.osdA0
+
+        HoverHandler {
+            enabled: root.notifHere
+            onHoveredChanged: Osd.hovered = hovered
+        }
+
+        OsdPage {
+            id: osdPage
+            opacity: root.osdProgress
+            // Pegado al marco; entra deslizándose desde el borde
+            readonly property real offset: (1 - root.osdProgress) * 24
+            x: root.notifLeft ? root.pad - offset : osdBox.width - root.pad - width + offset
+            y: Math.round((osdBox.height - height) / 2)
         }
     }
 }

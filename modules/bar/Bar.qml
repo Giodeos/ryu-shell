@@ -18,6 +18,10 @@ import qs.widgets
 //  lado derecho del marco (MarcoVivo.qml); en A, B y C, de una
 //  capa aparte (widgets/NotificationPopups.qml). Solo en la
 //  pantalla principal.
+//
+//  Avisos de volumen/brillo (4.9): en Marco vivo, bolsa de un
+//  borde lateral del marco (MarcoVivo.qml); en A, B y C, capa
+//  aparte (widgets/OsdPopup.qml). Solo en la pantalla principal.
 // ============================================================
 
 Scope {
@@ -100,6 +104,14 @@ Scope {
     LazyLoader {
         active: root.floating && Notifications.isMainScreen(root.modelData)
         NotificationPopups {
+            modelData: root.modelData
+        }
+    }
+
+    // Avisos de volumen/brillo de las flotantes (pantalla principal)
+    LazyLoader {
+        active: root.floating && Notifications.isMainScreen(root.modelData)
+        OsdPopup {
             modelData: root.modelData
         }
     }

@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 import qs.theme
+import qs.services
 
 // ============================================================
 //  Ryu Shell · Pestaña "Sonido" del menú
@@ -14,6 +15,10 @@ Column {
     id: root
 
     spacing: Theme.spacing.md
+
+    // Mientras esta pestaña está abierta no sale el aviso en pantalla
+    Component.onCompleted: Osd.menuUsers++
+    Component.onDestruction: Osd.menuUsers--
 
     // ---------- Nodos de PipeWire ----------
     readonly property PwNode sink: Pipewire.defaultAudioSink

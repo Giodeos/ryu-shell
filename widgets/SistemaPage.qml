@@ -12,6 +12,8 @@ import qs.services
 //  Más consumo: los 3 programas que más CPU usan ahora
 //  (se suman los procesos de un mismo programa; se ignoran
 //  los hilos del kernel, que no usan RAM).
+//  Brillo (4.9): barra del brillo del monitor (KTC, por KDE);
+//  arrastre, clic o rueda. Solo si KDE controla el monitor.
 //  "Monitor del sistema →" abre el monitor de KDE.
 //  Solo mide mientras esta página existe (pestaña abierta).
 // ============================================================
@@ -22,8 +24,9 @@ Column {
     spacing: Theme.spacing.md
 
     // ---------- Activar las lecturas solo mientras se ve ----------
-    Component.onCompleted: SystemStats.users++
-    Component.onDestruction: SystemStats.users--
+    // (y mientras se ve, no sale el aviso en pantalla)
+    Component.onCompleted: { SystemStats.users++; Osd.menuUsers++; }
+    Component.onDestruction: { SystemStats.users--; Osd.menuUsers--; }
 
     // ---------- Marca del disco (primera palabra del modelo) ----------
     FileView {
@@ -205,6 +208,90 @@ Column {
             main: root.deg(SystemStats.nvmeTemp)
             sub: root.diskBrand
             tint: Theme.secondary
+        }
+    }
+
+    // ---------- Brillo del monitor ----------
+    Column {
+        width: parent.width
+        spacing: Theme.spacing.xs
+        visible: Brightness.available
+
+        Item {
+            width: parent.width
+            height: briPct.height
+
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: String.fromCodePoint(0xF00DF)          // brillo
+                    font.family: Theme.font.icons
+                    font.pixelSize: 16
+                    color: Theme.tertiary
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "BRILLO"
+                    font.family: Theme.font.ui
+                    font.pixelSize: Theme.font.xs
+                    font.letterSpacing: 0.6
+                    color: Theme.surfaceVariantText
+                }
+            }
+            Text {
+                id: briPct
+                anchors.right: parent.right
+                text: Math.round(Brightness.value * 100) + "%"
+                font.family: Theme.font.clock
+                font.pixelSize: Theme.font.md
+                font.weight: Theme.font.bold
+                color: Theme.tertiary
+            }
+        }
+
+        Item {
+            id: briSlider
+            width: parent.width
+            height: 18
+
+            function setFromX(x) { Brightness.setValue(x / briSlider.width); }
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                height: 8
+                radius: 4
+                color: Theme.alpha(Theme.tertiary, 0.18)
+
+                Rectangle {
+                    width: parent.width * Brightness.value
+                    height: parent.height
+                    radius: 4
+                    color: Theme.tertiary
+                }
+            }
+
+            Rectangle {
+                x: briSlider.width * Brightness.value - width / 2
+                anchors.verticalCenter: parent.verticalCenter
+                width: 18
+                height: 18
+                radius: 9
+                color: Theme.clockText
+                border.width: 2
+                border.color: Theme.tertiary
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onPressed: mouse => briSlider.setFromX(mouse.x)
+                onPositionChanged: mouse => { if (pressed) briSlider.setFromX(mouse.x); }
+                onWheel: wheel => Brightness.change(wheel.angleDelta.y > 0 ? 0.05 : -0.05)
+            }
         }
     }
 
