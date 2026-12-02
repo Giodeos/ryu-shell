@@ -7,7 +7,8 @@ import qs.services
 
 // ============================================================
 //  Ryu Shell · Indicadores del sistema
-//  [Bandeja · Campana] · Pulso · Volumen · Bluetooth · Red · Logo
+//  [Bandeja · Campana] · Pulso · Volumen · Bluetooth · Red ·
+//  [Mouse] · Logo
 //  Fila en barras horizontales, columna en las verticales.
 //
 //  Grupo inicial (bandeja + campana): van juntos (solo los 4 px
@@ -22,6 +23,15 @@ import qs.services
 //    clic           → historial fijo hasta otro clic
 //    clic derecho   → No molestar (campana tachada)
 //    punto que late → hay notificaciones sin ver (color de error)
+//
+//  Mouse (4.6): batería del ATTACK SHARK X3. Solo aparece
+//  cuando importa (MouseBattery.showInBar), abriéndose desde
+//  el borde, separado del logo mouseGap px extra:
+//    ≤ 20 %         → color de error con latido suave
+//    ≤ 10 %         → latido más rápido
+//    cargando       → el color sube por dentro del ícono
+//    recién cargado → 3 s parpadeando en verde, 2 s verde fijo
+//                     que se apaga, y se recoge (5 s en total)
 //
 //  Al pasar el mouse por un ícono se emite
 //  iconHovered("pul" | "vol" | "bt" | "net").
@@ -46,6 +56,7 @@ Grid {
     property bool collapsed: false          // íconos escondidos (menú abierto)
     property real leadShift: 0              // corrimiento del grupo inicial (≤ 0)
     readonly property int leadGap: 10       // separación extra entre campana y Pulso
+    readonly property int mouseGap: 8       // separación extra entre mouse y logo
     readonly property int bellSize: Theme.size.systemIcon - 7   // tamaño de la campana
     signal iconHovered(string key)
 
@@ -116,6 +127,9 @@ Grid {
 
     // ---------- Sistema (pulso) ----------
     readonly property int sensorsGlyph: 0xF0430
+
+    // ---------- Mouse ----------
+    readonly property int mouseGlyph: 0xF037D
 
     // ---------- Logo ----------
     readonly property string logoPath: "file://" + Quickshell.shellDir + "/assets/logo/ryu-logo.png"
@@ -306,6 +320,152 @@ Grid {
         glyph: root.netGlyph
         active: Network.online
         onClicked: Quickshell.execDetached(["kcmshell6", "kcm_networkmanagement"])
+    }
+
+    // ---------- Batería del mouse (4.6): solo cuando importa ----------
+    Item {
+        id: mouseBat
+
+        // 0 = escondido, 1 = abierto (se abre desde el borde)
+        property real reveal: MouseBattery.showInBar ? 1 : 0
+        Behavior on reveal {
+            NumberAnimation { duration: 450; easing.type: Easing.OutCubic }
+        }
+
+        // Se desvanece como los demás cuando el menú está abierto
+        property real shown: root.collapsed ? 0 : 1
+        Behavior on shown {
+            NumberAnimation { duration: Theme.anim.fast; easing.type: Theme.anim.easing }
+        }
+
+        readonly property color tint: MouseBattery.low ? Theme.error : Theme.primary
+        // Color con el verde del destello encima (flash 0..1)
+        readonly property color shownColor: Qt.tint(mouseBat.tint,
+                                                    Qt.rgba(0.48, 0.85, 0.56, batIcon.flash))
+        readonly property bool showNumber: MouseBattery.low || MouseBattery.justCharged
+
+        visible: mouseBat.reveal > 0.01
+        clip: true
+        width: root.vertical ? batContent.width : batContent.width * mouseBat.reveal
+        height: root.vertical ? batContent.height * mouseBat.reveal : batContent.height
+        opacity: mouseBat.shown * mouseBat.reveal
+
+        Grid {
+            id: batContent
+
+            rows: root.vertical ? -1 : 1
+            columns: root.vertical ? 1 : -1
+            spacing: 2
+            horizontalItemAlignment: Grid.AlignHCenter
+            verticalItemAlignment: Grid.AlignVCenter
+            rightPadding: root.vertical ? 0 : root.mouseGap
+            bottomPadding: root.vertical ? root.mouseGap : 0
+
+            Item {
+                id: batIcon
+                width: root.boxSize
+                height: root.boxSize
+
+                // Latido (≤ 20 % suave · ≤ 10 % rápido)
+                property real beat: 0
+                SequentialAnimation on beat {
+                    running: MouseBattery.low && mouseBat.visible
+                    loops: Animation.Infinite
+                    NumberAnimation {
+                        from: 0; to: 1
+                        duration: MouseBattery.critical ? 400 : 700
+                        easing.type: Easing.InOutSine
+                    }
+                    NumberAnimation {
+                        from: 1; to: 0
+                        duration: MouseBattery.critical ? 400 : 700
+                        easing.type: Easing.InOutSine
+                    }
+                }
+                readonly property real pulse: MouseBattery.low ? batIcon.beat : 0
+
+                // Destello al quedar cargado (5 s):
+                // 3 s parpadeando rápido en verde → 1 s verde fijo → 1 s apagándose
+                property real flash: 0
+                SequentialAnimation {
+                    id: flashAnim
+                    SequentialAnimation {
+                        loops: 6
+                        NumberAnimation {
+                            target: batIcon; property: "flash"
+                            from: 1; to: 0.1; duration: 250
+                            easing.type: Easing.InOutSine
+                        }
+                        NumberAnimation {
+                            target: batIcon; property: "flash"
+                            from: 0.1; to: 1; duration: 250
+                            easing.type: Easing.InOutSine
+                        }
+                    }
+                    PauseAnimation { duration: 1000 }
+                    NumberAnimation {
+                        target: batIcon; property: "flash"
+                        from: 1; to: 0; duration: 1000
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Connections {
+                    target: MouseBattery
+                    function onJustChargedChanged() {
+                        if (MouseBattery.justCharged) flashAnim.restart();
+                    }
+                }
+
+                Text {
+                    id: batGlyph
+                    anchors.centerIn: parent
+                    text: String.fromCodePoint(root.mouseGlyph)
+                    font.family: Theme.font.icons
+                    font.pixelSize: Theme.size.systemIcon
+                    color: MouseBattery.charging ? Theme.alpha(Theme.outline, 0.7)
+                                                 : mouseBat.shownColor
+                    scale: 1 + batIcon.pulse * 0.18
+                    opacity: 1 - batIcon.pulse * 0.4
+                }
+
+                // Cargando: el color sube por dentro del ícono
+                Item {
+                    id: batFill
+                    visible: MouseBattery.charging
+                    anchors.left: batGlyph.left
+                    anchors.right: batGlyph.right
+                    anchors.bottom: batGlyph.bottom
+                    height: batGlyph.height * batFill.fill
+                    clip: true
+
+                    property real fill: 0
+                    NumberAnimation on fill {
+                        running: MouseBattery.charging && mouseBat.visible
+                        from: 0; to: 1
+                        duration: 1600
+                        loops: Animation.Infinite
+                    }
+
+                    Text {
+                        anchors.bottom: parent.bottom
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: batGlyph.text
+                        font: batGlyph.font
+                        color: Theme.primary
+                    }
+                }
+            }
+
+            // Número (solo con batería baja o recién cargado)
+            Text {
+                visible: mouseBat.showNumber
+                text: MouseBattery.level
+                font.family: Theme.font.clock
+                font.pixelSize: Theme.font.xs
+                font.weight: Theme.font.bold
+                color: mouseBat.shownColor
+            }
+        }
     }
 
     // Logo de Ryu Shell (tal cual, con su círculo)

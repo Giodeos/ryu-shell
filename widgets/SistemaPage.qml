@@ -9,6 +9,16 @@ import qs.services
 //  Ryu Shell · Pestaña "Sistema" del menú
 //  Anillos: CPU, GPU, RAM (temperatura grande, uso abajo) y
 //  NVMe (temperatura grande, marca del disco abajo).
+//  Mouse (4.6): batería del ATTACK SHARK X3 (solo si hay
+//  receptor). Usa la llama de los escritorios (RyuFlame):
+//    en batería → barra delgada que termina en el centro de
+//                 una llama que flamea (mecha); al 100 % la
+//                 llama queda en la punta. ≤ 20 %: color de
+//                 error y la llama se aviva y se apaga.
+//                 Dormido: llama en silueta, atenuada.
+//    cargando   → 10 llamas: de la 1 a la 9 se encienden y se
+//                 quedan; la 10.ª (más grande) parpadea ~3 s y
+//                 vuelve a empezar.
 //  Más consumo: los 3 programas que más CPU usan ahora
 //  (se suman los procesos de un mismo programa; se ignoran
 //  los hilos del kernel, que no usan RAM).
@@ -208,6 +218,168 @@ Column {
             main: root.deg(SystemStats.nvmeTemp)
             sub: root.diskBrand
             tint: Theme.secondary
+        }
+    }
+
+    // ---------- Batería del mouse (4.6) ----------
+    Column {
+        id: mouseRow
+        width: parent.width
+        spacing: Theme.spacing.xs
+        visible: MouseBattery.present
+
+        readonly property color tint: MouseBattery.low ? Theme.error : Theme.primary
+        readonly property real levelFrac: MouseBattery.known ? MouseBattery.level / 100 : 0
+        readonly property bool asleep: MouseBattery.status === "asleep"
+
+        // Ciclo de carga: de la 1 a la 9 se encienden y se quedan;
+        // la 10.ª se enciende y parpadea ~3 s; vuelve a empezar.
+        property int lit: 0
+        property int hold: 0
+        Timer {
+            interval: 300
+            repeat: true
+            running: MouseBattery.charging && mouseRow.visible
+            onTriggered: {
+                if (mouseRow.lit < 9) {
+                    mouseRow.lit++;
+                } else if (mouseRow.lit === 9) {
+                    mouseRow.lit = 10;
+                    mouseRow.hold = 0;
+                } else if (++mouseRow.hold >= 11) {
+                    mouseRow.lit = 0;
+                }
+            }
+            onRunningChanged: { mouseRow.lit = 0; mouseRow.hold = 0; }
+        }
+
+        // ----- Título y porcentaje -----
+        Item {
+            width: parent.width
+            height: mousePct.height
+
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: String.fromCodePoint(0xF037D)          // mouse
+                    font.family: Theme.font.icons
+                    font.pixelSize: 16
+                    color: mouseRow.tint
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "MOUSE X3 · " + MouseBattery.statusText.toUpperCase()
+                    font.family: Theme.font.ui
+                    font.pixelSize: Theme.font.xs
+                    font.letterSpacing: 0.6
+                    color: Theme.surfaceVariantText
+                }
+            }
+            Text {
+                id: mousePct
+                anchors.right: parent.right
+                text: MouseBattery.charging ? "···"
+                    : (MouseBattery.known ? MouseBattery.level + "%" : "–")
+                font.family: Theme.font.clock
+                font.pixelSize: Theme.font.md
+                font.weight: Theme.font.bold
+                color: mouseRow.tint
+            }
+        }
+
+        // ----- Línea: mecha (en batería) o llamas (cargando) -----
+        Item {
+            width: parent.width
+            height: 26
+
+            // En batería: barra delgada que termina en el centro de la llama
+            Item {
+                id: wick
+                anchors.fill: parent
+                visible: !MouseBattery.charging
+
+                readonly property int flameSize: 24
+                readonly property int barH: 5
+                // La barra va hasta el centro de la llama: al 100 % la
+                // llama queda justo en la punta derecha
+                readonly property real track: wick.width - wick.flameSize / 2
+                property real fillW: wick.track * mouseRow.levelFrac
+                Behavior on fillW {
+                    NumberAnimation { duration: Theme.anim.normal; easing.type: Theme.anim.easing }
+                }
+
+                Rectangle {
+                    id: wickTrack
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 4
+                    width: wick.track
+                    height: wick.barH
+                    radius: wick.barH / 2
+                    color: Theme.alpha(mouseRow.tint, 0.14)
+
+                    Rectangle {
+                        width: wick.fillW
+                        height: parent.height
+                        radius: parent.radius
+                        color: mouseRow.tint
+                        opacity: mouseRow.asleep ? 0.35 : 0.6
+                    }
+                }
+
+                RyuFlame {
+                    size: wick.flameSize
+                    x: Math.max(0, wick.fillW - width / 2)
+                    anchors.bottom: parent.bottom
+                    visible: MouseBattery.known
+                    filled: !mouseRow.asleep
+                    color: mouseRow.tint
+                    flicker: MouseBattery.status === "battery"
+                    alarm: MouseBattery.low
+                    opacity: mouseRow.asleep ? 0.5 : 1
+                }
+            }
+
+            // Cargando: 10 llamas, aprovechando el alto de la fila
+            Item {
+                id: flames
+                anchors.fill: parent
+                visible: MouseBattery.charging
+
+                readonly property int small: 22
+                readonly property int big: 26
+                readonly property real stepX: (flames.width - flames.big) / 9
+
+                // Parpadeo de la 10.ª
+                property real blink: 1
+                SequentialAnimation on blink {
+                    running: mouseRow.lit === 10 && flames.visible
+                    loops: Animation.Infinite
+                    NumberAnimation { to: 0.25; duration: 250 }
+                    NumberAnimation { to: 1; duration: 250 }
+                }
+
+                Repeater {
+                    model: 10
+
+                    delegate: RyuFlame {
+                        id: fl
+                        required property int index
+                        readonly property bool tenth: fl.index === 9
+
+                        size: fl.tenth ? flames.big : flames.small
+                        x: fl.index * flames.stepX + (flames.big - fl.size) / 2
+                        anchors.bottom: parent.bottom
+                        filled: fl.tenth ? mouseRow.lit === 10 : fl.index < mouseRow.lit
+                        color: fl.filled ? Theme.primary : Theme.outline
+                        flicker: fl.filled
+                        opacity: !fl.filled ? 0.7
+                               : (fl.tenth ? flames.blink : 1)
+                    }
+                }
+            }
         }
     }
 
