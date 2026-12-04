@@ -118,6 +118,14 @@ Scope {
         }
     }
 
+    // Reproductor de las flotantes (4.12); en Marco vivo va en el marco
+    LazyLoader {
+        active: root.floating
+        PlayerPopup {
+            modelData: root.modelData
+        }
+    }
+
     // Borde que abre el aviso (todos los diseños, pantalla principal)
     LazyLoader {
         active: Notifications.isMainScreen(root.modelData)

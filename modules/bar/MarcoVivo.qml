@@ -44,6 +44,10 @@ import qs.widgets
 //  globos de notificación, se corre hacia abajo para no pisarlos.
 //  Mouse encima → se queda; rueda/clic ajustan.
 //
+//  Reproductor (4.12): bolsa centrada del borde contrario a la
+//  barra (con la barra a un lado, el de abajo). Se abre con el
+//  mouse en ese borde, al centro; clic en zona libre → fijo.
+//
 //  El borde es una franja rellena entre dos contornos
 //  paralelos (no un trazo): mismo grosor en rectas y curvas.
 //
@@ -128,6 +132,40 @@ PanelWindow {
         onTriggered: root.calShown = false
     }
 
+    // ---------- Reproductor: estado ----------
+    readonly property bool playerOnTop: root.pos === "bottom"
+    property bool playerShown: false
+    property bool playerPinned: false
+    property real playerProgress: root.playerShown ? 1 : 0
+    Behavior on playerProgress {
+        NumberAnimation { duration: Theme.anim.slow; easing.type: Theme.anim.easing }
+    }
+
+    readonly property bool playerWanted: playerEdgeHover.hovered || playerHover.hovered
+                                         || root.playerPinned || playerPage.dragging
+
+    onPlayerWantedChanged: {
+        if (root.playerWanted) {
+            playerCloseTimer.stop();
+            if (!root.playerShown) playerOpenTimer.restart();
+        } else {
+            playerOpenTimer.stop();
+            playerCloseTimer.restart();
+        }
+    }
+
+    // Espera corta: evita abrirlo al pasar de largo
+    Timer {
+        id: playerOpenTimer
+        interval: 150
+        onTriggered: root.playerShown = true
+    }
+    Timer {
+        id: playerCloseTimer
+        interval: 350
+        onTriggered: root.playerShown = false
+    }
+
     // ---------- Notificaciones: estado ----------
     readonly property bool notifHere: Notifications.isMainScreen(root.modelData)
     readonly property bool notifLeft: root.pos === "right"          // barra a la derecha → borde izquierdo
@@ -201,6 +239,14 @@ PanelWindow {
     readonly property real calA0: root.calCenter - root.calProgress * root.calAlong / 2
     readonly property real calA1: root.calCenter + root.calProgress * root.calAlong / 2
 
+    // ---------- Reproductor: medidas ----------
+    readonly property real playerCenter: (root.edgeLeft + frame.width - root.edgeRight) / 2
+    readonly property real playerAlong: playerPage.implicitWidth + root.pad * 2
+    readonly property real playerDepth: playerPage.implicitHeight + root.pad * 2
+    readonly property real playerDepthNow: root.playerProgress * root.playerDepth
+    readonly property real playerA0: root.playerCenter - root.playerProgress * root.playerAlong / 2
+    readonly property real playerA1: root.playerCenter + root.playerProgress * root.playerAlong / 2
+
     // ---------- Notificaciones: medidas (borde fino lateral) ----------
     readonly property int notifPad: Theme.spacing.sm
     readonly property real notifDepth: Notifications.cardWidth + root.notifPad * 2
@@ -224,7 +270,7 @@ PanelWindow {
     readonly property real osdA1: root.osdCenter + root.osdProgress * root.osdAlong / 2
 
     // Opacidad del relleno: pasa a sólido con cualquier panel abierto
-    readonly property real solidness: Math.max(root.progress, root.calProgress, root.notifProgress, root.osdProgress)
+    readonly property real solidness: Math.max(root.progress, root.calProgress, root.notifProgress, root.osdProgress, root.playerProgress)
 
     // ---------- Ventana ----------
     anchors {
@@ -242,6 +288,8 @@ PanelWindow {
         Region { item: calBox }
         Region { item: notifBox }
         Region { item: osdBox }
+        Region { item: playerEdge }
+        Region { item: playerBox }
     }
 
     WlrLayershell.namespace: "dock"
@@ -310,17 +358,21 @@ PanelWindow {
             { a0: root.notifA0, a1: root.notifA1, d: root.notifDepthNow },
             { a0: root.osdA0, a1: root.osdA1, d: root.osdDepthNow }
         ];
+        const playerItems = [
+            { a0: root.playerA0, a1: root.playerA1, d: root.playerDepthNow }
+        ];
         const rightItems = root.pos === "right" ? barItems : sideItems;
         const leftItems = root.pos === "left" ? barItems
                         : root.notifLeft ? sideItems
                         : [];
 
         let p = "M" + n(L + r) + "," + n(T);
-        if (root.pos === "top") p += bumps([L, T], [1, 0], [0, 1], R - L, L, false, barItems);
+        if (root.pos === "top" || root.playerOnTop)
+            p += bumps([L, T], [1, 0], [0, 1], R - L, L, false, root.playerOnTop ? playerItems : barItems);
         p += " L" + n(R - r) + "," + n(T) + " A" + n(r) + "," + n(r) + " 0 0 1 " + n(R) + "," + n(T + r);
         p += bumps([R, T], [0, 1], [-1, 0], B - T, T, false, rightItems);
         p += " L" + n(R) + "," + n(B - r) + " A" + n(r) + "," + n(r) + " 0 0 1 " + n(R - r) + "," + n(B);
-        if (root.pos === "bottom") p += bumps([R, B], [-1, 0], [0, -1], R - L, R, true, barItems);
+        p += bumps([R, B], [-1, 0], [0, -1], R - L, R, true, root.pos === "bottom" ? barItems : playerItems);
         p += " L" + n(L + r) + "," + n(B) + " A" + n(r) + "," + n(r) + " 0 0 1 " + n(L) + "," + n(B - r);
         p += bumps([L, B], [0, -1], [1, 0], B - T, B, true, leftItems);
         p += " L" + n(L) + "," + n(T + r) + " A" + n(r) + "," + n(r) + " 0 0 1 " + n(L + r) + "," + n(T) + " Z";
@@ -596,6 +648,43 @@ PanelWindow {
             readonly property real offset: (1 - root.osdProgress) * 24
             x: root.notifLeft ? root.pad - offset : osdBox.width - root.pad - width + offset
             y: Math.round((osdBox.height - height) / 2)
+        }
+    }
+
+    // ---------- Reproductor: franja que lo abre ----------
+    Item {
+        id: playerEdge
+        width: root.playerAlong
+        height: root.thin
+        x: Math.round(root.playerCenter - width / 2)
+        y: root.playerOnTop ? 0 : frame.height - height
+
+        HoverHandler { id: playerEdgeHover }
+    }
+
+    // ---------- Reproductor (bolsa centrada del borde contrario) ----------
+    Item {
+        id: playerBox
+        clip: true
+        visible: root.playerProgress > 0.01
+
+        x: root.playerA0
+        y: root.playerOnTop ? root.edgeTop : frame.height - root.edgeBottom - root.playerDepthNow
+        width: root.playerA1 - root.playerA0
+        height: root.playerDepthNow
+
+        HoverHandler { id: playerHover }
+
+        PlayerPage {
+            id: playerPage
+            open: root.playerShown
+            pinned: root.playerPinned
+            onPinToggle: root.playerPinned = !root.playerPinned
+            opacity: root.playerProgress
+
+            // Centrado, pegado al borde del que sale
+            x: Math.round((playerBox.width - width) / 2)
+            y: root.playerOnTop ? root.pad : playerBox.height - root.pad - height
         }
     }
 }
