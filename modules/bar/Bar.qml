@@ -22,6 +22,8 @@ import qs.widgets
 //  Avisos de volumen/brillo (4.9): en Marco vivo, bolsa de un
 //  borde lateral del marco (MarcoVivo.qml); en A, B y C, capa
 //  aparte (widgets/OsdPopup.qml). Solo en la pantalla principal.
+//  En todos los diseños, el mouse en ese borde abre el aviso
+//  (widgets/OsdEdge.qml).
 // ============================================================
 
 Scope {
@@ -112,6 +114,14 @@ Scope {
     LazyLoader {
         active: root.floating && Notifications.isMainScreen(root.modelData)
         OsdPopup {
+            modelData: root.modelData
+        }
+    }
+
+    // Borde que abre el aviso (todos los diseños, pantalla principal)
+    LazyLoader {
+        active: Notifications.isMainScreen(root.modelData)
+        OsdEdge {
             modelData: root.modelData
         }
     }
