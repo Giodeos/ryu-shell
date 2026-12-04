@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import qs.theme
 import qs.modules.bar
+import qs.widgets
 
 // ============================================================
 //  Ryu Shell · Archivo principal
@@ -16,4 +17,7 @@ ShellRoot {
 
         Bar {}
     }
+
+    // Rueda del dragón (menú de apagado, Super+X)
+    PowerMenu {}
 }
