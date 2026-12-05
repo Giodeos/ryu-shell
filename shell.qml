@@ -20,4 +20,7 @@ ShellRoot {
 
     // Rueda del dragón (menú de apagado, Super+X)
     PowerMenu {}
+
+    // Selector de fondos (Super+Ctrl+W)
+    WallpaperSelector {}
 }

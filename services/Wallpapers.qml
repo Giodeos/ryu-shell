@@ -1,0 +1,575 @@
+pragma Singleton
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// ============================================================
+//  Ryu Shell · Fondos de pantalla (estado y acciones)
+//  Se abre con:  qs -p <carpeta> ipc call wallpaper toggle
+//  Sin rutas fijas: las carpetas las agrega el usuario y se
+//  recuerdan en ~/.local/state/ryu-shell/
+//    sources  -> carpetas agregadas (una ruta por línea)
+//    folders  -> carpetas marcadas
+//    shuffle  -> 1 si el azar está activo
+//    wallpaper-> último fondo aplicado
+// ============================================================
+
+Singleton {
+    id: root
+
+    property bool shown: false
+    property bool pickerOpen: false     // explorador de carpetas abierto
+    property string screenName: ""
+    property bool restoreWindows: false
+    property var allImages: []          // todas las de las carpetas marcadas
+    // Las que se ven: todas, o solo las del color elegido
+    readonly property var images: {
+        let list = root.allImages;
+        if (root.colorFilter !== "")
+            list = list.filter(path => root.familyOf(root.colors[path]) === root.colorFilter);
+        const q = root.searchText.trim().toLowerCase();
+        if (q !== "")
+            list = list.filter(path => path.slice(path.lastIndexOf("/") + 1).toLowerCase().indexOf(q) >= 0);
+        if (root.favoriteOnly)
+            list = list.filter(path => root.favorites.indexOf(path) >= 0);
+        if (root.recentOnly) {
+            const base = list;
+            list = root.recents.filter(path => base.indexOf(path) >= 0);
+        }
+        return list;
+    }
+    property string current: ""
+    property bool loading: false
+    property string queued: ""
+    property var folders: []            // [{ name, path, count }]
+    property var sources: []            // rutas de las carpetas agregadas
+    property var selected: []           // rutas marcadas
+    property bool shuffle: false        // true = Super+W elige al azar
+    property string colorFilter: ""     // familia de color elegida ("" = todas)
+    property var colors: ({})           // ruta -> color dominante (#rrggbb)
+    property bool coloring: false       // analizando colores en segundo plano
+    property string typeFilter: "all"   // all | pic (vid y WE llegan con los animados)
+    property bool favoriteOnly: false   // true = solo los favoritos
+    property var favorites: []          // fondos marcados con corazón
+    property string searchText: ""      // texto de la búsqueda por nombre
+    property bool recentOnly: false     // true = solo los últimos fondos aplicados
+    property var recents: []            // últimos fondos aplicados (el más nuevo primero)
+    property var excluded: []           // fondos apagados: no entran en la rotación ni en Super+W
+
+    // Rotación automática (corre aunque el selector esté cerrado)
+    property bool rotating: false
+    property int intervalSeconds: 60    // entre 5 s y 1 h
+    property real burn: 1               // 1 = recién empezó · 0 = toca cambiar
+    property double lastChange: 0       // para detectar giro rápido o tecla mantenida
+    readonly property string intervalLabel: {
+        const t = root.intervalSeconds;
+        if (t < 60) return t + " s";
+        if (t === 3600) return "1 h";
+        const m = Math.floor(t / 60);
+        return t % 60 === 0 ? m + " min" : m + " min " + (t % 60) + " s";
+    }
+
+    readonly property string stateDir: Quickshell.env("HOME") + "/.local/state/ryu-shell"
+    readonly property string cacheDir: Quickshell.env("HOME") + "/.cache/ryu-shell"
+
+    // Familias de color para las franjas
+    readonly property var families: [
+        { id: "rojo", name: "Rojo", color: "#e5484d" },
+        { id: "naranja", name: "Naranja", color: "#f08a24" },
+        { id: "amarillo", name: "Amarillo", color: "#f2c94c" },
+        { id: "verde", name: "Verde", color: "#3fb950" },
+        { id: "turquesa", name: "Turquesa", color: "#22d3c5" },
+        { id: "azul", name: "Azul", color: "#3b82f6" },
+        { id: "violeta", name: "Violeta", color: "#8b5cf6" },
+        { id: "rosa", name: "Rosa", color: "#ec6bb0" },
+        { id: "blanco", name: "Blanco", color: "#f1f1f1" },
+        { id: "gris", name: "Gris", color: "#8a8a8a" },
+        { id: "negro", name: "Negro", color: "#1b1b1b" }
+    ]
+
+    // Cuántas imágenes tiene cada familia (entre las analizadas)
+    readonly property var familyCounts: {
+        const counts = {};
+        root.allImages.forEach(path => {
+            const f = root.familyOf(root.colors[path]);
+            if (f !== "") counts[f] = (counts[f] || 0) + 1;
+        });
+        return counts;
+    }
+
+    function familyOf(hex) {
+        if (!hex || hex.length < 7) return "";
+        const r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+        const l = (max + min) / 2;
+        const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+        if (l < 0.09) return "negro";
+        if (l > 0.92) return "blanco";
+        if (s < 0.14) return l < 0.22 ? "negro" : l > 0.8 ? "blanco" : "gris";
+        let h;
+        if (d === 0) h = 0;
+        else if (max === r) h = 60 * (((g - b) / d + 6) % 6);
+        else if (max === g) h = 60 * ((b - r) / d + 2);
+        else h = 60 * ((r - g) / d + 4);
+        if (h < 15 || h >= 345) return "rojo";
+        if (h < 40) return "naranja";
+        if (h < 70) return "amarillo";
+        if (h < 165) return "verde";
+        if (h < 200) return "turquesa";
+        if (h < 255) return "azul";
+        if (h < 290) return "violeta";
+        return "rosa";
+    }
+
+    function setType(type) {
+        root.typeFilter = type;
+        root.save("typefilter", type);
+    }
+
+    function toggleFavorite(path) {
+        if (path === "") return;
+        const at = root.favorites.indexOf(path);
+        if (at >= 0) root.favorites = root.favorites.filter(p => p !== path);
+        else root.favorites = root.favorites.concat([path]);
+        root.save("favorites", root.favorites.join("\n"));
+    }
+
+    function toggleFavoriteOnly() {
+        root.favoriteOnly = !root.favoriteOnly;
+    }
+
+    function toggleRecent() {
+        root.recentOnly = !root.recentOnly;
+    }
+
+    function toggleColor(id) {
+        root.colorFilter = root.colorFilter === id ? "" : id;
+        root.save("colorfilter", root.colorFilter);
+    }
+
+    // Último fondo aplicado (para que Super+W siga desde ahí tras reiniciar)
+    FileView {
+        path: root.stateDir + "/wallpaper"
+        printErrors: false
+        onLoaded: if (root.current === "") root.current = text().trim()
+    }
+
+    FileView {
+        path: root.stateDir + "/colorfilter"
+        printErrors: false
+        onLoaded: root.colorFilter = text().trim()
+    }
+
+    // Colores ya calculados: una línea por imagen "ruta<TAB>#rrggbb"
+    FileView {
+        id: colorCache
+        path: root.cacheDir + "/colors.tsv"
+        printErrors: false
+        onLoaded: {
+            const map = {};
+            text().split("\n").forEach(line => {
+                const tab = line.lastIndexOf("\t");
+                if (tab > 0) map[line.slice(0, tab)] = line.slice(tab + 1).trim();
+            });
+            root.colors = map;
+        }
+    }
+
+    // Calcula el color dominante (matugen) de las imágenes que faltan, una sola vez
+    function analyze() {
+        if (colorJob.running) return;
+        const missing = root.allImages.filter(path => !(path in root.colors));
+        if (missing.length === 0) return;
+        root.coloring = true;
+        colorJob.command = ["sh", "-c",
+            "d=$1; shift; mkdir -p \"$d\"; export RYU_CACHE=\"$d/colors.tsv\"; "
+            + "printf '%s\\0' \"$@\" | xargs -0 -n 1 -P 4 sh -c "
+            + "'hex=$(matugen image \"$1\" --dry-run --json hex --source-color-index 0 2>/dev/null | grep -A3 \"\\\"source_color\\\"\" | grep -o \"#[0-9a-fA-F]\\{6\\}\" | head -n 1); "
+            + "[ -n \"$hex\" ] && printf \"%s\\t%s\\n\" \"$1\" \"$hex\" >> \"$RYU_CACHE\"' sh",
+            "sh", root.cacheDir].concat(missing);
+        colorJob.running = true;
+    }
+
+    Process {
+        id: colorJob
+        onExited: {
+            root.coloring = false;
+            colorCache.reload();
+        }
+    }
+
+    // Al arrancar lee las carpetas para que Super+W y la rotación funcionen sin abrir el selector
+    Timer {
+        running: true
+        interval: 700
+        onTriggered: root.refresh()
+    }
+
+
+    // Carpetas en uso: las marcadas que siguen en la lista (si no hay, la primera)
+    readonly property var activeFolders: {
+        const marked = root.selected.filter(path => root.sources.indexOf(path) >= 0);
+        if (marked.length > 0) return marked;
+        return root.sources.length > 0 ? [root.sources[0]] : [];
+    }
+    readonly property var folderPaths: root.activeFolders
+
+    // Tipos de archivo que reconoce (los animados usarán otra lista)
+    readonly property string findFiles: "find -L \"$@\" -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\)"
+
+    readonly property string toggleDesktop: "qdbus6 org.kde.kglobalaccel /component/kwin invokeShortcut 'Show Desktop'"
+    FileView {
+        path: root.stateDir + "/sources"
+        printErrors: false
+        onLoaded: root.sources = text().split("\n").filter(line => line !== "")
+    }
+
+    FileView {
+        path: root.stateDir + "/folders"
+        printErrors: false
+        onLoaded: root.selected = text().split("\n").filter(line => line !== "")
+    }
+
+    FileView {
+        path: root.stateDir + "/favorites"
+        printErrors: false
+        onLoaded: root.favorites = text().split("\n").filter(line => line !== "")
+    }
+
+    FileView {
+        path: root.stateDir + "/typefilter"
+        printErrors: false
+        onLoaded: root.typeFilter = text().trim() === "pic" ? "pic" : "all"
+    }
+
+    FileView {
+        path: root.stateDir + "/recents"
+        printErrors: false
+        onLoaded: root.recents = text().split("\n").filter(line => line !== "")
+    }
+
+    FileView {
+        path: root.stateDir + "/excluded"
+        printErrors: false
+        onLoaded: root.excluded = text().split("\n").filter(line => line !== "")
+    }
+
+    FileView {
+        path: root.stateDir + "/shuffle"
+        printErrors: false
+        onLoaded: root.shuffle = text().trim() === "1"
+    }
+
+    FileView {
+        path: root.stateDir + "/rotation"
+        printErrors: false
+        onLoaded: {
+            const parts = text().trim().split(" ");
+            root.rotating = parts[0] === "1";
+            const seconds = parseInt(parts[1]);
+            if (seconds >= 5 && seconds <= 3600) root.intervalSeconds = seconds;
+            root.restartBurn();
+        }
+    }
+
+    function save(file, content) {
+        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$1\"; printf '%s' \"$3\" > \"$1/$2\"", "sh", root.stateDir, file, content]);
+    }
+
+    FileView {
+        path: Quickshell.shellDir + "/config/settings.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+
+        JsonAdapter {
+            id: config
+            property JsonObject appearance: JsonObject {
+                property string matugenScheme: "vibrant"
+            }
+            property JsonObject wallpaper: JsonObject {
+                property int colorIndex: 0
+            }
+        }
+    }
+
+    function toggle() {
+        if (root.shown) root.close();
+        else root.open();
+    }
+
+    function open() {
+        if (root.shown || query.running) return;
+        root.refresh();
+        query.running = true;
+    }
+
+    // Vuelve a leer imágenes y carpetas
+    function refresh() {
+        if (scan.running) return;
+        folderScan.running = root.sources.length > 0;
+        if (root.folderPaths.length === 0) {
+            root.allImages = [];
+            root.folders = [];
+            root.loading = false;
+            return;
+        }
+        root.loading = true;
+        scan.running = true;
+    }
+
+    function close() {
+        if (!root.shown) return;
+        root.shown = false;
+        root.pickerOpen = false;
+        if (root.restoreWindows)
+            Quickshell.execDetached(["sh", "-c", "[ \"$(qdbus6 org.kde.KWin /KWin org.kde.KWin.showingDesktop)\" = true ] && " + root.toggleDesktop]);
+        root.restoreWindows = false;
+    }
+
+    // ---------- Carpetas ----------
+
+    // Marca o desmarca una carpeta (siempre queda al menos una)
+    function toggleFolder(path) {
+        const list = root.activeFolders.slice();
+        const at = list.indexOf(path);
+        if (at >= 0) {
+            if (list.length === 1) return;
+            list.splice(at, 1);
+        } else {
+            list.push(path);
+        }
+        root.selected = list;
+        root.save("folders", list.join("\n"));
+        root.refresh();
+    }
+
+    // Quita una carpeta de la lista (no borra nada del disco)
+    function removeFolder(path) {
+        root.sources = root.sources.filter(p => p !== path);
+        root.selected = root.selected.filter(p => p !== path);
+        root.save("sources", root.sources.join("\n"));
+        root.save("folders", root.selected.join("\n"));
+        root.refresh();
+    }
+
+    function addFolder() {
+        root.pickerOpen = true;
+    }
+
+    function closePicker() {
+        root.pickerOpen = false;
+    }
+
+    // Agrega la carpeta elegida en el explorador
+    function addSource(path) {
+        if (path === "") return;
+        if (root.sources.indexOf(path) < 0) {
+            root.sources = root.sources.concat([path]);
+            root.save("sources", root.sources.join("\n"));
+        }
+        // La carpeta nueva queda marcada junto a las que ya lo estaban
+        if (root.selected.indexOf(path) < 0) {
+            root.selected = root.activeFolders.filter(p => p !== path).concat([path]);
+            root.save("folders", root.selected.join("\n"));
+        }
+        root.refresh();
+    }
+
+    // ---------- Rotación ----------
+
+    function saveRotation() {
+        root.save("rotation", (root.rotating ? "1" : "0") + " " + root.intervalSeconds);
+    }
+
+    function toggleRotation() {
+        root.rotating = !root.rotating;
+        root.saveRotation();
+        root.restartBurn();
+    }
+
+    // Paso según el tiempo: 1 s hasta 1 min · 10 s hasta 10 min · 1 min después
+    function stepFor(seconds) {
+        return seconds < 60 ? 1 : seconds < 600 ? 10 : 60;
+    }
+
+    // Cambia el tiempo: delta > 0 = más. Si se repite rápido, avanza de a 5 pasos
+    function changeInterval(delta) {
+        const now = Date.now();
+        const steps = now - root.lastChange < 160 ? 5 : 1;
+        root.lastChange = now;
+        let t = root.intervalSeconds;
+        for (let i = 0; i < steps; i++) {
+            if (delta > 0) t = Math.min(3600, t + root.stepFor(t));
+            else t = Math.max(5, t - root.stepFor(t - 1));
+        }
+        if (t === root.intervalSeconds) return;
+        root.intervalSeconds = t;
+        root.saveRotation();
+        root.restartBurn();
+    }
+
+    function restartBurn() {
+        burner.stop();
+        root.burn = 1;
+        if (root.rotating) burner.start();
+    }
+
+    // La mecha: baja de 1 a 0 y al llegar cambia el fondo
+    NumberAnimation {
+        id: burner
+        target: root
+        property: "burn"
+        from: 1
+        to: 0
+        duration: root.intervalSeconds * 1000
+        onFinished: {
+            root.next();
+            burner.restart();
+        }
+    }
+
+    // Apaga o vuelve a activar un fondo para la rotación
+    function toggleExcluded(path) {
+        if (path === "") return;
+        const at = root.excluded.indexOf(path);
+        if (at >= 0) root.excluded = root.excluded.filter(p => p !== path);
+        else root.excluded = root.excluded.concat([path]);
+        root.save("excluded", root.excluded.join("\n"));
+    }
+
+    function toggleShuffle() {
+        root.shuffle = !root.shuffle;
+        root.save("shuffle", root.shuffle ? "1" : "0");
+    }
+
+    // ---------- Aplicar fondo ----------
+
+    // Si se elige otro fondo mientras se aplica uno, queda en espera
+    function apply(path) {
+        root.current = path;
+        // Recientes: máximo 20. Si se está viendo la lista, no se reordena al elegir
+        if (!root.recentOnly || root.recents.indexOf(path) < 0) {
+            root.recents = [path].concat(root.recents.filter(p => p !== path)).slice(0, 20);
+            root.save("recents", root.recents.join("\n"));
+        }
+        if (root.rotating) root.restartBurn();
+        if (setter.running) {
+            root.queued = path;
+            return;
+        }
+        setter.command = ["sh", "-c",
+            "mkdir -p \"$HOME/.local/state/ryu-shell\"; printf '%s' \"$1\" > \"$HOME/.local/state/ryu-shell/wallpaper\"; "
+            + "plasma-apply-wallpaperimage \"$1\" >/dev/null",
+            "sh", path];
+        setter.running = true;
+        colorDelay.restart();
+    }
+
+    Process {
+        id: setter
+        onExited: {
+            const next = root.queued;
+            root.queued = "";
+            if (next !== "") root.apply(next);
+        }
+    }
+
+    // Los colores cambian cuando termina el fundido del fondo
+    // (si se pasan varios seguidos, solo se calcula el último)
+    Timer {
+        id: colorDelay
+        interval: 1100
+        onTriggered: {
+            if (painter.running) {
+                colorDelay.restart();
+                return;
+            }
+            painter.command = ["matugen", "image", root.current,
+                "-t", "scheme-" + config.appearance.matugenScheme,
+                "-m", "dark", "--source-color-index", String(config.wallpaper.colorIndex)];
+            painter.running = true;
+        }
+    }
+
+    Process {
+        id: painter
+    }
+
+    // Pasa al siguiente fondo (en orden o al azar), sin abrir el selector
+    function next() {
+        const list = root.images;
+        const pool = list.filter(path => root.excluded.indexOf(path) < 0);
+        if (pool.length === 0) return;
+        if (root.shuffle) {
+            const others = pool.filter(path => path !== root.current);
+            const from = others.length > 0 ? others : pool;
+            root.apply(from[Math.floor(Math.random() * from.length)]);
+            return;
+        }
+        const n = list.length;
+        const at = list.indexOf(root.current);
+        for (let i = 1; i <= n; i++) {
+            const path = list[((at + i) % n + n) % n];
+            if (root.excluded.indexOf(path) < 0) {
+                root.apply(path);
+                return;
+            }
+        }
+    }
+
+    // ---------- Lectura de imágenes ----------
+
+    Process {
+        id: scan
+        command: ["sh", "-c", root.findFiles + " | sort -u", "sh"].concat(root.folderPaths)
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.allImages = text.split("\n").filter(line => line !== "");
+                root.loading = false;
+                root.analyze();
+            }
+        }
+    }
+
+    // Cuántas imágenes tiene cada carpeta agregada
+    Process {
+        id: folderScan
+        command: ["sh", "-c",
+            "for d in \"$@\"; do n=$(find -L \"$d\" -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) 2>/dev/null | wc -l); "
+            + "printf '%s\\t%s\\n' \"$n\" \"$d\"; done",
+            "sh"].concat(root.sources)
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.folders = text.split("\n").filter(line => line !== "").map(line => {
+                    const tab = line.indexOf("\t");
+                    const path = line.slice(tab + 1);
+                    return { count: parseInt(line.slice(0, tab)), path: path, name: path.split("/").filter(x => x !== "").pop() };
+                });
+            }
+        }
+    }
+
+    Process {
+        id: query
+        command: ["sh", "-c", "qdbus6 org.kde.KWin /KWin org.kde.KWin.activeOutputName; "
+            + "if [ \"$(qdbus6 org.kde.KWin /KWin org.kde.KWin.showingDesktop)\" = false ]; then "
+            + root.toggleDesktop + " >/dev/null; echo restore; fi"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.split("\n");
+                root.screenName = (lines[0] || "").trim();
+                root.restoreWindows = (lines[1] || "").trim() === "restore";
+                root.shown = true;
+            }
+        }
+    }
+
+    IpcHandler {
+        target: "wallpaper"
+        function toggle(): void { root.toggle(); }
+        function next(): void { root.next(); }
+    }
+}
