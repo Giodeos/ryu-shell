@@ -13,6 +13,7 @@ import Quickshell.Io
 //    sources  -> carpetas agregadas (una ruta por línea)
 //    folders  -> carpetas marcadas
 //    shuffle  -> 1 si el azar está activo
+//    design   -> diseño elegido del selector
 //    wallpaper-> último fondo aplicado
 // ============================================================
 
@@ -47,6 +48,14 @@ Singleton {
     property var sources: []            // rutas de las carpetas agregadas
     property var selected: []           // rutas marcadas
     property bool shuffle: false        // true = Super+W elige al azar
+    property string design: "hive"      // diseño del selector
+
+    // Diseños disponibles; el botón «Cambiar diseño» pasa al siguiente
+    readonly property var designs: [
+        { id: "hive", name: "Colmena" },
+        { id: "gallery", name: "Galería" }
+    ]
+    readonly property string designName: (root.designs.find(d => d.id === root.design) ?? root.designs[0]).name
     property string colorFilter: ""     // familia de color elegida ("" = todas)
     property var colors: ({})           // ruta -> color dominante (#rrggbb)
     property bool coloring: false       // analizando colores en segundo plano
@@ -121,6 +130,12 @@ Singleton {
         if (h < 255) return "azul";
         if (h < 290) return "violeta";
         return "rosa";
+    }
+
+    function nextDesign() {
+        const at = root.designs.findIndex(d => d.id === root.design);
+        root.design = root.designs[(at + 1) % root.designs.length].id;
+        root.save("design", root.design);
     }
 
     function setType(type) {
@@ -200,6 +215,81 @@ Singleton {
         }
     }
 
+    // ---------- Miniaturas ----------
+    // Se generan una sola vez en ~/.cache/ryu-shell/thumbs/ (se rehacen si la
+    // imagen cambia). Mientras no estén, o sin vipsthumbnail, se usa la original.
+
+    property var thumbs: ({})           // ruta original -> ruta de su miniatura
+    property var thumbsFound: []        // [original, miniatura] aún sin publicar
+    property var thumbNames: ({})       // miniatura -> original
+    property bool thumbsPending: false  // hubo cambios mientras se generaban
+
+    // Lo que deben mostrar los diseños del selector
+    function imageUrl(path) {
+        if (!path) return "";
+        const file = root.thumbs[path] || path;
+        return "file://" + file.split("/").map(encodeURIComponent).join("/");
+    }
+
+    function makeThumbs() {
+        if (thumbJob.running) {
+            root.thumbsPending = true;
+            return;
+        }
+        if (root.allImages.length === 0) return;
+        const dir = root.cacheDir + "/thumbs";
+        const names = {};
+        const pairs = [];
+        root.allImages.forEach(path => {
+            const thumb = dir + "/" + Qt.md5(path) + ".jpg";
+            names[thumb] = path;
+            pairs.push(path, thumb);
+        });
+        root.thumbNames = names;
+        const one = "if [ ! -s \"$2\" ] || [ \"$1\" -nt \"$2\" ]; then "
+            + "vipsthumbnail \"$1\" --size 'x540>' -o \"$2.tmp.jpg[Q=85]\" 2>/dev/null "
+            + "&& mv -f \"$2.tmp.jpg\" \"$2\" || exit 0; fi; printf '%s\\n' \"$2\"";
+        thumbJob.command = ["sh", "-c",
+            "command -v vipsthumbnail >/dev/null || exit 0; d=$1; one=$2; shift 2; mkdir -p \"$d\"; "
+            + "printf '%s\\0' \"$@\" | xargs -0 -n 2 -P 4 sh -c \"$one\" sh",
+            "sh", dir, one].concat(pairs);
+        thumbJob.running = true;
+    }
+
+    // Publica por tandas para no redibujar con cada archivo
+    function publishThumbs() {
+        if (root.thumbsFound.length === 0) return;
+        const map = Object.assign({}, root.thumbs);
+        root.thumbsFound.forEach(pair => map[pair[0]] = pair[1]);
+        root.thumbsFound = [];
+        root.thumbs = map;
+    }
+
+    Timer {
+        id: thumbBatch
+        interval: 400
+        onTriggered: root.publishThumbs()
+    }
+
+    Process {
+        id: thumbJob
+        stdout: SplitParser {
+            onRead: line => {
+                const path = root.thumbNames[line];
+                if (!path || root.thumbs[path] === line) return;
+                root.thumbsFound.push([path, line]);
+                if (!thumbBatch.running) thumbBatch.start();
+            }
+        }
+        onExited: {
+            root.publishThumbs();
+            if (root.thumbsPending) {
+                root.thumbsPending = false;
+                root.makeThumbs();
+            }
+        }
+    }
+
     // Al arrancar lee las carpetas para que Super+W y la rotación funcionen sin abrir el selector
     Timer {
         running: true
@@ -254,6 +344,15 @@ Singleton {
         path: root.stateDir + "/excluded"
         printErrors: false
         onLoaded: root.excluded = text().split("\n").filter(line => line !== "")
+    }
+
+    FileView {
+        path: root.stateDir + "/design"
+        printErrors: false
+        onLoaded: {
+            const id = text().trim();
+            if (root.designs.some(d => d.id === id)) root.design = id;
+        }
     }
 
     FileView {
@@ -530,6 +629,7 @@ Singleton {
                 root.allImages = text.split("\n").filter(line => line !== "");
                 root.loading = false;
                 root.analyze();
+                root.makeThumbs();
             }
         }
     }

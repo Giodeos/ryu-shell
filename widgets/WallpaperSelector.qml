@@ -35,18 +35,28 @@ PanelWindow {
 
     readonly property real u: Math.min(root.width / 2560, root.height / 1440)
 
+    // Diseño en uso
+    readonly property var view: Wallpapers.design === "gallery" ? gallery : hive
+
     Connections {
         target: Wallpapers
+        function onDesignChanged() {
+            const gal = Wallpapers.design === "gallery";
+            const old = gal ? hive : gallery;
+            old.cursorVisible = false;
+            old.leave();
+            if (Wallpapers.shown) (gal ? gallery : hive).enter();
+        }
         function onShownChanged() {
             if (Wallpapers.shown) {
-                hive.enter();
+                root.view.enter();
                 keys.forceActiveFocus();
             } else {
                 bar.menuOpen = false;
                 bar.searchOpen = false;
                 bar.focusIndex = -1;
-                hive.cursorVisible = false;
-                hive.leave();
+                root.view.cursorVisible = false;
+                root.view.leave();
             }
         }
         // Al cambiar de carpeta o actualizar, la colmena vuelve a brotar
@@ -56,7 +66,7 @@ PanelWindow {
         }
         function onImagesChanged() {
             if (Wallpapers.shown && Wallpapers.images.length > 0)
-                hive.enter();
+                root.view.enter();
         }
     }
 
@@ -73,17 +83,17 @@ PanelWindow {
             } else if (key === Qt.Key_Up) {
                 if (bar.menuOpen) bar.menuMove(-1);
                 else if (!inBar) {
-                    hive.cursorVisible = true;
-                    if (!hive.moveRow(-1)) bar.focusIndex = 0;
+                    root.view.cursorVisible = true;
+                    if (!root.view.moveRow(-1)) bar.focusIndex = 0;
                 }
             } else if (key === Qt.Key_Down) {
                 if (bar.menuOpen) bar.menuMove(1);
                 else if (inBar) {
                     bar.focusIndex = -1;
-                    hive.cursorVisible = true;
+                    root.view.cursorVisible = true;
                 } else {
-                    hive.cursorVisible = true;
-                    hive.moveRow(1);
+                    root.view.cursorVisible = true;
+                    root.view.moveRow(1);
                 }
             } else if (key === Qt.Key_Left || key === Qt.Key_Right) {
                 const dir = key === Qt.Key_Right ? 1 : -1;
@@ -91,23 +101,23 @@ PanelWindow {
                     if (dir < 0) bar.menuOpen = false;
                 } else if (inBar) bar.moveFocus(dir);
                 else {
-                    hive.cursorVisible = true;
-                    hive.scrollBy(dir * hive.step);
+                    root.view.cursorVisible = true;
+                    root.view.scrollBy(dir * root.view.step);
                 }
             } else if (key === Qt.Key_Return || key === Qt.Key_Enter || key === Qt.Key_Space) {
                 if (inBar) bar.activate();
-                else hive.activate();
+                else root.view.activate();
             } else if (key === Qt.Key_Plus || key === Qt.Key_Equal) {
                 Wallpapers.changeInterval(1);
             } else if (key === Qt.Key_Minus) {
                 Wallpapers.changeInterval(-1);
             } else if (key === Qt.Key_F) {
-                if (!inBar && !bar.menuOpen) hive.toggleFavorite();
+                if (!inBar && !bar.menuOpen) root.view.toggleFavorite();
             } else if (key === Qt.Key_X) {
-                if (!inBar && !bar.menuOpen) hive.toggleExcluded();
+                if (!inBar && !bar.menuOpen) root.view.toggleExcluded();
             } else if (key === Qt.Key_Delete || key === Qt.Key_Backspace) {
                 if (bar.menuOpen) bar.menuRemove();
-                else if (!inBar) hive.toggleExcluded();
+                else if (!inBar) root.view.toggleExcluded();
             }
             event.accepted = true;
         }
@@ -122,7 +132,7 @@ PanelWindow {
         }
         onWheel: wheel => {
             const delta = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
-            hive.scrollBy(-delta / 120 * hive.step);
+            root.view.scrollBy(-delta / 120 * root.view.step);
         }
     }
 
@@ -135,10 +145,19 @@ PanelWindow {
 
         WallpaperHive {
             id: hive
+            visible: Wallpapers.design !== "gallery"
             u: root.u * 0.92
             width: parent.width
             anchors.centerIn: parent
             anchors.verticalCenterOffset: Math.round(16 * root.u)
+        }
+
+        WallpaperGallery {
+            id: gallery
+            visible: Wallpapers.design === "gallery"
+            u: root.u
+            anchors.fill: parent
+            anchors.topMargin: Math.round(32 * root.u)
         }
 
         WallpaperBar {

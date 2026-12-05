@@ -247,7 +247,8 @@ Item {
 
                         Image {
                             anchors.fill: parent
-                            source: cell.path === "" ? "" : "file://" + cell.path.split("/").map(encodeURIComponent).join("/")
+                            source: Wallpapers.imageUrl(cell.path)
+                            retainWhileLoading: true
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             sourceSize.height: Math.round(root.hexH * 1.2)

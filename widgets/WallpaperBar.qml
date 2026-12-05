@@ -68,6 +68,7 @@ Item {
         else if (f === root.searchIndex) root.openSearch();
         else if (f === root.searchIndex + 1) Wallpapers.toggleRecent();
         else if (f === root.searchIndex + 2) Wallpapers.toggleFavoriteOnly();
+        else if (f === root.searchIndex + 4) Wallpapers.nextDesign();
     }
 
     function menuMove(delta) {
@@ -409,8 +410,12 @@ Item {
         Segment {
             u: root.u
             icon: "\uf009"
-            tip: "Cambiar diseño"
+            tip: "Cambiar diseño: " + Wallpapers.designName
             focused: root.focusIndex === root.searchIndex + 4
+            onClicked: {
+                root.menuOpen = false;
+                Wallpapers.nextDesign();
+            }
         }
 
         Segment {
