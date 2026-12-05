@@ -54,6 +54,7 @@ Singleton {
     readonly property var designs: [
         { id: "hive", name: "Colmena" },
         { id: "gallery", name: "Galería" },
+        { id: "slices", name: "Rodajas" },
         { id: "film", name: "Cinta de película" }
     ]
     readonly property string designName: (root.designs.find(d => d.id === root.design) ?? root.designs[0]).name

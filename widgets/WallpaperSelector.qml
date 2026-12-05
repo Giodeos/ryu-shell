@@ -39,14 +39,14 @@ PanelWindow {
     readonly property var view: root.viewFor(Wallpapers.design)
 
     function viewFor(id) {
-        return id === "gallery" ? gallery : id === "film" ? film : hive;
+        return id === "gallery" ? gallery : id === "slices" ? slices : id === "film" ? film : hive;
     }
 
     Connections {
         target: Wallpapers
         function onDesignChanged() {
             const next = root.viewFor(Wallpapers.design);
-            [hive, gallery, film].filter(v => v !== next).forEach(v => {
+            [hive, gallery, slices, film].filter(v => v !== next).forEach(v => {
                 v.cursorVisible = false;
                 v.leave();
             });
@@ -160,6 +160,14 @@ PanelWindow {
         WallpaperGallery {
             id: gallery
             visible: Wallpapers.design === "gallery"
+            u: root.u
+            anchors.fill: parent
+            anchors.topMargin: Math.round(32 * root.u)
+        }
+
+        WallpaperSlices {
+            id: slices
+            visible: Wallpapers.design === "slices"
             u: root.u
             anchors.fill: parent
             anchors.topMargin: Math.round(32 * root.u)
