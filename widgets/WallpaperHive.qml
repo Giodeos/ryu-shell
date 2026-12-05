@@ -341,6 +341,13 @@ Item {
                         color: Theme.surfaceText
                     }
 
+                    VideoBadge {
+                        path: cell.path
+                        width: Math.round(30 * root.u)
+                        x: root.hexW * 0.70 - width / 2
+                        y: root.hexH * 0.86 - height / 2
+                    }
+
                     // Corazón: vacío al pasar el ratón, lleno si es favorito
                     Rectangle {
                         visible: cell.favorite || cell.hovered || cell.focused

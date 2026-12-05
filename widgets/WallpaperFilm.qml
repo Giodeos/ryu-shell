@@ -326,6 +326,13 @@ Item {
                     color: Theme.surfaceText
                 }
 
+                VideoBadge {
+                    path: card.path
+                    width: Math.round(card.height * 0.10)
+                    x: parent.width - width - card.height * 0.06
+                    y: parent.height - height - card.height * 0.06
+                }
+
                 // Corazón: en el central, y en los favoritos
                 Rectangle {
                     visible: card.favorite || card.middle

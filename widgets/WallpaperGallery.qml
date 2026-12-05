@@ -256,6 +256,13 @@ Item {
                     }
                 }
 
+                VideoBadge {
+                    path: card.path
+                    width: Math.round(34 * root.u)
+                    x: parent.width - width - Math.round(20 * root.u)
+                    y: parent.height - height - Math.round(20 * root.u)
+                }
+
                 // Corazón: en la central, y en las favoritas
                 Rectangle {
                     visible: card.favorite || card.middle

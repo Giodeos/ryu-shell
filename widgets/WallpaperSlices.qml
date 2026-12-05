@@ -191,6 +191,11 @@ Item {
                     readonly property real cutL: slice.away < 0 ? slice.farCut : slice.nearCut
                     readonly property real cutR: slice.away < 0 ? slice.nearCut : slice.farCut
 
+                    // Recorte a una posición de la cara (0 = izquierda · faceW = derecha)
+                    function cutAt(across) {
+                        return slice.cutL + (slice.cutR - slice.cutL) * across / slice.faceW;
+                    }
+
                     // Corrimiento de la inclinación a una altura (igual en todas: bordes paralelos)
                     function shiftAt(y) {
                         return root.slant * y / slice.height;
@@ -317,11 +322,22 @@ Item {
                         }
                     }
 
+                    // Marca de video: abajo a la derecha, dentro de la franja
+                    VideoBadge {
+                        readonly property real margin: Math.round(16 * root.u)
+                        path: slice.path
+                        width: Math.round(30 * root.u)
+                        y: slice.height - height - margin
+                            - Math.max(slice.cutAt(slice.faceW - margin - width), slice.cutAt(slice.faceW - margin))
+                        x: slice.shiftAt(y) + slice.faceW - width - margin
+                    }
+
                     // Corazón: en la seleccionada, y en las favoritas
                     Rectangle {
                         visible: slice.favorite || slice.middle
-                        x: root.slant * 0.88 + slice.faceW / 2 - width / 2
+                        x: slice.shiftAt(y + height / 2) + slice.faceW / 2 - width / 2
                         y: slice.height - height - Math.round(30 * root.u)
+                            - Math.max(slice.cutAt((slice.faceW - width) / 2), slice.cutAt((slice.faceW + width) / 2))
                         width: Math.round(64 * root.u)
                         height: width
                         radius: width / 2
