@@ -10,8 +10,9 @@ import qs.services
 //  Ryu Shell · Diseño C · Colmena
 //  Efecto barril (esfera): el centro grande y alto, las
 //  columnas laterales más pequeñas y juntas. Columnas de 3 y 4
-//  que se desplazan con la rueda o las flechas; al salir por
-//  los lados suben; al abrir brotan del centro.
+//  que se desplazan con la rueda o las flechas; entran y salen
+//  por los lados pasando por detrás del marco o de la barra;
+//  al abrir brotan del centro.
 // ============================================================
 
 Item {
@@ -43,6 +44,17 @@ Item {
     readonly property real zoneW: (root.visibleColumns - 1) * root.step + root.hexW
 
     height: 4 * root.pitch
+
+    // Marco vivo: los hexágonos pasan justo por detrás de su línea de color.
+    // Barras flotantes a un lado: pasan por detrás de la barra.
+    function edgeFor(side) {
+        const marco = Theme.barDesign === "marco";
+        const barHere = Theme.barVertical && Theme.barPosition === side;
+        if (marco) return (barHere ? Theme.size.barHeight : Theme.size.frame) + Theme.borderWidth;
+        return barHere ? Theme.size.barHeight + Theme.size.barGap + Theme.size.frame : 0;
+    }
+    readonly property real edgeLeft: root.edgeFor("left")
+    readonly property real edgeRight: root.edgeFor("right")
 
     // ---------- Cursor de teclado ----------
     property bool cursorVisible: false
@@ -155,20 +167,35 @@ Item {
         }
     }
 
+    // Recorte lateral (arriba y abajo hay margen para el aumento al pasar el ratón)
+    Item {
+        id: sideClip
+        x: root.edgeLeft
+        y: -root.pitch
+        width: root.width - root.edgeLeft - root.edgeRight
+        height: root.height + 2 * root.pitch
+        clip: true
+
+    Item {
+        x: -root.edgeLeft
+        y: root.pitch
+        width: root.width
+        height: root.height
+
     ListView {
         id: view
         anchors.verticalCenter: parent.verticalCenter
-        // Una columna de margen a cada lado para ver entrar y salir
-        width: root.zoneW + 2 * root.step
+        // Margen a cada lado para ver entrar y salir
+        width: root.zoneW + 4 * root.step
         x: (root.width - width) / 2
-        leftMargin: root.step
-        rightMargin: root.step
-        contentX: root.offset - root.step
+        leftMargin: 2 * root.step
+        rightMargin: 2 * root.step
+        contentX: root.offset - 2 * root.step
         height: parent.height
         orientation: ListView.Horizontal
         interactive: false
         model: root.columns
-        cacheBuffer: Math.round(root.step * 4)
+        cacheBuffer: Math.round(root.step * 6)
 
         delegate: Item {
             id: column
@@ -185,11 +212,14 @@ Item {
 
             // Distancia a la columna central y tamaño que le toca
             readonly property real away: column.slot - (root.visibleColumns - 1) / 2
-            readonly property real limited: Math.max(-root.half - 1, Math.min(root.half + 1, column.away))
+            readonly property real limited: Math.max(-root.half, Math.min(root.half, column.away))
+            readonly property real beyond: column.away - column.limited     // columnas más allá del borde
             readonly property real size: 1 - root.barrel * Math.pow(column.limited / root.half, 2)
-            // Dónde queda su centro (las laterales se juntan)
+            // Dónde queda su centro (las laterales se juntan); más allá del
+            // borde siguen derecho hacia afuera y pasan por detrás del marco
             readonly property real centerX: root.spread * root.step
-                * (column.limited - root.barrel * Math.pow(column.limited, 3) / (3 * root.half * root.half))
+                * (column.limited - root.barrel * Math.pow(column.limited, 3) / (3 * root.half * root.half)
+                   + column.beyond * (1 - root.barrel))
 
             readonly property int count: column.index % 2 === 0 ? 3 : 4
             readonly property int first: Math.floor(column.index / 2) * 7 + (column.index % 2) * 3
@@ -222,14 +252,13 @@ Item {
 
                     width: root.hexW
                     height: root.hexH
-                    x: column.centerX - column.limited * root.step
-                    // Cada columna se centra en alto; al salir por los lados, sube
+                    x: column.centerX - column.away * root.step
+                    // Cada columna se centra en alto
                     y: root.height / 2 - root.hexH / 2
                         + (cell.index - (column.count - 1) / 2) * root.pitch * column.size
-                        - (1 - column.inside) * root.hexH * 1.2
                     z: cell.hovered || cell.focused ? 1 : 0
-                    scale: cell.lift * column.size * root.trim * (0.45 + 0.55 * column.inside) * root.pop(cell.t)
-                    opacity: column.inside * Math.min(1, cell.t * 2)
+                    scale: cell.lift * column.size * root.trim * root.pop(cell.t)
+                    opacity: Math.min(1, cell.t * 2)
                     visible: cell.opacity > 0.01
 
                     Behavior on lift { NumberAnimation { duration: Theme.anim.fast; easing.type: Theme.anim.easing } }
@@ -340,5 +369,7 @@ Item {
                 }
             }
         }
+    }
+    }
     }
 }
