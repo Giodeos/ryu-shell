@@ -23,4 +23,7 @@ ShellRoot {
 
     // Selector de fondos (Super+Ctrl+W)
     WallpaperSelector {}
+
+    // Lanzador de apps (Super+Space)
+    LauncherWindow {}
 }
