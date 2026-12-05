@@ -36,16 +36,21 @@ PanelWindow {
     readonly property real u: Math.min(root.width / 2560, root.height / 1440)
 
     // Diseño en uso
-    readonly property var view: Wallpapers.design === "gallery" ? gallery : hive
+    readonly property var view: root.viewFor(Wallpapers.design)
+
+    function viewFor(id) {
+        return id === "gallery" ? gallery : id === "film" ? film : hive;
+    }
 
     Connections {
         target: Wallpapers
         function onDesignChanged() {
-            const gal = Wallpapers.design === "gallery";
-            const old = gal ? hive : gallery;
-            old.cursorVisible = false;
-            old.leave();
-            if (Wallpapers.shown) (gal ? gallery : hive).enter();
+            const next = root.viewFor(Wallpapers.design);
+            [hive, gallery, film].filter(v => v !== next).forEach(v => {
+                v.cursorVisible = false;
+                v.leave();
+            });
+            if (Wallpapers.shown) next.enter();
         }
         function onShownChanged() {
             if (Wallpapers.shown) {
@@ -145,7 +150,7 @@ PanelWindow {
 
         WallpaperHive {
             id: hive
-            visible: Wallpapers.design !== "gallery"
+            visible: Wallpapers.design === "hive"
             u: root.u * 0.92
             width: parent.width
             anchors.centerIn: parent
@@ -160,6 +165,14 @@ PanelWindow {
             anchors.topMargin: Math.round(32 * root.u)
         }
 
+        WallpaperFilm {
+            id: film
+            visible: Wallpapers.design === "film"
+            u: root.u
+            anchors.fill: parent
+            anchors.topMargin: Math.round(32 * root.u)
+        }
+
         WallpaperBar {
             id: bar
             u: root.u
@@ -167,7 +180,12 @@ PanelWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             // Debajo de la barra de Ryu Shell, sin montarse
             onReleaseFocus: keys.forceActiveFocus()
-            y: Theme.barPosition === "top" ? Theme.size.barHeight + Theme.size.barGap + Theme.size.frame + 26 : 30
+            // En la Cinta de película baja hasta quedar justo encima de la cinta
+            y: Wallpapers.design === "film"
+                ? film.y + film.stripTop - height - Math.round(40 * root.u)
+                : Theme.barPosition === "top" ? Theme.size.barHeight + Theme.size.barGap + Theme.size.frame + 26 : 30
+
+            Behavior on y { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
         }
 
         FolderPicker {

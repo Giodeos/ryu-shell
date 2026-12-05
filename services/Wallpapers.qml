@@ -53,7 +53,8 @@ Singleton {
     // Diseños disponibles; el botón «Cambiar diseño» pasa al siguiente
     readonly property var designs: [
         { id: "hive", name: "Colmena" },
-        { id: "gallery", name: "Galería" }
+        { id: "gallery", name: "Galería" },
+        { id: "film", name: "Cinta de película" }
     ]
     readonly property string designName: (root.designs.find(d => d.id === root.design) ?? root.designs[0]).name
     property string colorFilter: ""     // familia de color elegida ("" = todas)
