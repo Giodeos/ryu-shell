@@ -66,6 +66,11 @@ Item {
     readonly property int centerRows: Math.max(1, Math.min(root.centerIndex % 2 === 0 ? 3 : 4, Wallpapers.images.length - root.centerFirst))
     onCenterRowsChanged: root.cursorRow = Math.min(root.cursorRow, root.centerRows - 1)
 
+    // Video que se reproduce: el del ratón; si no, el del teclado; si no, el del centro
+    property string hoveredPath: ""
+    readonly property string previewPath: root.hoveredPath !== "" ? root.hoveredPath
+        : Wallpapers.images[root.centerFirst + (root.cursorVisible ? root.cursorRow : Math.floor((root.centerRows - 1) / 2))] ?? ""
+
     // Devuelve false si ya está en la fila de arriba (para pasar a la barra)
     function moveRow(delta) {
         const next = root.cursorRow + delta;
@@ -250,6 +255,11 @@ Item {
                     readonly property bool focused: root.cursorVisible && column.index === root.centerIndex && cell.index === root.cursorRow
                     property real lift: cell.hovered || cell.focused ? 1.07 : 1
 
+                    onHoveredChanged: {
+                        if (cell.hovered) root.hoveredPath = cell.path;
+                        else if (root.hoveredPath === cell.path) root.hoveredPath = "";
+                    }
+
                     width: root.hexW
                     height: root.hexH
                     x: column.centerX - column.away * root.step
@@ -282,6 +292,13 @@ Item {
                             asynchronous: true
                             sourceSize.height: Math.round(root.hexH * 1.2)
                             smooth: true
+                        }
+
+                        VideoPreview {
+                            anchors.fill: parent
+                            path: cell.path
+                            playing: cell.path === root.previewPath && column.inside > 0.9
+                                && root.visible && Wallpapers.shown
                         }
                     }
 

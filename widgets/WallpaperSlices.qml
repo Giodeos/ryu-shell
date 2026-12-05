@@ -246,6 +246,13 @@ Item {
                             smooth: true
                         }
 
+                        // Si es un video, la seleccionada se reproduce
+                        VideoPreview {
+                            anchors.fill: parent
+                            path: slice.path
+                            playing: slice.middle && root.visible && Wallpapers.shown
+                        }
+
                         // Las angostas, algo más oscuras
                         Rectangle {
                             anchors.fill: parent

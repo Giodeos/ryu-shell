@@ -189,13 +189,20 @@ Item {
                     // En el centro, encima, la original para que se vea nítida
                     Image {
                         anchors.fill: parent
-                        source: card.middle && card.path !== ""
-                            ? "file://" + card.path.split("/").map(encodeURIComponent).join("/") : ""
+                        source: card.middle && card.path !== "" && !Wallpapers.isVideo(card.path)
+                            ? Wallpapers.fileUrl(card.path) : ""
                         visible: status === Image.Ready
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         sourceSize.height: root.cardH
                         smooth: true
+                    }
+
+                    // Si es un video, el central se reproduce
+                    VideoPreview {
+                        anchors.fill: parent
+                        path: card.path
+                        playing: card.middle && root.visible && Wallpapers.shown
                     }
 
                     // Las laterales van algo más oscuras

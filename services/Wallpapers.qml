@@ -24,10 +24,13 @@ Singleton {
     property bool pickerOpen: false     // explorador de carpetas abierto
     property string screenName: ""
     property bool restoreWindows: false
-    property var allImages: []          // todas las de las carpetas marcadas
+    property var allImages: []          // imágenes y videos de las carpetas marcadas
+    // Los del tipo elegido (ALL / PIC / VID)
+    readonly property var typed: root.typeFilter === "all" ? root.allImages
+        : root.allImages.filter(path => root.isVideo(path) === (root.typeFilter === "vid"))
     // Las que se ven: todas, o solo las del color elegido
     readonly property var images: {
-        let list = root.allImages;
+        let list = root.typed;
         if (root.colorFilter !== "")
             list = list.filter(path => root.familyOf(root.colors[path]) === root.colorFilter);
         const q = root.searchText.trim().toLowerCase();
@@ -61,7 +64,7 @@ Singleton {
     property string colorFilter: ""     // familia de color elegida ("" = todas)
     property var colors: ({})           // ruta -> color dominante (#rrggbb)
     property bool coloring: false       // analizando colores en segundo plano
-    property string typeFilter: "all"   // all | pic (vid y WE llegan con los animados)
+    property string typeFilter: "all"   // all | pic | vid (WE aún no)
     property bool favoriteOnly: false   // true = solo los favoritos
     property var favorites: []          // fondos marcados con corazón
     property string searchText: ""      // texto de la búsqueda por nombre
@@ -103,7 +106,7 @@ Singleton {
     // Cuántas imágenes tiene cada familia (entre las analizadas)
     readonly property var familyCounts: {
         const counts = {};
-        root.allImages.forEach(path => {
+        root.typed.forEach(path => {
             const f = root.familyOf(root.colors[path]);
             if (f !== "") counts[f] = (counts[f] || 0) + 1;
         });
@@ -191,21 +194,36 @@ Singleton {
                 if (tab > 0) map[line.slice(0, tab)] = line.slice(tab + 1).trim();
             });
             root.colors = map;
+            if (root.colorsPending) {
+                root.colorsPending = false;
+                root.analyze();
+            }
         }
     }
 
-    // Calcula el color dominante (matugen) de las imágenes que faltan, una sola vez
+    // Calcula el color dominante (matugen) de los fondos que faltan, una sola vez.
+    // De los videos se analiza su miniatura.
+    property bool colorsPending: false
+
     function analyze() {
-        if (colorJob.running) return;
-        const missing = root.allImages.filter(path => !(path in root.colors));
-        if (missing.length === 0) return;
+        if (colorJob.running) {
+            root.colorsPending = true;
+            return;
+        }
+        const pairs = [];
+        root.allImages.forEach(path => {
+            if (path in root.colors) return;
+            const input = root.isVideo(path) ? root.thumbs[path] : path;
+            if (input) pairs.push(path, input);
+        });
+        if (pairs.length === 0) return;
         root.coloring = true;
         colorJob.command = ["sh", "-c",
             "d=$1; shift; mkdir -p \"$d\"; export RYU_CACHE=\"$d/colors.tsv\"; "
-            + "printf '%s\\0' \"$@\" | xargs -0 -n 1 -P 4 sh -c "
-            + "'hex=$(matugen image \"$1\" --dry-run --json hex --source-color-index 0 2>/dev/null | grep -A3 \"\\\"source_color\\\"\" | grep -o \"#[0-9a-fA-F]\\{6\\}\" | head -n 1); "
+            + "printf '%s\\0' \"$@\" | xargs -0 -n 2 -P 4 sh -c "
+            + "'hex=$(matugen image \"$2\" --dry-run --json hex --source-color-index 0 2>/dev/null | grep -A3 \"\\\"source_color\\\"\" | grep -o \"#[0-9a-fA-F]\\{6\\}\" | head -n 1); "
             + "[ -n \"$hex\" ] && printf \"%s\\t%s\\n\" \"$1\" \"$hex\" >> \"$RYU_CACHE\"' sh",
-            "sh", root.cacheDir].concat(missing);
+            "sh", root.cacheDir].concat(pairs);
         colorJob.running = true;
     }
 
@@ -226,12 +244,34 @@ Singleton {
     property var thumbNames: ({})       // miniatura -> original
     property bool thumbsPending: false  // hubo cambios mientras se generaban
 
+    function isVideo(path) {
+        return /\.(mp4|webm|mkv|mov)$/i.test(path || "");
+    }
+
+    function fileUrl(path) {
+        return "file://" + path.split("/").map(encodeURIComponent).join("/");
+    }
+
     // Lo que deben mostrar los diseños del selector
+    // (un video sin miniatura todavía no muestra nada)
     function imageUrl(path) {
         if (!path) return "";
-        const file = root.thumbs[path] || path;
-        return "file://" + file.split("/").map(encodeURIComponent).join("/");
+        const file = root.thumbs[path] || (root.isVideo(path) ? "" : path);
+        return file === "" ? "" : root.fileUrl(file);
     }
+
+    function thumbPath(path) {
+        return root.cacheDir + "/thumbs/" + Qt.md5(path) + ".jpg";
+    }
+
+    // Crea la miniatura ($2) de $1: imagen con vipsthumbnail, video con ffmpeg
+    // (cuadro del segundo 1, o el primero si el video es más corto)
+    readonly property string makeOne: "if [ ! -s \"$2\" ] || [ \"$1\" -nt \"$2\" ]; then "
+        + "case \"$1\" in *.[mM][pP]4|*.[wW][eE][bB][mM]|*.[mM][kK][vV]|*.[mM][oO][vV]) "
+        + "for at in 1 0; do ffmpeg -nostdin -v error -y -ss $at -i \"$1\" -frames:v 1 "
+        + "-vf \"scale=-2:'min(540,ih)'\" -q:v 3 \"$2.tmp.jpg\" 2>/dev/null; [ -s \"$2.tmp.jpg\" ] && break; done ;; "
+        + "*) vipsthumbnail \"$1\" --size 'x540>' -o \"$2.tmp.jpg[Q=85]\" 2>/dev/null ;; esac; "
+        + "[ -s \"$2.tmp.jpg\" ] && mv -f \"$2.tmp.jpg\" \"$2\" || exit 0; fi; printf '%s\\n' \"$2\""
 
     function makeThumbs() {
         if (thumbJob.running) {
@@ -243,18 +283,15 @@ Singleton {
         const names = {};
         const pairs = [];
         root.allImages.forEach(path => {
-            const thumb = dir + "/" + Qt.md5(path) + ".jpg";
+            const thumb = root.thumbPath(path);
             names[thumb] = path;
             pairs.push(path, thumb);
         });
         root.thumbNames = names;
-        const one = "if [ ! -s \"$2\" ] || [ \"$1\" -nt \"$2\" ]; then "
-            + "vipsthumbnail \"$1\" --size 'x540>' -o \"$2.tmp.jpg[Q=85]\" 2>/dev/null "
-            + "&& mv -f \"$2.tmp.jpg\" \"$2\" || exit 0; fi; printf '%s\\n' \"$2\"";
         thumbJob.command = ["sh", "-c",
-            "command -v vipsthumbnail >/dev/null || exit 0; d=$1; one=$2; shift 2; mkdir -p \"$d\"; "
+            "d=$1; one=$2; shift 2; mkdir -p \"$d\"; "
             + "printf '%s\\0' \"$@\" | xargs -0 -n 2 -P 4 sh -c \"$one\" sh",
-            "sh", dir, one].concat(pairs);
+            "sh", dir, root.makeOne].concat(pairs);
         thumbJob.running = true;
     }
 
@@ -285,6 +322,7 @@ Singleton {
         }
         onExited: {
             root.publishThumbs();
+            root.analyze();     // los videos se analizan cuando ya tienen miniatura
             if (root.thumbsPending) {
                 root.thumbsPending = false;
                 root.makeThumbs();
@@ -308,8 +346,10 @@ Singleton {
     }
     readonly property var folderPaths: root.activeFolders
 
-    // Tipos de archivo que reconoce (los animados usarán otra lista)
-    readonly property string findFiles: "find -L \"$@\" -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\)"
+    // Tipos de archivo que reconoce: imágenes y videos
+    readonly property string fileTypes: "\\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' "
+        + "-o -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.mov' \\)"
+    readonly property string findFiles: "find -L \"$@\" -type f " + root.fileTypes
 
     readonly property string toggleDesktop: "qdbus6 org.kde.kglobalaccel /component/kwin invokeShortcut 'Show Desktop'"
     FileView {
@@ -333,7 +373,10 @@ Singleton {
     FileView {
         path: root.stateDir + "/typefilter"
         printErrors: false
-        onLoaded: root.typeFilter = text().trim() === "pic" ? "pic" : "all"
+        onLoaded: {
+            const type = text().trim();
+            root.typeFilter = type === "pic" || type === "vid" ? type : "all";
+        }
     }
 
     FileView {
@@ -548,6 +591,22 @@ Singleton {
 
     // ---------- Aplicar fondo ----------
 
+    // Videos: los reproduce el complemento Smart Video Wallpaper Reborn
+    readonly property string videoPlugin: "luisbocanegra.smart.video.wallpaper.reborn"
+
+    // Guion para Plasma: pone ese único video, en bucle, en todos los escritorios
+    function videoScript(path) {
+        const url = "file://" + path.replace(/%/g, "%25").replace(/#/g, "%23").replace(/\?/g, "%3F");
+        const list = JSON.stringify([{ filename: url, enabled: true }]);
+        return "desktops().forEach(function (d) {"
+            + " d.wallpaperPlugin = " + JSON.stringify(root.videoPlugin) + ";"
+            + " d.currentConfigGroup = ['Wallpaper', " + JSON.stringify(root.videoPlugin) + ", 'General'];"
+            + " d.writeConfig('VideoUrls', " + JSON.stringify(list) + ");"
+            + " d.writeConfig('ChangeWallpaperMode', 0);"
+            + " d.reloadConfig();"
+            + " });";
+    }
+
     // Si se elige otro fondo mientras se aplica uno, queda en espera
     function apply(path) {
         root.current = path;
@@ -561,10 +620,20 @@ Singleton {
             root.queued = path;
             return;
         }
-        setter.command = ["sh", "-c",
-            "mkdir -p \"$HOME/.local/state/ryu-shell\"; printf '%s' \"$1\" > \"$HOME/.local/state/ryu-shell/wallpaper\"; "
-            + "plasma-apply-wallpaperimage \"$1\" >/dev/null",
-            "sh", path];
+        const remember = "mkdir -p \"$HOME/.local/state/ryu-shell\"; printf '%s' \"$1\" > \"$HOME/.local/state/ryu-shell/wallpaper\"; ";
+        setter.command = root.isVideo(path)
+            ? ["sh", "-c", remember
+                // El complemento a veces no se entera de un cambio estando activo (p. ej.
+                // tras usar la ventana de KDE). Por eso se arranca de nuevo: primero un
+                // cuadro del video como imagen y enseguida el video.
+                + "id=" + root.videoPlugin + "; "
+                + "if [ -d \"$HOME/.local/share/plasma/wallpapers/$id\" ] || [ -d \"/usr/share/plasma/wallpapers/$id\" ]; then "
+                + "mkdir -p \"${3%/*}\"; sh -c \"$4\" sh \"$1\" \"$3\" >/dev/null; "
+                + "[ -s \"$3\" ] && plasma-apply-wallpaperimage \"$3\" >/dev/null && sleep 0.5; "
+                + "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \"$2\" >/dev/null; "
+                + "else notify-send 'Ryu Shell' 'Para fondos de video instala el complemento Smart Video Wallpaper Reborn'; fi",
+                "sh", path, root.videoScript(path), root.thumbPath(path), root.makeOne]
+            : ["sh", "-c", remember + "plasma-apply-wallpaperimage \"$1\" >/dev/null", "sh", path];
         setter.running = true;
         colorDelay.restart();
     }
@@ -588,9 +657,14 @@ Singleton {
                 colorDelay.restart();
                 return;
             }
-            painter.command = ["matugen", "image", root.current,
-                "-t", "scheme-" + config.appearance.matugenScheme,
+            const options = ["-t", "scheme-" + config.appearance.matugenScheme,
                 "-m", "dark", "--source-color-index", String(config.wallpaper.colorIndex)];
+            // De un video, los colores salen de su miniatura (se crea si falta)
+            painter.command = root.isVideo(root.current)
+                ? ["sh", "-c", "mkdir -p \"${2%/*}\"; sh -c \"$3\" sh \"$1\" \"$2\" >/dev/null; "
+                    + "img=$2; shift 3; exec matugen image \"$img\" \"$@\"",
+                    "sh", root.current, root.thumbPath(root.current), root.makeOne].concat(options)
+                : ["matugen", "image", root.current].concat(options);
             painter.running = true;
         }
     }
@@ -640,7 +714,7 @@ Singleton {
     Process {
         id: folderScan
         command: ["sh", "-c",
-            "for d in \"$@\"; do n=$(find -L \"$d\" -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) 2>/dev/null | wc -l); "
+            "for d in \"$@\"; do n=$(find -L \"$d\" -type f " + root.fileTypes + " 2>/dev/null | wc -l); "
             + "printf '%s\\t%s\\n' \"$n\" \"$d\"; done",
             "sh"].concat(root.sources)
         stdout: StdioCollector {

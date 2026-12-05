@@ -288,6 +288,13 @@ Item {
                         sourceSize.height: Math.round(card.height)
                         smooth: true
                     }
+
+                    // Si es un video, el central se reproduce
+                    VideoPreview {
+                        anchors.fill: parent
+                        path: card.path
+                        playing: card.middle && root.visible && Wallpapers.shown
+                    }
                 }
 
                 MultiEffect {

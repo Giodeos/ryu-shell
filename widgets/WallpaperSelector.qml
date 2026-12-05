@@ -148,6 +148,24 @@ PanelWindow {
 
         Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.InCubic } }
 
+        // Punto casi invisible en movimiento: obliga a redibujar la ventana para
+        // que la vista previa de los videos avance (en la Cinta ya lo hacen las
+        // perforaciones)
+        Rectangle {
+            width: 1
+            height: 1
+            color: Theme.primary
+            opacity: 0.01
+
+            NumberAnimation on x {
+                from: 0
+                to: 1
+                duration: 1000
+                loops: Animation.Infinite
+                running: Wallpapers.shown && Wallpapers.typeFilter !== "pic"
+            }
+        }
+
         WallpaperHive {
             id: hive
             visible: Wallpapers.design === "hive"
@@ -208,13 +226,15 @@ PanelWindow {
         Text {
             anchors.centerIn: parent
             visible: Wallpapers.images.length === 0
-            text: Wallpapers.loading ? "Leyendo imágenes…"
+            text: Wallpapers.loading ? "Leyendo fondos…"
                 : Wallpapers.sources.length === 0 ? "Aún no hay carpetas.\nUsa el botón + para agregar una."
                 : Wallpapers.recentOnly && Wallpapers.recents.length === 0 ? "Aún no hay fondos recientes."
                 : Wallpapers.favoriteOnly && Wallpapers.favorites.length === 0 ? "Aún no hay favoritos.\nUsa el corazón o la tecla F."
-                : Wallpapers.searchText.trim() !== "" ? "Ninguna imagen con ese nombre."
-                : Wallpapers.colorFilter !== "" ? (Wallpapers.coloring ? "Analizando colores…" : "Ninguna imagen de ese color.")
-                : "No hay imágenes en las carpetas marcadas."
+                : Wallpapers.searchText.trim() !== "" ? "Ningún fondo con ese nombre."
+                : Wallpapers.colorFilter !== "" ? (Wallpapers.coloring ? "Analizando colores…" : "Ningún fondo de ese color.")
+                : Wallpapers.typeFilter === "vid" ? "No hay videos en las carpetas marcadas."
+                : Wallpapers.typeFilter === "pic" ? "No hay imágenes en las carpetas marcadas."
+                : "No hay fondos en las carpetas marcadas."
             horizontalAlignment: Text.AlignHCenter
             font.family: Theme.font.ui
             font.pixelSize: Theme.font.lg
