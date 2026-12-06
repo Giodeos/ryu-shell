@@ -1,0 +1,28 @@
+[config]
+
+[templates.ryu-kde]
+input_path = '~/.config/matugen/templates/ryu.colors'
+output_path = '~/.local/share/color-schemes/Ryu.colors'
+# post_hook = 'plasma-apply-colorscheme BreezeDark; plasma-apply-colorscheme Ryu'
+
+[templates.ryu-shell]
+input_path = '~/RyuShell/ryu-shell/theme/ryu-colors.json'
+output_path = '~/.config/ryu-shell/colors.json'
+
+[templates.ryu-kitty]
+input_path = '~/.config/matugen/templates/ryu-kitty.conf'
+output_path = '~/.config/kitty/colors-matugen.conf'
+post_hook = 'pkill -USR1 -x kitty || true'
+
+[templates.ryu-borde]
+input_path = '~/.config/matugen/templates/ryu-borde.sh'
+output_path = '~/.config/ryu-shell/borde.sh'
+post_hook = 'sh ~/.config/ryu-shell/borde.sh'
+
+[templates.ryu-gtk3]
+input_path = '~/.config/matugen/templates/ryu-gtk.css'
+output_path = '~/.config/gtk-3.0/ryu-colors.css'
+
+[templates.ryu-gtk4]
+input_path = '~/.config/matugen/templates/ryu-gtk.css'
+output_path = '~/.config/gtk-4.0/ryu-colors.css'
