@@ -159,7 +159,7 @@ Item {
             spacing: 2
 
             Text {
-                width: parent.width
+                width: parent.width - (openButton.visible ? openButton.width + Theme.spacing.sm : 0)
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
                 text: !root.has ? "Nada sonando" : root.player.trackTitle || "Sin título"
@@ -177,6 +177,37 @@ Item {
                 font.family: Theme.font.ui
                 font.pixelSize: Theme.font.sm
                 color: Theme.surfaceVariantText
+            }
+        }
+
+        // Abrir Spotify (si no está abierto): en la línea del título,
+        // a la derecha, donde termina la barra de avance
+        Rectangle {
+            id: openButton
+            visible: Media.canLaunch || (Media.launching && !Media.spotifyRunning)
+            anchors.right: parent.right
+            y: 0
+            width: openLabel.implicitWidth + 24
+            height: 26
+            radius: height / 2
+            color: openHover.hovered && Media.canLaunch ? Theme.alpha(Theme.primary, 0.28) : Theme.alpha(Theme.primary, 0.16)
+            border.width: 1
+            border.color: Theme.alpha(Theme.primary, 0.5)
+            opacity: Media.canLaunch ? 1 : 0.6
+
+            Text {
+                id: openLabel
+                anchors.centerIn: parent
+                text: Media.canLaunch ? String.fromCodePoint(0xF04C7) + "  Abrir Spotify" : "Abriendo…"
+                font.family: Theme.font.ui
+                font.pixelSize: Theme.font.sm
+                color: Theme.primary
+            }
+
+            HoverHandler { id: openHover; cursorShape: Media.canLaunch ? Qt.PointingHandCursor : Qt.ArrowCursor }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: Media.launchSpotify()
             }
         }
 
@@ -218,6 +249,12 @@ Item {
                                           : s === MprisLoopState.Playlist ? MprisLoopState.Track
                                           : MprisLoopState.None;
                 }
+            }
+            // Mostrar / ocultar la ventana de Spotify
+            Btn {
+                glyph: 0xF04C7
+                usable: Media.spotifyRunning
+                onTapped: Media.toggleSpotifyWindow()
             }
         }
     }
