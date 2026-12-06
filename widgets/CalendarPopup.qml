@@ -21,6 +21,7 @@ HoverPopup {
     id: root
 
     centered: true
+    wantsKeyboard: page.wantsKeyboard
 
     Binding {
         target: root.target
@@ -29,6 +30,7 @@ HoverPopup {
     }
 
     CalendarPage {
+        id: page
         open: root.shown
     }
 }

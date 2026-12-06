@@ -7,15 +7,22 @@ import Quickshell.Io
 // ============================================================
 //  Ryu Shell · Google Calendar (solo lectura)
 //  · Descarga el iCal con la "dirección secreta" guardada en
-//    ~/.config/ryu/gcal.url (la URL nunca pasa por el código)
+//    ~/.config/ryu/gcal.url (la URL nunca pasa por el código
+//    de lectura; al guardarla se pasa como argumento)
 //  · Lee los eventos, incluidos los que se repiten (RRULE,
 //    EXDATE y cambios de una sola ocurrencia)
-//  · Se actualiza al arrancar y cada 30 minutos
+//  · Se actualiza al arrancar, cada 30 minutos, al abrir el
+//    calendario (si pasaron más de 5 min), al volver de
+//    suspensión y reintenta a los 2 minutos si falla
+//  · Si no hay dirección guardada: configured = false y el
+//    calendario muestra el campo para pegarla (saveUrl)
 //  · API:
 //      GoogleCalendar.eventsOn(fecha) → lista de eventos del día
 //        { title, location, allDay, startMs, endMs, timeText }
-//      GoogleCalendar.refresh()
-//      GoogleCalendar.loaded / error / eventCount
+//      GoogleCalendar.refresh() / refreshIfStale()
+//      GoogleCalendar.saveUrl(url) → true si la guardó a disco
+//      GoogleCalendar.loaded / error / configured / saving
+//      GoogleCalendar.saveError / eventCount / lastFetch
 //  Las horas con zona distinta a la del sistema se toman como
 //  hora local (suficiente para Colombia, sin horario de verano).
 // ============================================================
@@ -27,7 +34,10 @@ Singleton {
     property bool loaded: false
     property string error: ""
     property int eventCount: 0
-    property double lastFetch: 0
+    property double lastFetch: 0      // ms de la última lectura buena
+    property bool configured: true    // false = no hay dirección guardada
+    property string saveError: ""
+    readonly property bool saving: saveProc.running
 
     // ---------- API ----------
     function keyOf(d) {
@@ -46,15 +56,61 @@ Singleton {
         if (!fetchProc.running) fetchProc.running = true;
     }
 
+    // Dirección secreta en formato iCal de Google Calendar
+    function validUrl(u) {
+        return /^https:\/\/calendar\.google\.com\/calendar\/ical\/\S+\.ics$/.test(u);
+    }
+
+    // Guarda la dirección en ~/.config/ryu/gcal.url (permisos 600).
+    // La URL va como argumento ($1), nunca dentro del texto del comando.
+    function saveUrl(url) {
+        const u = url.trim();
+        if (!root.validUrl(u)) {
+            root.saveError = "No parece la dirección secreta en formato iCal (termina en .ics)";
+            return false;
+        }
+        if (saveProc.running) return false;
+        root.saveError = "";
+        saveProc.command = ["sh", "-c",
+            "mkdir -p \"$HOME/.config/ryu\" && umask 077 && printf '%s\\n' \"$1\" > \"$HOME/.config/ryu/gcal.url\" && chmod 600 \"$HOME/.config/ryu/gcal.url\"",
+            "sh", u];
+        saveProc.running = true;
+        return true;
+    }
+
     // ---------- Descarga ----------
     Process {
         id: fetchProc
-        command: ["sh", "-c", "curl -fsS --max-time 30 \"$(cat \"$HOME/.config/ryu/gcal.url\")\""]
+        command: ["sh", "-c",
+            "f=\"$HOME/.config/ryu/gcal.url\"; [ -s \"$f\" ] || exit 64; curl -fsS --max-time 30 \"$(cat \"$f\")\""]
         stdout: StdioCollector {
             onStreamFinished: root.parse(this.text)
         }
         onExited: code => {
-            if (code !== 0) { root.error = "No se pudo leer el calendario (curl " + code + ")"; retryTimer.restart(); }
+            if (code === 0) {
+                root.configured = true;
+            } else if (code === 64) {
+                root.configured = false;
+                root.loaded = false;
+                root.error = "";
+            } else {
+                root.error = "No se pudo leer el calendario (curl " + code + ")";
+                retryTimer.restart();
+            }
+        }
+    }
+
+    Process {
+        id: saveProc
+        onExited: code => {
+            if (code === 0) {
+                root.configured = true;
+                root.saveError = "";
+                root.error = "";
+                root.refresh();
+            } else {
+                root.saveError = "No se pudo guardar el archivo";
+            }
         }
     }
 
@@ -67,12 +123,14 @@ Singleton {
     }
 
     // ---------- Recuperación automática ----------
+    // Reintenta a los 2 minutos si falló la descarga
     Timer {
         id: retryTimer
         interval: 2 * 60 * 1000
         onTriggered: root.refresh()
     }
 
+    // Si el reloj da un salto (suspensión), vuelve a leer
     Timer {
         property double last: Date.now()
         interval: 60 * 1000

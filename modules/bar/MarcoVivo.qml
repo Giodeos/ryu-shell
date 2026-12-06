@@ -294,7 +294,7 @@ PanelWindow {
 
     WlrLayershell.namespace: "dock"
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: root.menuShown && root.menuTab === "net" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: root.menuShown && root.menuTab === "net" ? WlrKeyboardFocus.OnDemand : root.calShown && calPage.wantsKeyboard ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     // ---------- Contorno del hueco interior (con las bolsas) ----------
     // inset = cuánto se mete el contorno hacia dentro del hueco.

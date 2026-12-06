@@ -19,15 +19,41 @@ import qs.services
 //      un día → su agenda a la derecha
 //  · Derecha: agenda del día elegido y próximos 3 festivos
 //    (queda espacio libre debajo para el clima, tarea 4.7c)
+//    - Si no hay dirección iCal guardada (o al pulsar el
+//      engranaje de abajo) la agenda se cambia por un campo
+//      para pegarla y guardarla (GoogleCalendar.saveUrl)
 //  zoom: tamaño de todo el panel (1.0 = original, 1.15 = +15 %)
 //  open: al pasar a true vuelve siempre al mes actual.
+//  wantsKeyboard: true cuando se muestra el campo de texto
+//  (quien aloja el panel debe pedirle el teclado a la capa).
 // ============================================================
 
 Item {
     id: root
 
     property bool open: false
-    onOpenChanged: if (root.open) { root.goToday(); GoogleCalendar.refreshIfStale(); }
+    onOpenChanged: {
+        if (root.open) {
+            root.goToday();
+            GoogleCalendar.refreshIfStale();
+        } else {
+            root.editing = false;
+            urlField.text = "";
+        }
+    }
+
+    // ---------- Configuración de la dirección iCal ----------
+    property bool editing: false
+    readonly property bool showSetup: !GoogleCalendar.configured || root.editing
+    readonly property bool wantsKeyboard: root.showSetup
+    onEditingChanged: if (root.editing) Qt.callLater(() => urlField.forceActiveFocus())
+
+    function submitUrl() {
+        if (GoogleCalendar.saveUrl(urlField.text)) {
+            urlField.text = "";
+            root.editing = false;
+        }
+    }
 
     // ---------- Tamaño general ----------
     readonly property real zoom: 1.15
@@ -107,6 +133,9 @@ Item {
         ? "Hoy"
         : root.daysLong[root.agendaDate.getDay()] + " " + root.agendaDate.getDate()
           + " de " + root.monthsLong[root.agendaDate.getMonth()]
+    readonly property string sideTitle: !root.showSetup ? "Agenda · " + root.agendaTitle
+                                      : GoogleCalendar.configured ? "Cambiar dirección iCal"
+                                      : "Conectar Google Calendar"
     readonly property var agendaEvents: GoogleCalendar.eventsOn(root.agendaDate)
     readonly property var agendaModel: {
         const ev = root.agendaEvents;
@@ -646,19 +675,6 @@ Item {
             }
         }
 
-        // ---------- Última actualización ----------
-        Text {
-            visible: GoogleCalendar.loaded
-            x: root.contentWidth + root.colGap * 2 + 1
-            y: root.baseHeight - implicitHeight
-            width: root.sideWidth
-            elide: Text.ElideRight
-            text: "Google Calendar · actualizado " + GoogleCalendar.fmtTime(new Date(GoogleCalendar.lastFetch)) + (GoogleCalendar.error !== "" ? " · sin actualizar" : "")
-            font.family: Theme.font.ui
-            font.pixelSize: root.smallSize - 1
-            color: GoogleCalendar.error !== "" ? Theme.error : Theme.surfaceVariantText
-        }
-
         // ---------- Separador vertical entre columnas ----------
         Rectangle {
             x: root.contentWidth + root.colGap
@@ -666,6 +682,61 @@ Item {
             width: 1
             height: root.baseHeight
             color: Theme.alpha(Theme.primary, 0.35)
+        }
+
+        // ---------- Pie: última actualización + engranaje ----------
+        Item {
+            x: root.contentWidth + root.colGap * 2 + 1
+            y: root.baseHeight - height
+            width: root.sideWidth
+            height: 22
+
+            Text {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 28
+                elide: Text.ElideRight
+                visible: GoogleCalendar.configured
+                text: GoogleCalendar.loaded
+                      ? "Google Calendar · actualizado " + GoogleCalendar.fmtTime(new Date(GoogleCalendar.lastFetch))
+                        + (GoogleCalendar.error !== "" ? " · sin actualizar" : "")
+                      : (GoogleCalendar.error !== "" ? GoogleCalendar.error : "Google Calendar · cargando…")
+                font.family: Theme.font.ui
+                font.pixelSize: root.smallSize - 1
+                color: GoogleCalendar.error !== "" ? Theme.error : Theme.surfaceVariantText
+            }
+
+            // Engranaje: cambiar la dirección iCal
+            Item {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: 22
+                height: 22
+                visible: GoogleCalendar.configured
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Theme.radius.full
+                    color: gearArea.containsMouse || root.editing
+                           ? Theme.alpha(Theme.primary, Theme.state.focus) : "transparent"
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: String.fromCodePoint(0xF0493)
+                    font.family: Theme.font.icons
+                    font.pixelSize: 16
+                    color: Theme.primary
+                }
+
+                MouseArea {
+                    id: gearArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.editing = !root.editing
+                }
+            }
         }
 
         // ========================================================
@@ -679,11 +750,11 @@ Item {
             width: root.sideWidth
             spacing: Theme.spacing.md
 
-            // ---------- Agenda (Google Calendar) ----------
+            // ---------- Título: agenda o configuración ----------
             Text {
                 width: parent.width
                 elide: Text.ElideRight
-                text: "Agenda · " + root.agendaTitle
+                text: root.sideTitle
                 font.family: Theme.font.ui
                 font.pixelSize: root.smallSize + 1
                 font.weight: Theme.font.bold
@@ -695,71 +766,183 @@ Item {
                 width: parent.width
                 height: root.agendaRows * 26
 
-                Text {
-                    visible: root.agendaModel.length === 0
-                    width: parent.width
-                    height: 26
-                    verticalAlignment: Text.AlignVCenter
-                    elide: Text.ElideRight
-                    text: !GoogleCalendar.loaded
-                          ? (GoogleCalendar.error !== "" ? GoogleCalendar.error : "Cargando…")
-                          : "Sin eventos"
-                    font.family: Theme.font.ui
-                    font.pixelSize: root.listSize
-                    color: Theme.surfaceVariantText
-                }
+                // ----- Agenda (Google Calendar) -----
+                Item {
+                    anchors.fill: parent
+                    visible: !root.showSetup
 
-                Column {
-                    width: parent.width
+                    Text {
+                        visible: root.agendaModel.length === 0
+                        width: parent.width
+                        height: 26
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                        text: !GoogleCalendar.loaded
+                              ? (GoogleCalendar.error !== "" ? GoogleCalendar.error : "Cargando…")
+                              : "Sin eventos"
+                        font.family: Theme.font.ui
+                        font.pixelSize: root.listSize
+                        color: Theme.surfaceVariantText
+                    }
 
-                    Repeater {
-                        model: root.agendaModel
+                    Column {
+                        width: parent.width
 
-                        Item {
-                            id: aRow
-                            required property var modelData
+                        Repeater {
+                            model: root.agendaModel
 
-                            width: parent.width
-                            height: 26
+                            Item {
+                                id: aRow
+                                required property var modelData
 
-                            Text {
-                                id: aTime
-                                visible: !aRow.modelData.more
-                                anchors.left: parent.left
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 86
-                                text: aRow.modelData.more ? ""
-                                      : aRow.modelData.allDay ? "Todo el día"
-                                      : aRow.modelData.timeText.split(" – ")[0]
-                                font.family: Theme.font.clock
-                                font.pixelSize: root.smallSize
-                                font.weight: Theme.font.medium
-                                font.features: { "tnum": 1 }
-                                color: Theme.primary
-                            }
+                                width: parent.width
+                                height: 26
 
-                            Text {
-                                visible: !aRow.modelData.more
-                                anchors.left: aTime.right
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                                elide: Text.ElideRight
-                                text: aRow.modelData.more ? "" : aRow.modelData.title
-                                font.family: Theme.font.ui
-                                font.pixelSize: root.listSize
-                                color: Theme.surfaceText
-                            }
+                                Text {
+                                    id: aTime
+                                    visible: !aRow.modelData.more
+                                    anchors.left: parent.left
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 86
+                                    text: aRow.modelData.more ? ""
+                                          : aRow.modelData.allDay ? "Todo el día"
+                                          : aRow.modelData.timeText.split(" – ")[0]
+                                    font.family: Theme.font.clock
+                                    font.pixelSize: root.smallSize
+                                    font.weight: Theme.font.medium
+                                    font.features: { "tnum": 1 }
+                                    color: Theme.primary
+                                }
 
-                            Text {
-                                visible: aRow.modelData.more === true
-                                anchors.left: parent.left
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: aRow.modelData.more ? "+ " + aRow.modelData.count + " más" : ""
-                                font.family: Theme.font.ui
-                                font.pixelSize: root.smallSize
-                                color: Theme.surfaceVariantText
+                                Text {
+                                    visible: !aRow.modelData.more
+                                    anchors.left: aTime.right
+                                    anchors.right: parent.right
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    elide: Text.ElideRight
+                                    text: aRow.modelData.more ? "" : aRow.modelData.title
+                                    font.family: Theme.font.ui
+                                    font.pixelSize: root.listSize
+                                    color: Theme.surfaceText
+                                }
+
+                                Text {
+                                    visible: aRow.modelData.more === true
+                                    anchors.left: parent.left
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: aRow.modelData.more ? "+ " + aRow.modelData.count + " más" : ""
+                                    font.family: Theme.font.ui
+                                    font.pixelSize: root.smallSize
+                                    color: Theme.surfaceVariantText
+                                }
                             }
                         }
+                    }
+                }
+
+                // ----- Campo para pegar la dirección iCal -----
+                Item {
+                    anchors.fill: parent
+                    visible: root.showSetup
+
+                    Text {
+                        x: 0
+                        y: 0
+                        width: parent.width
+                        height: 46
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 3
+                        elide: Text.ElideRight
+                        text: "Pega la «Dirección secreta en formato iCal» (Integrar el calendario)."
+                        font.family: Theme.font.ui
+                        font.pixelSize: root.smallSize - 1
+                        color: Theme.surfaceVariantText
+                    }
+
+                    Rectangle {
+                        id: urlBox
+                        x: 0
+                        y: 50
+                        width: parent.width - 84
+                        height: 32
+                        radius: 8
+                        color: Theme.alpha(Theme.primary, Theme.state.hover)
+                        border.width: urlField.activeFocus ? 1.5 : 1
+                        border.color: urlField.activeFocus ? Theme.primary : Theme.alpha(Theme.primary, 0.4)
+
+                        TextInput {
+                            id: urlField
+                            anchors.fill: parent
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 10
+                            verticalAlignment: TextInput.AlignVCenter
+                            clip: true
+                            selectByMouse: true
+                            font.family: Theme.font.ui
+                            font.pixelSize: root.smallSize
+                            color: Theme.surfaceText
+                            selectionColor: Theme.primary
+                            selectedTextColor: Theme.primaryText
+                            onAccepted: root.submitUrl()
+                            Keys.onEscapePressed: {
+                                urlField.text = "";
+                                root.editing = false;
+                            }
+                        }
+
+                        Text {
+                            visible: urlField.text === ""
+                            anchors.left: parent.left
+                            anchors.leftMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "Pega la dirección aquí…"
+                            width: parent.width - 20
+                            elide: Text.ElideRight
+                            font.family: Theme.font.ui
+                            font.pixelSize: root.smallSize
+                            color: Theme.surfaceVariantText
+                            opacity: 0.7
+                        }
+                    }
+
+                    Rectangle {
+                        x: urlBox.width + 6
+                        y: 50
+                        width: parent.width - urlBox.width - 6
+                        height: 32
+                        radius: 8
+                        color: saveArea.containsMouse && !GoogleCalendar.saving
+                               ? Qt.lighter(Theme.primary, 1.15) : Theme.primary
+                        opacity: GoogleCalendar.saving ? 0.6 : 1
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: GoogleCalendar.saving ? "Guardando…" : "Guardar"
+                            font.family: Theme.font.ui
+                            font.pixelSize: root.smallSize
+                            font.weight: Theme.font.bold
+                            color: Theme.primaryText
+                        }
+
+                        MouseArea {
+                            id: saveArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.submitUrl()
+                        }
+                    }
+
+                    Text {
+                        x: 0
+                        y: 86
+                        width: parent.width
+                        height: 16
+                        elide: Text.ElideRight
+                        text: GoogleCalendar.saveError
+                        font.family: Theme.font.ui
+                        font.pixelSize: root.smallSize - 1
+                        color: Theme.error
                     }
                 }
             }
