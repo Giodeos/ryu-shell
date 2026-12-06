@@ -1,0 +1,9 @@
+[Unit]
+Description=Ryu Shell - vigilar el fondo de KDE
+
+[Path]
+PathChanged=%h/.config/plasma-org.kde.plasma.desktop-appletsrc
+Unit=ryu-sync-fondo.service
+
+[Install]
+WantedBy=default.target

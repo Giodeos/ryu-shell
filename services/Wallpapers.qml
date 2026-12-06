@@ -434,7 +434,7 @@ Singleton {
                 property string matugenScheme: "vibrant"
             }
             property JsonObject wallpaper: JsonObject {
-                property int colorIndex: 0
+                property int colorIndex: 3
             }
         }
     }
@@ -657,20 +657,32 @@ Singleton {
                 colorDelay.restart();
                 return;
             }
-            const options = ["-t", "scheme-" + config.appearance.matugenScheme,
-                "-m", "dark", "--source-color-index", String(config.wallpaper.colorIndex)];
+            // matugen con respaldo de índice (si la imagen tiene pocos colores)
+            const tool = Quickshell.shellDir + "/sistema/sync-fondo/ryu-matugen.sh";
+            const options = [config.appearance.matugenScheme, String(config.wallpaper.colorIndex)];
             // De un video, los colores salen de su miniatura (se crea si falta)
             painter.command = root.isVideo(root.current)
                 ? ["sh", "-c", "mkdir -p \"${2%/*}\"; sh -c \"$3\" sh \"$1\" \"$2\" >/dev/null; "
-                    + "img=$2; shift 3; exec matugen image \"$img\" \"$@\"",
-                    "sh", root.current, root.thumbPath(root.current), root.makeOne].concat(options)
-                : ["matugen", "image", root.current].concat(options);
+                    + "img=$2; tool=$4; shift 4; exec \"$tool\" \"$img\" \"$@\"",
+                    "sh", root.current, root.thumbPath(root.current), root.makeOne, tool].concat(options)
+                : [tool, root.current].concat(options);
             painter.running = true;
         }
     }
 
     Process {
         id: painter
+        onExited: {
+            // Con la rotación apagada, las ventanas de KDE también toman los colores nuevos
+            if (!root.rotating) {
+                kdeScheme.command = [Quickshell.shellDir + "/sistema/sync-fondo/ryu-esquema-kde.sh"];
+                kdeScheme.running = true;
+            }
+        }
+    }
+
+    Process {
+        id: kdeScheme
     }
 
     // Pasa al siguiente fondo (en orden o al azar), sin abrir el selector

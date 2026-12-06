@@ -1,0 +1,6 @@
+[Unit]
+Description=Ryu Shell - sincronizar colores con el fondo (matugen)
+
+[Service]
+Type=oneshot
+ExecStart=%h/RyuShell/ryu-shell/sistema/sync-fondo/ryu-sync-fondo.sh
