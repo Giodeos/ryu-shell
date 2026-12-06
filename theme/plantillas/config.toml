@@ -26,3 +26,7 @@ output_path = '~/.config/gtk-3.0/ryu-colors.css'
 [templates.ryu-gtk4]
 input_path = '~/.config/matugen/templates/ryu-gtk.css'
 output_path = '~/.config/gtk-4.0/ryu-colors.css'
+
+[templates.ryu-kde-alt]
+input_path = '~/.config/matugen/templates/ryu-alt.colors'
+output_path = '~/.local/share/color-schemes/RyuAlt.colors'
