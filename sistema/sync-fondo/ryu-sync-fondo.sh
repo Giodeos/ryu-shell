@@ -33,9 +33,9 @@ fi
 
 # Esquema e índice desde settings.json (por defecto: vibrant, 3)
 SCHEME=$(jq -r '.appearance.matugenScheme // "vibrant"' "$SETTINGS" 2>/dev/null)
-INDEX=$(jq -r '.wallpaper.colorIndex // 3' "$SETTINGS" 2>/dev/null)
+INDEX=$(jq -r '.wallpaper.colorIndex // 0' "$SETTINGS" 2>/dev/null)
 [ -z "$SCHEME" ] && SCHEME="vibrant"
-[ -z "$INDEX" ] && INDEX=3
+[ -z "$INDEX" ] && INDEX=0
 
 echo "ryu-sync-fondo: $IMG (scheme-$SCHEME, índice $INDEX)"
 "$(dirname "$0")/ryu-matugen.sh" "$IMG" "$SCHEME" "$INDEX"

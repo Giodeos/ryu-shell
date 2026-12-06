@@ -435,7 +435,7 @@ Singleton {
                 property string matugenScheme: "vibrant"
             }
             property JsonObject wallpaper: JsonObject {
-                property int colorIndex: 3
+                property int colorIndex: 0
             }
         }
     }
