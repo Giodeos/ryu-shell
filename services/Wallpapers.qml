@@ -74,6 +74,7 @@ Singleton {
 
     // Rotación automática (corre aunque el selector esté cerrado)
     property bool rotating: false
+    property double lastKdeScheme: 0
     property int intervalSeconds: 60    // entre 5 s y 1 h
     property real burn: 1               // 1 = recién empezó · 0 = toca cambiar
     property double lastChange: 0       // para detectar giro rápido o tecla mantenida
@@ -673,8 +674,11 @@ Singleton {
     Process {
         id: painter
         onExited: {
-            // Con la rotación apagada, las ventanas de KDE también toman los colores nuevos
-            if (!root.rotating) {
+            // Sin rotación se aplica siempre; con rotación, como máximo una vez por minuto
+            // (cada cambio de esquema repinta las apps y causa un destello)
+            const ahora = Date.now();
+            if (!root.rotating || ahora - root.lastKdeScheme >= 60000) {
+                root.lastKdeScheme = ahora;
                 kdeScheme.command = [Quickshell.shellDir + "/sistema/sync-fondo/ryu-esquema-kde.sh"];
                 kdeScheme.running = true;
             }
