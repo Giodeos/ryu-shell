@@ -24,6 +24,9 @@ import qs.widgets
 //  aparte (widgets/OsdPopup.qml). Solo en la pantalla principal.
 //  En todos los diseños, el mouse en ese borde abre el aviso
 //  (widgets/OsdEdge.qml).
+//
+//  Modo Gaming (4.21): se quitan barra, marco y reservas de
+//  espacio. Quedan las capas sueltas de avisos y notificaciones.
 // ============================================================
 
 Scope {
@@ -33,6 +36,7 @@ Scope {
 
     readonly property string design: Theme.barDesign
     readonly property bool floating: design === "glass" || design === "islas" || design === "compacta"
+    readonly property bool gaming: GamingMode.active
 
     // ---------- D · Marco vivo + sus cuatro franjas de reserva ----------
     // El borde con la barra reserva su alto; los otros, el grosor del marco.
@@ -41,7 +45,7 @@ Scope {
     }
 
     LazyLoader {
-        active: !root.floating
+        active: !root.floating && !root.gaming
 
         Scope {
             MarcoVivo {
@@ -72,21 +76,21 @@ Scope {
 
     // ---------- A, B y C: barras flotantes ----------
     LazyLoader {
-        active: root.design === "glass"
+        active: root.design === "glass" && !root.gaming
         BarGlass {
             modelData: root.modelData
         }
     }
 
     LazyLoader {
-        active: root.design === "islas"
+        active: root.design === "islas" && !root.gaming
         BarIslas {
             modelData: root.modelData
         }
     }
 
     LazyLoader {
-        active: root.design === "compacta"
+        active: root.design === "compacta" && !root.gaming
         BarCompacta {
             modelData: root.modelData
         }
@@ -94,7 +98,7 @@ Scope {
 
     // Reserva de espacio de las flotantes: separación + alto de la barra
     LazyLoader {
-        active: root.floating
+        active: root.floating && !root.gaming
         Exclusion {
             screen: root.modelData
             edge: Theme.barPosition
@@ -104,7 +108,7 @@ Scope {
 
     // Globos de notificación de las flotantes (pantalla principal)
     LazyLoader {
-        active: root.floating && Notifications.isMainScreen(root.modelData)
+        active: (root.floating || root.gaming) && Notifications.isMainScreen(root.modelData)
         NotificationPopups {
             modelData: root.modelData
         }
@@ -112,7 +116,7 @@ Scope {
 
     // Avisos de volumen/brillo de las flotantes (pantalla principal)
     LazyLoader {
-        active: root.floating && Notifications.isMainScreen(root.modelData)
+        active: (root.floating || root.gaming) && Notifications.isMainScreen(root.modelData)
         OsdPopup {
             modelData: root.modelData
         }
@@ -120,7 +124,7 @@ Scope {
 
     // Reproductor de las flotantes (4.12); en Marco vivo va en el marco
     LazyLoader {
-        active: root.floating
+        active: root.floating && !root.gaming
         PlayerPopup {
             modelData: root.modelData
         }
@@ -128,7 +132,7 @@ Scope {
 
     // Borde que abre el aviso (todos los diseños, pantalla principal)
     LazyLoader {
-        active: Notifications.isMainScreen(root.modelData)
+        active: !root.gaming && Notifications.isMainScreen(root.modelData)
         OsdEdge {
             modelData: root.modelData
         }
