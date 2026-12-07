@@ -26,4 +26,7 @@ ShellRoot {
 
     // Lanzador de apps (Super+Space)
     LauncherWindow {}
+
+    // Overview de escritorios (Super+Tab)
+    OverviewWindow {}
 }

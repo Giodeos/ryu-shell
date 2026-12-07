@@ -82,9 +82,10 @@ PanelWindow {
         NumberAnimation { duration: Theme.anim.slow; easing.type: Theme.anim.easing }
     }
 
-    readonly property bool menuWanted: zoneHover.hovered || drawerHover.hovered
+    readonly property bool menuWanted: !root.ovShown && (zoneHover.hovered || drawerHover.hovered)
 
     function openMenu(key) {
+        if (root.ovShown) return;
         closeTimer.stop();
         // El calendario se cierra (y se suelta si estaba fijo)
         calCloseTimer.stop();
@@ -112,7 +113,7 @@ PanelWindow {
         NumberAnimation { duration: Theme.anim.slow; easing.type: Theme.anim.easing }
     }
 
-    readonly property bool calWanted: clock.hovered || calHover.hovered || clock.pinned
+    readonly property bool calWanted: !root.ovShown && (clock.hovered || calHover.hovered || clock.pinned)
 
     onCalWantedChanged: {
         if (root.calWanted) {
@@ -165,6 +166,25 @@ PanelWindow {
         interval: 350
         onTriggered: root.playerShown = false
     }
+
+    // ---------- Overview (Super+Tab): estado y medidas ----------
+    readonly property bool ovHere: root.modelData.name === Overview.screenName
+    readonly property bool ovShown: root.ovHere && Overview.shown
+    property real ovProgress: root.ovShown ? 1 : 0
+    Behavior on ovProgress {
+        NumberAnimation { duration: Theme.anim.slow; easing.type: Theme.anim.easing }
+    }
+
+    readonly property real ovUnit: Math.min(frame.width, frame.height) / 1440
+    readonly property real ovCenter: root.vertical ? (root.edgeTop + frame.height - root.edgeBottom) / 2
+                                                   : (root.edgeLeft + frame.width - root.edgeRight) / 2
+    readonly property real ovAlong: root.vertical ? ovPage.implicitHeight + root.pad * 2
+                                                  : ovPage.implicitWidth + root.pad * 2
+    readonly property real ovDepth: root.vertical ? ovPage.implicitWidth + root.pad * 2
+                                                  : ovPage.implicitHeight + root.pad * 2
+    readonly property real ovDepthNow: root.ovProgress * root.ovDepth
+    readonly property real ovA0: root.ovCenter - root.ovProgress * root.ovAlong / 2
+    readonly property real ovA1: root.ovCenter + root.ovProgress * root.ovAlong / 2
 
     // ---------- Notificaciones: estado ----------
     readonly property bool notifHere: Notifications.isMainScreen(root.modelData)
@@ -270,7 +290,7 @@ PanelWindow {
     readonly property real osdA1: root.osdCenter + root.osdProgress * root.osdAlong / 2
 
     // Opacidad del relleno: pasa a sólido con cualquier panel abierto
-    readonly property real solidness: Math.max(root.progress, root.calProgress, root.notifProgress, root.osdProgress, root.playerProgress)
+    readonly property real solidness: Math.max(root.progress, root.calProgress, root.notifProgress, root.osdProgress, root.playerProgress, root.ovProgress)
 
     // ---------- Ventana ----------
     anchors {
@@ -290,11 +310,13 @@ PanelWindow {
         Region { item: osdBox }
         Region { item: playerEdge }
         Region { item: playerBox }
+        Region { item: ovBox }
+        Region { item: ovCatcher }
     }
 
     WlrLayershell.namespace: "dock"
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: root.menuShown && root.menuTab === "net" ? WlrKeyboardFocus.OnDemand : root.calShown && calPage.wantsKeyboard ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: root.ovShown ? WlrKeyboardFocus.Exclusive : root.menuShown && root.menuTab === "net" ? WlrKeyboardFocus.OnDemand : root.calShown && calPage.wantsKeyboard ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     // ---------- Contorno del hueco interior (con las bolsas) ----------
     // inset = cuánto se mete el contorno hacia dentro del hueco.
@@ -313,6 +335,9 @@ PanelWindow {
 
         // Una bolsa (s = distancia desde el inicio del borde, d = fondo)
         function bump(S, e, nv, s0, s1, d, len, minS) {
+            d = Math.round(d);
+            s0 = Math.round(s0);
+            s1 = Math.round(s1);
             if (d < 0.5 || s1 - s0 < 1) return { p: "", end: minS };
             const f0 = Math.min(12, d / 2);
             const rb0 = Math.min(12, d / 2, (s1 - s0) / 2);
@@ -352,7 +377,8 @@ PanelWindow {
 
         const barItems = [
             { a0: root.drawerA0, a1: root.drawerA1, d: root.drawerDepth },
-            { a0: root.calA0, a1: root.calA1, d: root.calDepthNow }
+            { a0: root.calA0, a1: root.calA1, d: root.calDepthNow },
+            { a0: root.ovA0, a1: root.ovA1, d: root.ovDepthNow }
         ];
         const sideItems = [
             { a0: root.notifA0, a1: root.notifA1, d: root.notifDepthNow },
@@ -685,6 +711,68 @@ PanelWindow {
             // Centrado, pegado al borde del que sale
             x: Math.round((playerBox.width - width) / 2)
             y: root.playerOnTop ? root.pad : playerBox.height - root.pad - height
+        }
+    }
+
+    // ---------- Overview: al abrirse cierra calendario y menu ----------
+    Connections {
+        target: Overview
+        function onShownChanged() {
+            if (Overview.shown && root.ovHere) {
+                closeTimer.stop();
+                calCloseTimer.stop();
+                clock.pinned = false;
+                root.menuShown = false;
+                root.calShown = false;
+            }
+        }
+    }
+
+    // ---------- Overview: un clic fuera lo cierra ----------
+    Item {
+        id: ovCatcher
+        width: root.ovShown ? frame.width : 0
+        height: root.ovShown ? frame.height : 0
+        visible: root.ovShown
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: Overview.close()
+        }
+    }
+
+    // ---------- Overview (bolsa del marco, centrada) ----------
+    Item {
+        id: ovBox
+        clip: true
+        visible: root.ovProgress > 0.01
+
+        readonly property real alongLen: root.ovA1 - root.ovA0
+        x: root.pos === "left" ? root.edgeLeft
+         : root.pos === "right" ? frame.width - root.edgeRight - root.ovDepthNow
+         : root.ovA0
+        y: root.pos === "top" ? root.edgeTop
+         : root.pos === "bottom" ? frame.height - root.edgeBottom - root.ovDepthNow
+         : root.ovA0
+        width: root.vertical ? root.ovDepthNow : ovBox.alongLen
+        height: root.vertical ? ovBox.alongLen : root.ovDepthNow
+
+        MouseArea {
+            anchors.fill: parent
+        }
+
+        OverviewPage {
+            id: ovPage
+            unit: root.ovUnit
+            contentW: frame.width * 0.40
+            opacity: root.ovProgress
+
+            x: root.pos === "left" ? root.pad
+             : root.pos === "right" ? ovBox.width - root.pad - width
+             : Math.round((ovBox.width - width) / 2)
+            y: root.pos === "top" ? root.pad
+             : root.pos === "bottom" ? ovBox.height - root.pad - height
+             : Math.round((ovBox.height - height) / 2)
         }
     }
 }
