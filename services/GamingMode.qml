@@ -101,6 +101,7 @@ Singleton {
 
         root.active = true;
         root.system("on");
+        Displays.offer();
     }
 
     function disable() {
@@ -118,6 +119,7 @@ Singleton {
         Wallpapers.restartBurn();
 
         root.active = false;
+        Displays.close();
         root.system("off");
     }
 

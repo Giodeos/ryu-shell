@@ -17,9 +17,28 @@ animaciones() {
     kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor "$@"
 }
 
+# Disposición actual de las pantallas, como órdenes de kscreen-doctor
+disposicion() {
+    kscreen-doctor -j | jq -r '[.outputs[] | select(.connected) | . as $o
+        | "output.\(.name)." as $n
+        | if .enabled then
+            ($n + "enable"),
+            ($n + "mode." + ([.modes[] | select(.id == $o.currentModeId) | .name][0])),
+            ($n + "scale.\(.scale)"),
+            ($n + "position.\(.pos.x),\(.pos.y)"),
+            ($n + "priority.\(.priority)")
+          else ($n + "disable") end] | join(" ")'
+}
+
+espejos() {
+    kscreen-doctor -j | jq -r '[.outputs[] | select((.replicationSource // 0) > 0)
+        | "output.\(.name).mirror.none"] | join(" ")'
+}
+
 encender() {
     [ -f "$estado" ] && return 0
 
+    pantallas=$(disposicion)
     perfil=$(powerprofilesctl get 2>/dev/null)
     factor=$(kreadconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor)
 
@@ -36,6 +55,7 @@ encender() {
     inhibidor=$!
 
     {
+        printf 'pantallas=%q\n' "$pantallas"
         printf 'perfil=%q\n' "$perfil"
         printf 'factor=%q\n' "$factor"
         printf 'cargados=%q\n' "$cargados"
@@ -53,6 +73,12 @@ encender() {
 apagar() {
     [ -f "$estado" ] || return 0
     . "$estado"
+
+    # Pantallas: solo se tocan si cambiaron
+    quitar=$(espejos)
+    if [ -n "$pantallas" ] && { [ -n "$quitar" ] || [ "$(disposicion)" != "$pantallas" ]; }; then
+        kscreen-doctor $quitar $pantallas >/dev/null 2>&1
+    fi
 
     [ -n "$perfil" ] && powerprofilesctl set "$perfil" 2>/dev/null
 

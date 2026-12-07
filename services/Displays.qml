@@ -21,6 +21,7 @@ Singleton {
     property string screenName: ""
     property string pending: ""
     property string message: ""
+    property bool onlyIfTwo: false
     property var primary: null
     property var other: null
 
@@ -44,6 +45,7 @@ Singleton {
         query.running = true;
     }
 
+    function offer() { root.onlyIfTwo = true; root.open(); }
     function close() {
         root.shown = false;
     }
@@ -162,6 +164,9 @@ Singleton {
         root.message = !p ? "No se pudieron leer las pantallas"
             : (!o ? "Solo hay una pantalla conectada" : "");
         root.screenName = active;
+        const skip = root.onlyIfTwo && !o;
+        root.onlyIfTwo = false;
+        if (skip) return;
         root.shown = true;
     }
 
