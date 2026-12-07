@@ -41,6 +41,13 @@ Singleton {
     readonly property real brightness: Brightness.value
     readonly property bool brightnessReady: Brightness.available
 
+    // AppAudio solo consulta PipeWire mientras el aviso o la pestaña Sonido están a la vista
+    Binding {
+        target: AppAudio
+        property: "watching"
+        value: root.shown || root.menuUsers > 0
+    }
+
     // ---------- Estado del aviso ----------
     property bool shown: false
     property string kind: "vol"          // vol | mic | bri

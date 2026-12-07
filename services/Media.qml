@@ -7,11 +7,8 @@ import Quickshell.Services.Mpris
 
 // ============================================================
 //  Ryu Shell · Reproductor de música (4.12) · estado
-//  Elige a quién controlar (MPRIS), en este orden:
-//    1. Spotify sonando
-//    2. cualquier otra app sonando
-//    3. Spotify en pausa
-//    4. la primera que haya
+//  Controla solo a Spotify (MPRIS): los videos y otras apps no
+//  aparecen en el reproductor.
 //  Abrir Spotify: lo lanza (Flatpak). La regla de ventana de
 //  KDE «Spotify minimizado» hace que arranque sin ventana.
 // ============================================================
@@ -47,13 +44,5 @@ Singleton {
         onTriggered: root.launching = false
     }
 
-    readonly property var player: {
-        const list = Mpris.players.values;
-        const isSpotify = p => (p.dbusName || "").toLowerCase().indexOf("spotify") >= 0;
-        return list.find(p => isSpotify(p) && p.isPlaying)
-            || list.find(p => p.isPlaying)
-            || list.find(p => isSpotify(p))
-            || list[0]
-            || null;
-    }
+    readonly property var player: Mpris.players.values.find(p => (p.dbusName || "").toLowerCase().indexOf("spotify") >= 0) || null
 }

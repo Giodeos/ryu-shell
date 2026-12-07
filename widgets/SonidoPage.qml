@@ -95,40 +95,6 @@ Column {
         }
     }
 
-    // ---------- Salida ----------
-    Column {
-        width: parent.width
-        spacing: Theme.spacing.sm
-
-        Item {
-            width: parent.width
-            height: outPct.height
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Salida"
-                font.family: Theme.font.ui
-                font.pixelSize: Theme.font.sm
-                color: Theme.surfaceVariantText
-            }
-            Text {
-                id: outPct
-                anchors.right: parent.right
-                text: outSlider.ready && root.sink.audio.muted ? "Silencio"
-                    : Math.round(outSlider.value * 100) + "%"
-                font.family: Theme.font.clock
-                font.pixelSize: Theme.font.lg
-                font.weight: Theme.font.bold
-                color: Theme.primary
-            }
-        }
-
-        VolumeSlider {
-            id: outSlider
-            node: root.sink
-        }
-    }
-
     // ---------- Dispositivos de salida ----------
     Column {
         width: parent.width
@@ -176,6 +142,113 @@ Column {
 
                 HoverHandler { id: devHover; cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: Pipewire.preferredDefaultAudioSink = dev.modelData }
+            }
+        }
+    }
+
+    // ---------- Salida ----------
+    Column {
+        width: parent.width
+        spacing: Theme.spacing.sm
+
+        Item {
+            width: parent.width
+            height: outPct.height
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Salida"
+                font.family: Theme.font.ui
+                font.pixelSize: Theme.font.sm
+                color: Theme.surfaceVariantText
+            }
+            Text {
+                id: outPct
+                anchors.right: parent.right
+                text: outSlider.ready && root.sink.audio.muted ? "Silencio"
+                    : Math.round(outSlider.value * 100) + "%"
+                font.family: Theme.font.clock
+                font.pixelSize: Theme.font.lg
+                font.weight: Theme.font.bold
+                color: Theme.primary
+            }
+        }
+
+        VolumeSlider {
+            id: outSlider
+            node: root.sink
+        }
+    }
+
+    // ---------- Aplicaciones (solo las que suenan) ----------
+    Column {
+        width: parent.width
+        spacing: Theme.spacing.sm
+        visible: AppAudio.apps.length > 0
+
+        Text {
+            text: "Aplicaciones"
+            font.family: Theme.font.ui
+            font.pixelSize: Theme.font.sm
+            color: Theme.surfaceVariantText
+        }
+
+        Repeater {
+            model: AppAudio.apps
+
+            delegate: Item {
+                id: appRow
+                required property var modelData
+                readonly property var nodeAudio: appRow.modelData.audio
+
+                width: root.width
+                height: 26
+
+                Image {
+                    id: appIcon
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 20
+                    height: 20
+                    source: Quickshell.iconPath(AppAudio.iconFor(appRow.modelData), true)
+                    sourceSize.width: 64
+                    sourceSize.height: 64
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    opacity: appRow.nodeAudio && appRow.nodeAudio.muted ? 0.35 : 1
+
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: AppAudio.toggleMute(appRow.modelData) }
+                }
+
+                Item {
+                    anchors.left: appIcon.right
+                    anchors.leftMargin: 10
+                    anchors.right: appPct.left
+                    anchors.rightMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: 18
+
+                    VolumeSlider {
+                        width: parent.width
+                        node: appRow.modelData
+                        thickness: 6
+                    }
+                }
+
+                Text {
+                    id: appPct
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 40
+                    horizontalAlignment: Text.AlignRight
+                    text: appRow.nodeAudio && appRow.nodeAudio.muted ? "—"
+                        : Math.round((appRow.nodeAudio ? Math.min(1, appRow.nodeAudio.volume) : 0) * 100) + "%"
+                    font.family: Theme.font.clock
+                    font.pixelSize: Theme.font.sm
+                    font.weight: Theme.font.bold
+                    color: Theme.primary
+                }
             }
         }
     }
