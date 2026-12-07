@@ -29,4 +29,7 @@ ShellRoot {
 
     // Overview de escritorios (Super+Tab)
     OverviewWindow {}
+
+    // Menú de pantallas (Super+P)
+    DisplaysMenu {}
 }
