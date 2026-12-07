@@ -128,14 +128,16 @@ Item {
         function onBodyChanged() { root.elapsed = 0; }
     }
 
+    readonly property bool guardian: root.notif ? root.notif.appName === "Ryu Guardián" : false
+    readonly property int life: root.guardian ? 10000 : Notifications.timeout
     // ---------- Tiempo en pantalla ----------
     Timer {
         interval: 100
         repeat: true
-        running: !root.urgent && !root.closing && !root.paused && !hover.hovered && root.form >= 1
+        running: (!root.urgent || root.guardian) && !root.closing && !root.paused && !hover.hovered && root.form >= 1
         onTriggered: {
             root.elapsed += interval;
-            if (root.elapsed >= Notifications.timeout) root.close(false);
+            if (root.elapsed >= root.life) root.close(false);
         }
     }
 
@@ -368,7 +370,7 @@ Item {
 
         // Línea de tiempo (se pausa con el mouse encima)
         Rectangle {
-            visible: !root.urgent
+            visible: !root.urgent || root.guardian
             x: root.pad
             y: parent.height - 7
             width: parent.width - root.pad * 2
@@ -381,7 +383,7 @@ Item {
                 height: parent.height
                 radius: 1
                 color: Theme.primary
-                width: parent.width * Math.max(0, 1 - root.elapsed / Notifications.timeout)
+                width: parent.width * Math.max(0, 1 - root.elapsed / root.life)
                 Behavior on width {
                     NumberAnimation { duration: 100; easing.type: Easing.Linear }
                 }
