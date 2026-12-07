@@ -6,8 +6,13 @@ import qs.services
 
 // ============================================================
 //  Ryu Shell · Pestaña "Sonido" del menú
-//  Salida: volumen (arrastrar o rueda) y lista de dispositivos
-//  de salida (clic = usar ese). Micrófono: volumen.
+//  Arriba: dispositivos de salida (clic = usar ese).
+//  Grupos con el mismo patrón por fila (SoundLevelRow):
+//    ícono + nombre ............ %   (NumStyle.level)
+//    barra de nivel (RyuLevelBar)
+//    SALIDA        → dispositivo de salida en uso
+//    APLICACIONES  → cada app que suena (clic en ícono = silencio)
+//    ENTRADA       → micrófono en uso
 //  Silenciar / Quitar silencio · Ajustes de sonido de KDE.
 // ============================================================
 
@@ -36,63 +41,12 @@ Column {
         return n.nickname || n.description || n.name;
     }
 
-    // ---------- Barra de volumen ----------
-    component VolumeSlider: Item {
-        id: slider
-
-        property PwNode node: null
-        property color tint: Theme.primary
-        property int thickness: 8
-        readonly property bool ready: slider.node !== null && slider.node.audio !== null
-        readonly property real value: slider.ready ? Math.min(1, slider.node.audio.volume) : 0
-
-        function setFromX(x) {
-            if (!slider.ready) return;
-            const v = Math.max(0, Math.min(1, x / slider.width));
-            slider.node.audio.volume = Math.round(v * 100) / 100;
-            if (v > 0 && slider.node.audio.muted) slider.node.audio.muted = false;
-        }
-
-        width: parent ? parent.width : 200
-        height: 18
-
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width
-            height: slider.thickness
-            radius: height / 2
-            color: Theme.alpha(slider.tint, 0.18)
-
-            Rectangle {
-                width: parent.width * slider.value
-                height: parent.height
-                radius: height / 2
-                color: slider.tint
-            }
-        }
-
-        Rectangle {
-            x: slider.width * slider.value - width / 2
-            anchors.verticalCenter: parent.verticalCenter
-            width: 18
-            height: 18
-            radius: 9
-            color: Theme.clockText
-            border.width: 2
-            border.color: slider.tint
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onPressed: mouse => slider.setFromX(mouse.x)
-            onPositionChanged: mouse => { if (pressed) slider.setFromX(mouse.x); }
-            onWheel: wheel => {
-                if (!slider.ready) return;
-                const step = wheel.angleDelta.y > 0 ? 0.05 : -0.05;
-                slider.setFromX((slider.value + step) * slider.width);
-            }
-        }
+    // Nombre de una app (Spotify, Opera…)
+    function appName(n) {
+        if (!n) return "";
+        const p = n.properties || {};
+        const t = p["application.name"] || n.description || n.name || "";
+        return t.charAt(0).toUpperCase() + t.slice(1);
     }
 
     // ---------- Dispositivos de salida ----------
@@ -112,8 +66,8 @@ Column {
                 height: 30
                 radius: Theme.radius.md
                 color: dev.isCurrent ? Theme.alpha(Theme.primary, 0.16)
-                     : devHover.hovered ? Theme.alpha(Theme.primary, 0.08)
-                     : "transparent"
+                : devHover.hovered ? Theme.alpha(Theme.primary, 0.08)
+                : "transparent"
 
                 Row {
                     anchors.fill: parent
@@ -146,159 +100,80 @@ Column {
         }
     }
 
-    // ---------- Salida ----------
+    // ---------- SALIDA ----------
     Column {
         width: parent.width
         spacing: Theme.spacing.sm
 
-        Item {
-            width: parent.width
-            height: outPct.height
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Salida"
-                font.family: Theme.font.ui
-                font.pixelSize: Theme.font.sm
-                color: Theme.surfaceVariantText
-            }
-            Text {
-                id: outPct
-                anchors.right: parent.right
-                text: outSlider.ready && root.sink.audio.muted ? "Silencio"
-                    : Math.round(outSlider.value * 100) + "%"
-                font.family: Theme.font.clock
-                font.pixelSize: Theme.font.lg
-                font.weight: Theme.font.bold
-                color: Theme.primary
-            }
+        Text {
+            text: "SALIDA"
+            font.family: Theme.font.ui
+            font.pixelSize: Theme.font.xs
+            font.letterSpacing: 0.6
+            color: Theme.surfaceVariantText
         }
 
-        VolumeSlider {
-            id: outSlider
+        SoundLevelRow {
+            width: parent.width
             node: root.sink
+            tint: Theme.primary
+            glyph: 0xF057E                          // parlante
+            name: root.nodeName(root.sink)
+            onIconTapped: if (root.sink && root.sink.audio) root.sink.audio.muted = !root.sink.audio.muted
         }
     }
 
-    // ---------- Aplicaciones (solo las que suenan) ----------
+    // ---------- APLICACIONES (solo las que suenan) ----------
     Column {
         width: parent.width
         spacing: Theme.spacing.sm
         visible: AppAudio.apps.length > 0
 
         Text {
-            text: "Aplicaciones"
+            text: "APLICACIONES"
             font.family: Theme.font.ui
-            font.pixelSize: Theme.font.sm
+            font.pixelSize: Theme.font.xs
+            font.letterSpacing: 0.6
             color: Theme.surfaceVariantText
         }
 
         Repeater {
             model: AppAudio.apps
 
-            delegate: Item {
+            delegate: SoundLevelRow {
                 id: appRow
                 required property var modelData
-                readonly property var nodeAudio: appRow.modelData.audio
 
                 width: root.width
-                height: 26
-
-                Image {
-                    id: appIcon
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 20
-                    height: 20
-                    source: Quickshell.iconPath(AppAudio.iconFor(appRow.modelData), true)
-                    sourceSize.width: 64
-                    sourceSize.height: 64
-                    fillMode: Image.PreserveAspectFit
-                    smooth: true
-                    opacity: appRow.nodeAudio && appRow.nodeAudio.muted ? 0.35 : 1
-
-                    HoverHandler { cursorShape: Qt.PointingHandCursor }
-                    TapHandler { onTapped: AppAudio.toggleMute(appRow.modelData) }
-                }
-
-                Item {
-                    anchors.left: appIcon.right
-                    anchors.leftMargin: 10
-                    anchors.right: appPct.left
-                    anchors.rightMargin: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    height: 18
-
-                    VolumeSlider {
-                        width: parent.width
-                        node: appRow.modelData
-                        thickness: 6
-                    }
-                }
-
-                Text {
-                    id: appPct
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 40
-                    horizontalAlignment: Text.AlignRight
-                    text: appRow.nodeAudio && appRow.nodeAudio.muted ? "—"
-                        : Math.round((appRow.nodeAudio ? Math.min(1, appRow.nodeAudio.volume) : 0) * 100) + "%"
-                    font.family: Theme.font.clock
-                    font.pixelSize: Theme.font.sm
-                    font.weight: Theme.font.bold
-                    color: Theme.primary
-                }
+                node: appRow.modelData
+                tint: Theme.primary
+                iconSource: Quickshell.iconPath(AppAudio.iconFor(appRow.modelData), true)
+                name: root.appName(appRow.modelData)
+                onIconTapped: AppAudio.toggleMute(appRow.modelData)
             }
         }
     }
 
-    // ---------- Micrófono ----------
+    // ---------- ENTRADA ----------
     Column {
         width: parent.width
         spacing: Theme.spacing.sm
 
-        Item {
-            width: parent.width
-            height: micPct.height
-
-            Row {
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 8
-
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: String.fromCodePoint(0xF036C)          // micrófono
-                    font.family: Theme.font.icons
-                    font.pixelSize: 16
-                    color: Theme.surfaceVariantText
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: root.width - 90
-                    elide: Text.ElideRight
-                    text: "Micrófono · " + root.nodeName(root.source)
-                    font.family: Theme.font.ui
-                    font.pixelSize: Theme.font.sm
-                    color: Theme.surfaceVariantText
-                }
-            }
-            Text {
-                id: micPct
-                anchors.right: parent.right
-                text: Math.round(micSlider.value * 100) + "%"
-                font.family: Theme.font.clock
-                font.pixelSize: Theme.font.md
-                font.weight: Theme.font.bold
-                color: Theme.primary
-            }
+        Text {
+            text: "ENTRADA"
+            font.family: Theme.font.ui
+            font.pixelSize: Theme.font.xs
+            font.letterSpacing: 0.6
+            color: Theme.surfaceVariantText
         }
 
-        VolumeSlider {
-            id: micSlider
+        SoundLevelRow {
+            width: parent.width
             node: root.source
             tint: Theme.secondary
-            thickness: 6
+            glyph: 0xF036C                          // micrófono
+            name: root.nodeName(root.source)
+            onIconTapped: if (root.source && root.source.audio) root.source.audio.muted = !root.source.audio.muted
         }
     }
 
@@ -309,7 +184,7 @@ Column {
 
         Rectangle {
             id: muteBtn
-            readonly property bool muted: outSlider.ready && root.sink.audio.muted
+            readonly property bool muted: root.sink !== null && root.sink.audio !== null && root.sink.audio.muted
             width: muteText.implicitWidth + 24
             height: 26
             radius: 13
@@ -327,7 +202,7 @@ Column {
             }
 
             HoverHandler { id: muteHover; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: if (outSlider.ready) root.sink.audio.muted = !root.sink.audio.muted }
+            TapHandler { onTapped: if (root.sink && root.sink.audio) root.sink.audio.muted = !root.sink.audio.muted }
         }
 
         Text {

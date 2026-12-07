@@ -11,6 +11,7 @@ import qs.widgets
 //  reproductor (vertical, a la derecha).
 //  Lo que la app no permite se ve atenuado.
 //  Clic en una zona libre → pinToggle() (dejar fijo).
+//  Números: tiempos = NumStyle.detail · % volumen = compact.
 // ============================================================
 
 Item {
@@ -90,8 +91,8 @@ Item {
             height: width
             radius: width / 2
             color: btn.main ? Theme.primary
-                 : hover.hovered && btn.usable ? Theme.alpha(Theme.primary, 0.16)
-                 : "transparent"
+            : hover.hovered && btn.usable ? Theme.alpha(Theme.primary, 0.16)
+            : "transparent"
         }
 
         Text {
@@ -173,7 +174,7 @@ Item {
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
                 text: !root.has ? "Abre Spotify u otra app de música"
-                    : [root.player.trackArtist, root.player.identity].filter(t => t).join(" · ")
+                : [root.player.trackArtist, root.player.identity].filter(t => t).join(" · ")
                 font.family: Theme.font.ui
                 font.pixelSize: Theme.font.sm
                 color: Theme.surfaceVariantText
@@ -246,8 +247,8 @@ Item {
                 onTapped: {
                     const s = root.player.loopState;
                     root.player.loopState = s === MprisLoopState.None ? MprisLoopState.Playlist
-                                          : s === MprisLoopState.Playlist ? MprisLoopState.Track
-                                          : MprisLoopState.None;
+                    : s === MprisLoopState.Playlist ? MprisLoopState.Track
+                    : MprisLoopState.None;
                 }
             }
             // Mostrar / ocultar la ventana de Spotify
@@ -260,12 +261,14 @@ Item {
     }
 
     // ---------- Avance ----------
+    // La barra va centrada en sus 24 px; los tiempos quedan debajo,
+    // alineados con los extremos de la barra (padLow).
     Item {
         y: root.coverSize + Theme.spacing.sm
         width: root.mainWidth
         height: 42
 
-        FlameBar {
+        RyuLevelBar {
             id: progressBar
             width: parent.width
             height: 24
@@ -278,19 +281,21 @@ Item {
         }
 
         Text {
-            y: 26
-            x: progressBar.pad
+            y: 21
+            x: progressBar.padLow
             text: root.clock(progressBar.pressed ? progressBar.shownValue * root.length : root.position)
-            font.family: Theme.font.clock
-            font.pixelSize: Theme.font.xs
+            font.family: NumStyle.family
+            font.pixelSize: NumStyle.detail.size
+            font.weight: NumStyle.detail.weight
             color: Theme.surfaceVariantText
         }
         Text {
-            y: 26
-            x: parent.width - width - progressBar.pad
+            y: 21
+            x: parent.width - width - progressBar.padLow
             text: root.clock(root.length)
-            font.family: Theme.font.clock
-            font.pixelSize: Theme.font.xs
+            font.family: NumStyle.family
+            font.pixelSize: NumStyle.detail.size
+            font.weight: NumStyle.detail.weight
             color: Theme.surfaceVariantText
         }
     }
@@ -316,13 +321,13 @@ Item {
             opacity: root.volumeTouched ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.anim.fast } }
             text: Math.round(volumeBar.shownValue * 100) + "%"
-            font.family: Theme.font.clock
-            font.pixelSize: Theme.font.xs
-            font.weight: Theme.font.bold
+            font.family: NumStyle.family
+            font.pixelSize: NumStyle.compact.size
+            font.weight: NumStyle.compact.weight
             color: Theme.primary
         }
 
-        FlameBar {
+        RyuLevelBar {
             id: volumeBar
             vertical: true
             anchors.horizontalCenter: parent.horizontalCenter

@@ -26,6 +26,8 @@ import qs.services
 //  arrastre, clic o rueda. Solo si KDE controla el monitor.
 //  "Monitor del sistema →" abre el monitor de KDE.
 //  Solo mide mientras esta página existe (pestaña abierta).
+//  Números con NumStyle: level (temperaturas, mouse, brillo),
+//  detail (uso bajo los anillos), list (Más consumo).
 // ============================================================
 
 Column {
@@ -65,7 +67,7 @@ Column {
     Process {
         id: topProc
         command: ["sh", "-c",
-            "LC_ALL=C top -b -n 2 -d 0.5 -e k -w 512 -o %CPU | awk '/^ *PID/{n++; next} n==2 && $1 ~ /^[0-9]+$/' | head -n 80; echo CORES:$(nproc)"]
+        "LC_ALL=C top -b -n 2 -d 0.5 -e k -w 512 -o %CPU | awk '/^ *PID/{n++; next} n==2 && $1 ~ /^[0-9]+$/' | head -n 80; echo CORES:$(nproc)"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = this.text.trim().split("\n");
@@ -89,8 +91,8 @@ Column {
                 list.sort((a, b) => (b.cpu - a.cpu) || (b.ram - a.ram));
                 root.topApps = list.slice(0, 3).map(a => ({
                     name: a.name.charAt(0).toUpperCase() + a.name.slice(1),
-                    cpu: (a.cpu / cores).toFixed(1).replace(".", ",") + "%",
-                    ram: root.formatRam(a.ram)
+                                                          cpu: (a.cpu / cores).toFixed(1).replace(".", ",") + "%",
+                                                          ram: root.formatRam(a.ram)
                 }));
             }
         }
@@ -170,17 +172,18 @@ Column {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: ring.main
-            font.family: Theme.font.clock
-            font.pixelSize: Theme.font.md
-            font.weight: Theme.font.bold
+            font.family: NumStyle.family
+            font.pixelSize: NumStyle.level.size
+            font.weight: NumStyle.level.weight
             color: Theme.clockText
         }
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: ring.sub
-            font.family: Theme.font.ui
-            font.pixelSize: Theme.font.xs
+            font.family: NumStyle.family
+            font.pixelSize: NumStyle.detail.size
+            font.weight: NumStyle.detail.weight
             color: Theme.surfaceVariantText
         }
     }
@@ -282,10 +285,10 @@ Column {
                 id: mousePct
                 anchors.right: parent.right
                 text: MouseBattery.charging ? "···"
-                    : (MouseBattery.known ? MouseBattery.level + "%" : "–")
-                font.family: Theme.font.clock
-                font.pixelSize: Theme.font.md
-                font.weight: Theme.font.bold
+                : (MouseBattery.known ? MouseBattery.level + "%" : "–")
+                font.family: NumStyle.family
+                font.pixelSize: NumStyle.level.size
+                font.weight: NumStyle.level.weight
                 color: mouseRow.tint
             }
         }
@@ -295,51 +298,16 @@ Column {
             width: parent.width
             height: 26
 
-            // En batería: barra delgada que termina en el centro de la llama
-            Item {
-                id: wick
+            // En batería: barra de nivel (estilo único del shell)
+            RyuLevelBar {
                 anchors.fill: parent
                 visible: !MouseBattery.charging
-
-                readonly property int flameSize: 24
-                readonly property int barH: 5
-                // La barra va hasta el centro de la llama: al 100 % la
-                // llama queda justo en la punta derecha
-                readonly property real track: wick.width - wick.flameSize / 2
-                property real fillW: wick.track * mouseRow.levelFrac
-                Behavior on fillW {
-                    NumberAnimation { duration: Theme.anim.normal; easing.type: Theme.anim.easing }
-                }
-
-                Rectangle {
-                    id: wickTrack
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 4
-                    width: wick.track
-                    height: wick.barH
-                    radius: wick.barH / 2
-                    color: Theme.alpha(mouseRow.tint, 0.14)
-
-                    Rectangle {
-                        width: wick.fillW
-                        height: parent.height
-                        radius: parent.radius
-                        color: mouseRow.tint
-                        opacity: mouseRow.asleep ? 0.35 : 0.6
-                    }
-                }
-
-                RyuFlame {
-                    size: wick.flameSize
-                    x: Math.max(0, wick.fillW - width / 2)
-                    anchors.bottom: parent.bottom
-                    visible: MouseBattery.known
-                    filled: !mouseRow.asleep
-                    color: mouseRow.tint
-                    flicker: MouseBattery.status === "battery"
-                    alarm: MouseBattery.low
-                    opacity: mouseRow.asleep ? 0.5 : 1
-                }
+                interactive: false
+                value: mouseRow.levelFrac
+                tint: mouseRow.tint
+                muted: mouseRow.asleep
+                alarm: MouseBattery.low
+                alwaysSparks: true
             }
 
             // Cargando: 10 llamas, aprovechando el alto de la fila
@@ -376,7 +344,7 @@ Column {
                         color: fl.filled ? Theme.primary : Theme.outline
                         flicker: fl.filled
                         opacity: !fl.filled ? 0.7
-                               : (fl.tenth ? flames.blink : 1)
+                        : (fl.tenth ? flames.blink : 1)
                     }
                 }
             }
@@ -417,53 +385,21 @@ Column {
                 id: briPct
                 anchors.right: parent.right
                 text: Math.round(Brightness.value * 100) + "%"
-                font.family: Theme.font.clock
-                font.pixelSize: Theme.font.md
-                font.weight: Theme.font.bold
+                font.family: NumStyle.family
+                font.pixelSize: NumStyle.level.size
+                font.weight: NumStyle.level.weight
                 color: Theme.tertiary
             }
         }
 
-        Item {
+        RyuLevelBar {
             id: briSlider
             width: parent.width
             height: 18
-
-            function setFromX(x) { Brightness.setValue(x / briSlider.width); }
-
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.width
-                height: 8
-                radius: 4
-                color: Theme.alpha(Theme.tertiary, 0.18)
-
-                Rectangle {
-                    width: parent.width * Brightness.value
-                    height: parent.height
-                    radius: 4
-                    color: Theme.tertiary
-                }
-            }
-
-            Rectangle {
-                x: briSlider.width * Brightness.value - width / 2
-                anchors.verticalCenter: parent.verticalCenter
-                width: 18
-                height: 18
-                radius: 9
-                color: Theme.clockText
-                border.width: 2
-                border.color: Theme.tertiary
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onPressed: mouse => briSlider.setFromX(mouse.x)
-                onPositionChanged: mouse => { if (pressed) briSlider.setFromX(mouse.x); }
-                onWheel: wheel => Brightness.change(wheel.angleDelta.y > 0 ? 0.05 : -0.05)
-            }
+            tint: Theme.tertiary
+            value: Brightness.value
+            onDragged: v => Brightness.setValue(v)
+            onCommitted: v => { if (Math.abs(v - Brightness.value) > 0.001) Brightness.setValue(v); }
         }
     }
 
@@ -534,8 +470,9 @@ Column {
                         anchors.verticalCenter: parent.verticalCenter
                         horizontalAlignment: Text.AlignRight
                         text: appRow.modelData.cpu
-                        font.family: Theme.font.clock
-                        font.pixelSize: Theme.font.sm
+                        font.family: NumStyle.family
+                        font.pixelSize: NumStyle.list.size
+                        font.weight: NumStyle.list.weight
                         color: Theme.primary
                     }
                     Text {
@@ -543,8 +480,9 @@ Column {
                         anchors.verticalCenter: parent.verticalCenter
                         horizontalAlignment: Text.AlignRight
                         text: appRow.modelData.ram
-                        font.family: Theme.font.clock
-                        font.pixelSize: Theme.font.sm
+                        font.family: NumStyle.family
+                        font.pixelSize: NumStyle.list.size
+                        font.weight: NumStyle.list.weight
                         color: Theme.surfaceVariantText
                     }
                 }

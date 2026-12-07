@@ -12,6 +12,8 @@ import qs.services
 //  · Clic o arrastre sobre la barra → pone ese nivel.
 //  · Clic en el ícono de volumen o micrófono → silencio.
 //  Brillo solo aparece si KDE controla el monitor (DDC/CI).
+//  La barra la dibuja RyuLevelBar (estilo único del shell).
+//  El % usa NumStyle.compact.
 // ============================================================
 
 Row {
@@ -56,44 +58,23 @@ Row {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: bar.muted ? "—" : Math.round(bar.value * 100) + "%"
-                font.family: Theme.font.clock
-                font.pixelSize: Theme.font.sm
-                font.weight: Theme.font.bold
+                font.family: NumStyle.family
+                font.pixelSize: NumStyle.compact.size
+                font.weight: NumStyle.compact.weight
                 color: bar.active ? bar.tint : Theme.surfaceText
             }
 
             // Barra vertical (se llena de abajo hacia arriba)
-            Item {
-                id: track
+            RyuLevelBar {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 22
                 height: root.barLength
-
-                Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: 10
-                    height: parent.height
-                    radius: width / 2
-                    color: Theme.alpha(bar.tint, 0.18)
-
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        width: parent.width
-                        height: Math.max(parent.width, parent.height * bar.value)
-                        visible: bar.value > 0
-                        radius: width / 2
-                        color: bar.muted ? Theme.alpha(bar.tint, 0.35) : bar.tint
-                        Behavior on height { NumberAnimation { duration: Theme.anim.fast; easing.type: Theme.anim.easing } }
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    function setFromY(y) { bar.setTo(1 - y / track.height); }
-                    onPressed: mouse => setFromY(mouse.y)
-                    onPositionChanged: mouse => { if (pressed) setFromY(mouse.y); }
-                }
+                vertical: true
+                value: bar.value
+                muted: bar.muted
+                tint: bar.tint
+                wheelEnabled: false
+                onDragged: v => bar.setTo(v)
             }
 
             // Ícono (glifo, o el ícono de una aplicación)

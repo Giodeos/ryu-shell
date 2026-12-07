@@ -41,6 +41,7 @@ Singleton {
                 property bool clockFullColor: false
                 property string blur: "medium"
                 property string performanceMode: "auto"
+                property string levelBarStyle: "flame"     // flame / pulsar / comet / standard (barras de nivel)
             }
 
             property JsonObject fonts: JsonObject {
@@ -188,6 +189,7 @@ Singleton {
     readonly property string surfaceStyle: settings.appearance.surfaceStyle
     readonly property int borderWidth: surfaceStyle === "modern" ? 2 : 1
     readonly property string motif: settings.appearance.motif
+    readonly property string levelBarStyle: settings.appearance.levelBarStyle
 
     // ---------- Barra: diseño y posición ----------
     // marco = D · Marco vivo, glass = A · Glass continua,

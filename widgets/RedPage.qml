@@ -282,9 +282,9 @@ Column {
                     }
                     Text {
                         text: box.modelData.value
-                        font.family: Theme.font.clock
-                        font.pixelSize: Theme.font.md
-                        font.weight: Theme.font.bold
+                        font.family: NumStyle.family
+                        font.pixelSize: NumStyle.level.size
+                        font.weight: NumStyle.level.weight
                         color: Theme.clockText
                     }
                 }
