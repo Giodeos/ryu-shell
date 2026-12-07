@@ -176,12 +176,11 @@ PanelWindow {
     }
 
     readonly property real ovUnit: Math.min(frame.width, frame.height) / 1440
-    readonly property real ovCenter: root.vertical ? (root.edgeTop + frame.height - root.edgeBottom) / 2
-                                                   : (root.edgeLeft + frame.width - root.edgeRight) / 2
-    readonly property real ovAlong: root.vertical ? ovPage.implicitHeight + root.pad * 2
-                                                  : ovPage.implicitWidth + root.pad * 2
-    readonly property real ovDepth: root.vertical ? ovPage.implicitWidth + root.pad * 2
-                                                  : ovPage.implicitHeight + root.pad * 2
+    // Con la barra vertical la bolsa del overview cuelga del borde superior
+    readonly property string ovPos: root.vertical ? "top" : root.pos
+    readonly property real ovCenter: (root.edgeLeft + frame.width - root.edgeRight) / 2
+    readonly property real ovAlong: ovPage.implicitWidth + root.pad * 2
+    readonly property real ovDepth: ovPage.implicitHeight + root.pad * 2
     readonly property real ovDepthNow: root.ovProgress * root.ovDepth
     readonly property real ovA0: root.ovCenter - root.ovProgress * root.ovAlong / 2
     readonly property real ovA1: root.ovCenter + root.ovProgress * root.ovAlong / 2
@@ -375,7 +374,13 @@ PanelWindow {
             return out;
         }
 
-        const barItems = [
+        const ovItems = [
+            { a0: root.ovA0, a1: root.ovA1, d: root.ovDepthNow }
+        ];
+        const barItems = root.vertical ? [
+            { a0: root.drawerA0, a1: root.drawerA1, d: root.drawerDepth },
+            { a0: root.calA0, a1: root.calA1, d: root.calDepthNow }
+        ] : [
             { a0: root.drawerA0, a1: root.drawerA1, d: root.drawerDepth },
             { a0: root.calA0, a1: root.calA1, d: root.calDepthNow },
             { a0: root.ovA0, a1: root.ovA1, d: root.ovDepthNow }
@@ -393,8 +398,10 @@ PanelWindow {
                         : [];
 
         let p = "M" + n(L + r) + "," + n(T);
-        if (root.pos === "top" || root.playerOnTop)
-            p += bumps([L, T], [1, 0], [0, 1], R - L, L, false, root.playerOnTop ? playerItems : barItems);
+        if (root.pos === "top" || root.playerOnTop || root.vertical)
+            p += bumps([L, T], [1, 0], [0, 1], R - L, L, false,
+                       (root.playerOnTop ? playerItems : root.pos === "top" ? barItems : [])
+                       .concat(root.vertical ? ovItems : []));
         p += " L" + n(R - r) + "," + n(T) + " A" + n(r) + "," + n(r) + " 0 0 1 " + n(R) + "," + n(T + r);
         p += bumps([R, T], [0, 1], [-1, 0], B - T, T, false, rightItems);
         p += " L" + n(R) + "," + n(B - r) + " A" + n(r) + "," + n(r) + " 0 0 1 " + n(R - r) + "," + n(B);
@@ -748,14 +755,11 @@ PanelWindow {
         visible: root.ovProgress > 0.01
 
         readonly property real alongLen: root.ovA1 - root.ovA0
-        x: root.pos === "left" ? root.edgeLeft
-         : root.pos === "right" ? frame.width - root.edgeRight - root.ovDepthNow
-         : root.ovA0
-        y: root.pos === "top" ? root.edgeTop
-         : root.pos === "bottom" ? frame.height - root.edgeBottom - root.ovDepthNow
-         : root.ovA0
-        width: root.vertical ? root.ovDepthNow : ovBox.alongLen
-        height: root.vertical ? ovBox.alongLen : root.ovDepthNow
+        x: root.ovA0
+        y: root.ovPos === "top" ? root.edgeTop
+        : frame.height - root.edgeBottom - root.ovDepthNow
+        width: ovBox.alongLen
+        height: root.ovDepthNow
 
         MouseArea {
             anchors.fill: parent
@@ -767,12 +771,9 @@ PanelWindow {
             contentW: frame.width * 0.40
             opacity: root.ovProgress
 
-            x: root.pos === "left" ? root.pad
-             : root.pos === "right" ? ovBox.width - root.pad - width
-             : Math.round((ovBox.width - width) / 2)
-            y: root.pos === "top" ? root.pad
-             : root.pos === "bottom" ? ovBox.height - root.pad - height
-             : Math.round((ovBox.height - height) / 2)
+            x: Math.round((ovBox.width - width) / 2)
+            y: root.ovPos === "top" ? root.pad
+            : ovBox.height - root.pad - height
         }
     }
 }

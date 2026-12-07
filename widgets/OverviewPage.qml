@@ -39,6 +39,7 @@ Item {
 
     // ---------- Selección ----------
     property string selectedId: ""
+    readonly property int currentDesk: Overview.windows.length > 0 ? Overview.windows[0].cur : 1
 
     readonly property var items: {
         const r = [];
@@ -59,7 +60,10 @@ Item {
     }
 
     function activate() {
-        if (!page.selectedWindow) return;
+        if (!page.selectedWindow) {
+            Overview.close();
+            return;
+        }
         Overview.act("activate", page.selectedId, 0);
         Overview.close();
     }
@@ -150,7 +154,9 @@ Item {
         function onShownChanged() {
             page.dragCancel();
             if (Overview.shown) {
-                page.selectedId = page.items.length > 0 ? page.items[0].id : "";
+                const aqui = Overview.onDesktop(page.currentDesk);
+                const activa = aqui.find(w => w.act);
+                page.selectedId = activa ? activa.id : (aqui.length > 0 ? aqui[0].id : "");
                 focusTimer.restart();
             }
         }
@@ -213,6 +219,7 @@ Item {
                     required property int index
                     readonly property var wins: Overview.onDesktop(tile.index + 1)
                     readonly property bool target: page.hoverDesk === tile.index + 1
+                    readonly property bool here: page.selectedId === "" && page.currentDesk === tile.index + 1
                     readonly property var rects: {
                         const n = tile.wins.length;
                         const L = tile.wins.map(w => ({ x: w.x / w.pan, y: w.y / w.pal, w: w.an / w.pan, h: w.al / w.pal }));
@@ -244,8 +251,8 @@ Item {
                     height: page.tileH
                     radius: Theme.radius.md * page.u
                     color: tile.target ? Theme.alpha(Theme.secondaryContainer, 0.6) : Theme.alpha(Theme.surfaceContainerLow, 0.9)
-                    border.width: tile.target ? 2 : 1
-                    border.color: tile.target ? Theme.secondary : Theme.outlineVariant
+                    border.width: tile.target || tile.here ? 2 : 1
+                    border.color: tile.target ? Theme.secondary : tile.here ? Theme.primary : Theme.outlineVariant
 
                     Repeater {
                         model: tile.wins
