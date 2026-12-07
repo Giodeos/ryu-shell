@@ -69,7 +69,7 @@ Singleton {
     // ---------- Cambios (de Ryu Shell, de KDE o de atajos) ----------
     Process {
         id: watchProc
-        command: ["stdbuf", "-oL", "gdbus", "monitor", "--session",
+        command: ["setpriv", "--pdeathsig", "TERM", "stdbuf", "-oL", "gdbus", "monitor", "--session",
                   "--dest", root.service, "--object-path", root.path]
         stdout: SplitParser {
             onRead: line => {

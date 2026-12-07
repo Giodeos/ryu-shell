@@ -84,7 +84,7 @@ Singleton {
     // Escucha los cambios de NetworkManager
     Process {
         running: true
-        command: ["nmcli", "monitor"]
+        command: ["setpriv", "--pdeathsig", "TERM", "nmcli", "monitor"]
         stdout: SplitParser {
             onRead: root.refresh()
         }
