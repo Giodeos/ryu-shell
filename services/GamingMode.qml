@@ -8,12 +8,15 @@ import qs.services
 // ============================================================
 //  Ryu Shell · Modo Gaming (4.21) · Super+Ctrl+G
 //  Guarda cómo estaba todo y lo devuelve igual al salir.
+//  Transición: widgets/GamingTransition.qml. El cambio se hace
+//  cuando el panal ya cubre la pantalla.
 //  Fondos: el filtro pasa a PIC y, si había un video, se pone
 //  una imagen. Super+W solo pasa entre imágenes.
 //  Guardián: avisa si CPU/GPU se calientan o si al mouse le
 //  queda poca batería. No guarda registros.
+//  Pantallas: se cambian con Super+P y al salir vuelven igual.
 //  Los ajustes del sistema (efectos, energía, suspensión,
-//  indexador) van en sistema/gaming/ryu-gaming.sh.
+//  indexador, pantallas) van en sistema/gaming/ryu-gaming.sh.
 // ============================================================
 
 Singleton {
@@ -25,6 +28,33 @@ Singleton {
     property bool previousRotating: false
     property string previousType: "all"
     property string previousWallpaper: ""
+
+    // ---------- Transición ----------
+    property bool transitionOn: false
+    property int transitionSerial: 0
+
+    function change(on) {
+        if (apply.running || on === root.active)
+            return;
+        root.transitionOn = on;
+        root.transitionSerial += 1;
+        apply.restart();
+    }
+
+    function toggle() {
+        root.change(!root.active);
+    }
+
+    Timer {
+        id: apply
+        interval: 1050
+        onTriggered: {
+            if (root.transitionOn)
+                root.enable();
+            else
+                root.disable();
+        }
+    }
 
     // ---------- Guardián ----------
     readonly property int tempLimit: 85      // °C
@@ -69,6 +99,7 @@ Singleton {
         onTriggered: root.guard()
     }
 
+    // ---------- Encender y apagar ----------
     function system(action) {
         Quickshell.execDetached(["bash", Quickshell.shellPath("sistema/gaming/ryu-gaming.sh"), action]);
     }
@@ -101,7 +132,6 @@ Singleton {
 
         root.active = true;
         root.system("on");
-        Displays.offer();
     }
 
     function disable() {
@@ -119,22 +149,14 @@ Singleton {
         Wallpapers.restartBurn();
 
         root.active = false;
-        Displays.close();
         root.system("off");
-    }
-
-    function toggle() {
-        if (root.active)
-            root.disable();
-        else
-            root.enable();
     }
 
     IpcHandler {
         target: "gaming"
         function toggle(): void { root.toggle(); }
-        function on(): void { root.enable(); }
-        function off(): void { root.disable(); }
+        function on(): void { root.change(true); }
+        function off(): void { root.change(false); }
         function test(): void { root.warn("Prueba del guardián", "Así se verá un aviso"); }
     }
 }

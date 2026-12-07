@@ -32,4 +32,6 @@ ShellRoot {
 
     // Menú de pantallas (Super+P)
     DisplaysMenu {}
+    // Transición del Modo Gaming (Super+Ctrl+G)
+    GamingTransition {}
 }
