@@ -30,6 +30,9 @@ ShellRoot {
     // Overview de escritorios (Super+Tab)
     OverviewWindow {}
 
+    // Ajustes de Ryu Shell (logo de la barra)
+    SettingsWindow {}
+
     // Menú de pantallas (Super+P)
     DisplaysMenu {}
     // Transición del Modo Gaming (Super+Ctrl+G)

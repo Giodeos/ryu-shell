@@ -2,7 +2,8 @@
 # Ryu 4.22 · Sincroniza el fondo de KDE con los colores de Ryu Shell (matugen)
 
 RC="$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
-SETTINGS="$HOME/RyuShell/ryu-shell/config/settings.json"
+SETTINGS="$HOME/.config/ryu-shell/settings.json"
+[ -f "$SETTINGS" ] || SETTINGS="$HOME/RyuShell/ryu-shell/config/settings.json"
 COLORS="$HOME/.config/ryu-shell/colors.json"
 STATE="$HOME/.local/state/ryu-shell/sync-fondo-last"
 

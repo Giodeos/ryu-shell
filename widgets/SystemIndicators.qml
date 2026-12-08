@@ -45,8 +45,7 @@ import qs.services
 //    Volumen    rueda → sube/baja 5 %   ·  clic → silencio
 //    Bluetooth  clic  → ajustes de Bluetooth de KDE
 //    Red        clic  → ajustes de red de KDE
-//  Logo (temporal, para pruebas):
-//    clic izquierdo → siguiente diseño · clic derecho → posición
+//  Logo: clic → Ajustes de Ryu Shell
 // ============================================================
 
 Grid {
@@ -494,14 +493,7 @@ Grid {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
-
-            onClicked: mouse => {
-                if (mouse.button === Qt.RightButton)
-                    Theme.nextPosition();
-                else
-                    Theme.nextDesign();
-            }
+            onClicked: SettingsPanel.toggle(logo.QsWindow.window?.screen?.name ?? "")
         }
     }
 }

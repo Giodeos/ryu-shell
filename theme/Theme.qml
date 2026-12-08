@@ -19,7 +19,8 @@ Singleton {
 
     // ---------- Rutas ----------
     readonly property string colorsPath: Quickshell.env("HOME") + "/.config/ryu-shell/colors.json"
-    readonly property string settingsPath: Quickshell.shellDir + "/config/settings.json"
+    readonly property string settingsPath: Quickshell.env("HOME") + "/.config/ryu-shell/settings.json"
+    readonly property string defaultsPath: Quickshell.shellDir + "/config/settings.json"
 
     // ---------- Ajustes (settings.json) ----------
     FileView {
@@ -27,16 +28,24 @@ Singleton {
         path: root.settingsPath
         watchChanges: true
         printErrors: false
+        blockLoading: true
         onFileChanged: reload()
+        // Primera vez: se copia el settings.json del repositorio
+        onLoadFailed: if (!seed.running) seed.running = true
 
         JsonAdapter {
             id: settings
+
+            property JsonObject wallpaper: JsonObject {
+                property int colorIndex: 0
+            }
 
             property JsonObject appearance: JsonObject {
                 property string matugenScheme: "vibrant"
                 property string surfaceStyle: "glass"      // glass | modern | transparent
                 property string motif: "ryu"               // ryu | pacman | dragon
                 property int barTintPercent: 30
+                property int barOpacity: -1                // -1 = la del estilo (%)
                 property int panelOpacity: 97              // opacidad de paneles y menús (%)
                 property bool clockFullColor: false
                 property string blur: "medium"
@@ -74,6 +83,33 @@ Singleton {
                 property int dockIcon: 48
             }
         }
+    }
+
+    Process {
+        id: seed
+        command: ["sh", "-c", "mkdir -p \"${2%/*}\" && cp -n \"$1\" \"$2\"", "sh", root.defaultsPath, root.settingsPath]
+        onExited: code => { if (code === 0) settingsFile.reload(); }
+    }
+
+    // Guarda opciones { "seccion.clave": valor } sin tocar el resto
+    function setMany(changes) {
+        let data;
+        try {
+            data = JSON.parse(settingsFile.text());
+        } catch (e) {
+            console.warn("Ryu Shell: settings.json no se pudo leer; no se guarda.", e);
+            return false;
+        }
+        for (const name in changes) {
+            const [section, key] = name.split(".");
+            if (!data[section]) data[section] = {};
+            data[section][key] = changes[name];
+        }
+        settingsFile.setText(JSON.stringify(data, null, 2) + "\n");
+        settingsFile.reload();
+        if ("bar.design" in changes) root.designOverride = "";
+        if ("bar.position" in changes) root.positionOverride = "";
+        return true;
     }
 
     // ---------- Colores de matugen (colors.json) ----------
@@ -165,11 +201,10 @@ Singleton {
     // Fondo de la barra: oscuro translúcido teñido con primary
     readonly property real barTint: settings.appearance.barTintPercent / 100
     readonly property color barBase: Qt.tint(root.background, root.alpha(root.primary, root.barTint))
-    readonly property color barBackground: {
-        if (root.surfaceStyle === "modern") return root.alpha(root.barBase, 0.95);
-        if (root.surfaceStyle === "transparent") return "transparent";
-        return root.alpha(root.barBase, 0.72);   // glass
-    }
+    readonly property int barOpacityPercent: settings.appearance.barOpacity >= 0
+        ? Math.min(100, settings.appearance.barOpacity)
+        : (root.surfaceStyle === "modern" ? 95 : (root.surfaceStyle === "transparent" ? 0 : 72))
+    readonly property color barBackground: root.alpha(root.barBase, root.barOpacityPercent / 100)
     readonly property color barBorder: root.primary
 
     // Paneles y menús: casi sólidos para que se lean bien
@@ -186,6 +221,11 @@ Singleton {
     }
 
     // ---------- Superficie ----------
+    readonly property string matugenScheme: settings.appearance.matugenScheme
+    readonly property int colorIndex: settings.wallpaper.colorIndex
+    readonly property int barTintPercent: settings.appearance.barTintPercent
+    readonly property int barOpacitySetting: settings.appearance.barOpacity
+    readonly property int panelOpacityPercent: settings.appearance.panelOpacity
     readonly property string surfaceStyle: settings.appearance.surfaceStyle
     readonly property int borderWidth: surfaceStyle === "modern" ? 2 : 1
     readonly property string motif: settings.appearance.motif

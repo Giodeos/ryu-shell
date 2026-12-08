@@ -26,7 +26,7 @@ Item {
     property string flameTemplate: ""       // assets/workspaces/ryu-flame.svg
     property string skullTemplate: ""       // assets/workspaces/ryu-skull.svg
 
-    readonly property string motif: Theme.motif
+    property string motif: Theme.motif
     readonly property bool glyphMotif: root.motif === "pacman" || root.motif === "dragon"
 
     readonly property int size: Theme.size.motifIcon

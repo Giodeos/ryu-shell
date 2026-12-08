@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.theme
 
 // ============================================================
 //  Ryu Shell · Fondos de pantalla (estado y acciones)
@@ -423,23 +424,6 @@ Singleton {
         Quickshell.execDetached(["sh", "-c", "mkdir -p \"$1\"; printf '%s' \"$3\" > \"$1/$2\"", "sh", root.stateDir, file, content]);
     }
 
-    FileView {
-        path: Quickshell.shellDir + "/config/settings.json"
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-
-        JsonAdapter {
-            id: config
-            property JsonObject appearance: JsonObject {
-                property string matugenScheme: "vibrant"
-            }
-            property JsonObject wallpaper: JsonObject {
-                property int colorIndex: 0
-            }
-        }
-    }
-
     function toggle() {
         if (root.shown) root.close();
         else root.open();
@@ -648,6 +632,11 @@ Singleton {
         }
     }
 
+    // Vuelve a sacar los colores (al cambiar el esquema en Ajustes)
+    function repaint() {
+        if (root.current !== "") colorDelay.restart();
+    }
+
     // Los colores cambian cuando termina el fundido del fondo
     // (si se pasan varios seguidos, solo se calcula el último)
     Timer {
@@ -660,7 +649,7 @@ Singleton {
             }
             // matugen con respaldo de índice (si la imagen tiene pocos colores)
             const tool = Quickshell.shellDir + "/sistema/sync-fondo/ryu-matugen.sh";
-            const options = [config.appearance.matugenScheme, String(config.wallpaper.colorIndex)];
+            const options = [Theme.matugenScheme, String(Theme.colorIndex)];
             // De un video, los colores salen de su miniatura (se crea si falta)
             painter.command = root.isVideo(root.current)
                 ? ["sh", "-c", "mkdir -p \"${2%/*}\"; sh -c \"$3\" sh \"$1\" \"$2\" >/dev/null; "

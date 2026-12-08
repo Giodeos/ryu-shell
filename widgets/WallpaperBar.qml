@@ -69,7 +69,13 @@ Item {
         else if (f === root.searchIndex) root.openSearch();
         else if (f === root.searchIndex + 1) Wallpapers.toggleRecent();
         else if (f === root.searchIndex + 2) Wallpapers.toggleFavoriteOnly();
+        else if (f === root.searchIndex + 3) root.openSettings();
         else if (f === root.searchIndex + 4) Wallpapers.nextDesign();
+    }
+
+    function openSettings() {
+        Wallpapers.close();
+        SettingsPanel.open("");
     }
 
     function menuMove(delta) {
@@ -406,6 +412,7 @@ Item {
             icon: "\uf013"
             tip: "Ajustes"
             focused: root.focusIndex === root.searchIndex + 3
+            onClicked: root.openSettings()
         }
 
         Segment {
