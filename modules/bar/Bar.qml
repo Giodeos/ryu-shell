@@ -7,20 +7,20 @@ import qs.widgets
 // ============================================================
 //  Ryu Shell · Barra de una pantalla
 //  Carga el diseño elegido en settings.json (bar.design):
-//    "marco"    → D · Marco vivo (por defecto)
-//    "glass"    → A · Glass continua
-//    "islas"    → B · Islas
-//    "compacta" → C · Compacta
-//  Cualquier otro valor usa el Marco vivo.
+//    "ryuketsu"    → Ryūketsu (por defecto)
+//    "nagare"    → Nagare
+//    "shima"    → Shima
+//    "tama" → Tama
+//  Cualquier otro valor usa el Ryūketsu.
 //  Al cambiar el ajuste, la barra se reemplaza en vivo.
 //
-//  Notificaciones (4.17): en Marco vivo salen de la bolsa del
-//  lado derecho del marco (MarcoVivo.qml); en A, B y C, de una
+//  Notificaciones (4.17): en Ryūketsu salen de la bolsa del
+//  lado derecho del marco (Ryuketsu.qml); en Nagare, Shima y Tama, de una
 //  capa aparte (widgets/NotificationPopups.qml). Solo en la
 //  pantalla principal.
 //
-//  Avisos de volumen/brillo (4.9): en Marco vivo, bolsa de un
-//  borde lateral del marco (MarcoVivo.qml); en A, B y C, capa
+//  Avisos de volumen/brillo (4.9): en Ryūketsu, bolsa de un
+//  borde lateral del marco (Ryuketsu.qml); en Nagare, Shima y Tama, capa
 //  aparte (widgets/OsdPopup.qml). Solo en la pantalla principal.
 //  En todos los diseños, el mouse en ese borde abre el aviso
 //  (widgets/OsdEdge.qml).
@@ -35,10 +35,10 @@ Scope {
     required property var modelData
 
     readonly property string design: Theme.barDesign
-    readonly property bool floating: design === "glass" || design === "islas" || design === "compacta"
+    readonly property bool floating: design === "nagare" || design === "shima" || design === "tama"
     readonly property bool gaming: GamingMode.active
 
-    // ---------- D · Marco vivo + sus cuatro franjas de reserva ----------
+    // ---------- Ryūketsu + sus cuatro franjas de reserva ----------
     // El borde con la barra reserva su alto; los otros, el grosor del marco.
     function edgeSize(edge) {
         return Theme.barPosition === edge ? Theme.size.barHeight : Theme.size.frame;
@@ -48,7 +48,7 @@ Scope {
         active: !root.floating && !root.gaming
 
         Scope {
-            MarcoVivo {
+            Ryuketsu {
                 modelData: root.modelData
             }
             Exclusion {
@@ -74,24 +74,24 @@ Scope {
         }
     }
 
-    // ---------- A, B y C: barras flotantes ----------
+    // ---------- Nagare, Shima y Tama: barras flotantes ----------
     LazyLoader {
-        active: root.design === "glass" && !root.gaming
-        BarGlass {
+        active: root.design === "nagare" && !root.gaming
+        BarNagare {
             modelData: root.modelData
         }
     }
 
     LazyLoader {
-        active: root.design === "islas" && !root.gaming
-        BarIslas {
+        active: root.design === "shima" && !root.gaming
+        BarShima {
             modelData: root.modelData
         }
     }
 
     LazyLoader {
-        active: root.design === "compacta" && !root.gaming
-        BarCompacta {
+        active: root.design === "tama" && !root.gaming
+        BarTama {
             modelData: root.modelData
         }
     }
@@ -122,7 +122,7 @@ Scope {
         }
     }
 
-    // Reproductor de las flotantes (4.12); en Marco vivo va en el marco
+    // Reproductor de las flotantes (4.12); en Ryūketsu va en el marco
     LazyLoader {
         active: root.floating && !root.gaming
         PlayerPopup {

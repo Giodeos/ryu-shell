@@ -13,7 +13,7 @@ import qs.services
 //
 //  Grupo inicial (bandeja + campana): van juntos (solo los 4 px
 //  de la flecha) y separados de Pulso leadGap px extra.
-//  No son pestañas: en Marco vivo, al abrirse el menú, siguen
+//  No son pestañas: en Ryūketsu, al abrirse el menú, siguen
 //  visibles y se corren hacia el inicio de la barra
 //  (leadShift), empujados por las pestañas.
 //
@@ -37,9 +37,9 @@ import qs.services
 //  iconHovered("pul" | "vol" | "bt" | "net").
 //  hoveredKey / iconsHovered dicen si el mouse sigue encima
 //  de alguno de los 4 (el logo no cuenta).
-//  Marco vivo: la barra los esconde (collapsed) y dibuja las
+//  Ryūketsu: la barra los esconde (collapsed) y dibuja las
 //  pestañas en su lugar.
-//  Diseños flotantes (A, B, C): sale un panel aparte y los
+//  Diseños flotantes (Nagare, Shima, Tama): sale un panel aparte y los
 //  íconos conservan sus acciones:
 //    Pulso      clic  → Monitor del sistema de KDE
 //    Volumen    rueda → sube/baja 5 %   ·  clic → silencio

@@ -7,7 +7,7 @@ import qs.widgets
 
 // ============================================================
 //  Ryu Shell · Archivo principal
-//  Una barra en cada pantalla (KTC y TV). El diseño (A, B, C
+//  Una barra en cada pantalla (KTC y TV). El diseño (Nagare, Shima, Tama
 //  o D) y la posición salen de settings.json → "bar".
 // ============================================================
 

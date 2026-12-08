@@ -7,7 +7,7 @@ import qs.theme
 import qs.services
 
 // ============================================================
-//  Ryu Shell · Contenido del overview (bolsa del Marco vivo)
+//  Ryu Shell · Contenido del overview (bolsa del Ryūketsu)
 //  10 escritorios en 2 filas pegadas, con el mapa de sus
 //  ventanas (solo íconos), y una fila para las minimizadas.
 //  Flechas: moverse · Enter o clic: traer al frente
@@ -20,7 +20,7 @@ import qs.services
 Item {
     id: page
 
-    // Los pasa MarcoVivo: unidad proporcional a la pantalla y ancho
+    // Los pasa Ryuketsu: unidad proporcional a la pantalla y ancho
     property real unit: 1
     property real contentW: 900
 

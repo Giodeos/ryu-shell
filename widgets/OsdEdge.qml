@@ -11,7 +11,7 @@ import qs.services
 //    barra arriba, abajo o izquierda → borde DERECHO
 //    barra derecha                   → borde IZQUIERDO
 //  Mouse quieto un instante en ella → abre el aviso.
-//  Ancho: el grosor del marco (Marco vivo) o 2 px (A, B, C,
+//  Ancho: el grosor del marco (Ryūketsu) o 2 px (Nagare, Shima, Tama,
 //  para no tapar las barras de desplazamiento).
 //  OJO: no poner exclusiveZone aquí; anula ExclusionMode.Ignore
 //  y la franja deja de quedar pegada al borde.
@@ -24,9 +24,9 @@ PanelWindow {
     screen: modelData
 
     readonly property bool onLeft: Theme.barPosition === "right"
-    readonly property bool framed: Theme.barDesign !== "glass"
-                                   && Theme.barDesign !== "islas"
-                                   && Theme.barDesign !== "compacta"
+    readonly property bool framed: Theme.barDesign !== "nagare"
+                                   && Theme.barDesign !== "shima"
+                                   && Theme.barDesign !== "tama"
 
     anchors {
         left: root.onLeft

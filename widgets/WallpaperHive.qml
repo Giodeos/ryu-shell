@@ -45,10 +45,10 @@ Item {
 
     height: 4 * root.pitch
 
-    // Marco vivo: los hexágonos pasan justo por detrás de su línea de color.
+    // Ryūketsu: los hexágonos pasan justo por detrás de su línea de color.
     // Barras flotantes a un lado: pasan por detrás de la barra.
     function edgeFor(side) {
-        const marco = Theme.barDesign === "marco";
+        const marco = Theme.barDesign === "ryuketsu";
         const barHere = Theme.barVertical && Theme.barPosition === side;
         if (marco) return (barHere ? Theme.size.barHeight : Theme.size.frame) + Theme.borderWidth;
         return barHere ? Theme.size.barHeight + Theme.size.barGap + Theme.size.frame : 0;

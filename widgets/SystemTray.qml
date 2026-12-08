@@ -33,7 +33,7 @@ Item {
     id: root
 
     property bool vertical: false
-    property bool collapsed: false          // menú de pestañas abierto (Marco vivo)
+    property bool collapsed: false          // menú de pestañas abierto (Ryūketsu)
 
     readonly property int box: Theme.size.systemIcon + 4
     readonly property int appIcon: Theme.size.systemIcon - 5

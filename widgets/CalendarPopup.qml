@@ -2,7 +2,7 @@ import QtQuick
 import qs.theme
 
 // ============================================================
-//  Ryu Shell · Panel del calendario (diseños flotantes A, B, C)
+//  Ryu Shell · Panel del calendario (diseños flotantes Nagare, Shima, Tama)
 //  Centrado sobre el reloj; se forma con hexágonos que brotan
 //  desde el centro del lado de la barra.
 //  Uso:

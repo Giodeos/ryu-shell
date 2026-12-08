@@ -366,10 +366,10 @@ Item {
     }
 
     // ---------- Zona de dibujo: recortada para salir desde detrás del marco o la barra ----------
-    // Marco vivo: la cinta empieza justo después de su línea de color (la línea queda intacta).
+    // Ryūketsu: la cinta empieza justo después de su línea de color (la línea queda intacta).
     // Barras flotantes a un lado: la cinta empieza después de la barra.
     function edgeFor(side) {
-        const marco = Theme.barDesign === "marco";
+        const marco = Theme.barDesign === "ryuketsu";
         const barHere = Theme.barVertical && Theme.barPosition === side;
         if (marco) return (barHere ? Theme.size.barHeight : Theme.size.frame) + Theme.borderWidth;
         return barHere ? Theme.size.barHeight + Theme.size.barGap + Theme.size.frame : 0;

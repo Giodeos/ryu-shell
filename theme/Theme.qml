@@ -53,10 +53,10 @@ Singleton {
             }
 
             property JsonObject bar: JsonObject {
-                property string design: "marco"            // marco | glass | islas | compacta
+                property string design: "ryuketsu"            // ryuketsu | nagare | shima | tama
                 property string position: "top"            // top | bottom | left | right
                 property int frameThickness: 6
-                property int gap: 8                        // separación de A, B y C con el borde
+                property int gap: 8                        // separación de Nagare, Shima y Tama con el borde
                 property int height: 45
                 property int motifIconSize: 26
                 property int systemIconSize: 25
@@ -176,7 +176,7 @@ Singleton {
     // (se ajusta con appearance.panelOpacity en settings.json)
     readonly property real panelOpacity: Math.max(0, Math.min(100, settings.appearance.panelOpacity)) / 100
     readonly property color panelBackground: root.alpha(root.surfaceContainer, root.panelOpacity)   // paneles flotantes
-    readonly property color barSolid: root.alpha(root.barBase, root.panelOpacity)                  // Marco vivo con el menú abierto
+    readonly property color barSolid: root.alpha(root.barBase, root.panelOpacity)                  // Ryūketsu con el menú abierto
 
     // Estados de interacción (capa de primary)
     readonly property QtObject state: QtObject {
@@ -192,8 +192,8 @@ Singleton {
     readonly property string levelBarStyle: settings.appearance.levelBarStyle
 
     // ---------- Barra: diseño y posición ----------
-    // marco = D · Marco vivo, glass = A · Glass continua,
-    // islas = B · Islas, compacta = C · Compacta
+    // ryuketsu = Ryūketsu, nagare = Nagare,
+    // shima = Shima, tama = Tama
     //
     // Pruebas temporales: el dragón de la barra puede cambiar el
     // diseño y la posición sin tocar settings.json. Al reiniciar
@@ -201,7 +201,7 @@ Singleton {
     property string designOverride: ""
     property string positionOverride: ""
 
-    readonly property var designCycle: ["marco", "glass", "islas", "compacta"]
+    readonly property var designCycle: ["ryuketsu", "nagare", "shima", "tama"]
     readonly property var positionCycle: ["top", "right", "bottom", "left"]
 
     readonly property string barDesign: designOverride !== "" ? designOverride : settings.bar.design

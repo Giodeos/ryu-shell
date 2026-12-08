@@ -13,7 +13,7 @@ import qs.services
 //  · Pie: "Borrar todo".
 //  Compacto: ancho = globo − 2 × spacing.md.
 //  No dibuja fondo: lo pone quien lo contiene (bolsa del
-//  Marco vivo o panel flotante).
+//  Ryūketsu o panel flotante).
 // ============================================================
 
 Column {

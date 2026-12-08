@@ -7,12 +7,12 @@ import qs.theme
 import qs.services
 
 // ============================================================
-//  Ryu Shell · Overview para los diseños flotantes A/B/C
+//  Ryu Shell · Overview para los diseños flotantes Nagare/Shima/Tama
 //  Panel flotante separado de la barra, con borde completo.
 //  Reutiliza OverviewPage (teclado, selección, arrastre).
 //  Posición: centrado arriba (barra arriba, izquierda o
 //  derecha) o centrado abajo (barra abajo).
-//  Solo activo si Theme.barDesign !== "marco".
+//  Solo activo si Theme.barDesign !== "ryuketsu".
 // ============================================================
 
 PanelWindow {
@@ -53,7 +53,7 @@ PanelWindow {
     readonly property real topEdge: root.pos === "top" ? root.barEdge : root.winGap
     readonly property real dy: root.atTop ? -1 : 1
 
-    property real fade: Overview.shown && Theme.barDesign !== "marco" ? 1 : 0
+    property real fade: Overview.shown && Theme.barDesign !== "ryuketsu" ? 1 : 0
     Behavior on fade {
         NumberAnimation {
             duration: Theme.anim.slow

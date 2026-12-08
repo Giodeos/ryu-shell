@@ -5,7 +5,7 @@ import qs.theme
 
 // ============================================================
 //  Ryu Shell · Panel desplegable al pasar el mouse
-//  (diseños flotantes A, B, C)
+//  (diseños flotantes Nagare, Shima, Tama)
 //  Es una CAPA de la shell transparente que ocupa el espacio
 //  libre de la pantalla (KDE le descuenta la barra). Así su
 //  borde del lado de la barra ES el borde de la barra, en las

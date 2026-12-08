@@ -9,17 +9,17 @@ import qs.services
 
 // ============================================================
 //  Ryu Shell · Globo de notificación (4.17)
-//  framed: true  → diseños flotantes (A, B, C): fondo y borde
+//  framed: true  → diseños flotantes (Nagare, Shima, Tama): fondo y borde
 //                  propios; se forma con hexágonos desde la
 //                  esquina de arriba a la derecha y se deshace
 //                  igual al cerrarse.
-//  framed: false → Marco vivo: sin fondo (va dentro de la bolsa
+//  framed: false → Ryūketsu: sin fondo (va dentro de la bolsa
 //                  del marco); entra y sale estirándose.
 //  · Dura Notifications.timeout (6 s). El tiempo se pausa con
 //    el mouse encima o con paused. Las urgentes se quedan.
 //  · Clic → acción principal de la app (si tiene) y se cierra.
 //    Clic derecho o × → cerrar. Botones → acciones de la app.
-//  · Urgente: borde (flotantes) o franja (Marco vivo) en el
+//  · Urgente: borde (flotantes) o franja (Ryūketsu) en el
 //    color de error de matugen.
 // ============================================================
 
@@ -28,7 +28,7 @@ Item {
 
     required property Notification notif
     property bool framed: true
-    property bool divider: false     // línea arriba (Marco vivo)
+    property bool divider: false     // línea arriba (Ryūketsu)
     property bool paused: false
     property int gap: 0              // espacio debajo (flotantes)
 
@@ -160,7 +160,7 @@ Item {
             opacity: root.reveal
         }
 
-        // Línea divisoria (Marco vivo)
+        // Línea divisoria (Ryūketsu)
         Rectangle {
             visible: root.divider && !root.framed
             x: root.pad
@@ -170,7 +170,7 @@ Item {
             opacity: root.reveal
         }
 
-        // Franja de urgente (Marco vivo)
+        // Franja de urgente (Ryūketsu)
         Rectangle {
             visible: !root.framed && root.urgent
             x: 2

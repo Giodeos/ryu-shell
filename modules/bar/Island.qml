@@ -4,7 +4,7 @@ import qs.theme
 // ============================================================
 //  Ryu Shell · Cápsula (isla)
 //  Fondo glass con borde de color que crece con su contenido.
-//  La usan B · Islas (redonda) y C · Compacta (esquinas 12 px).
+//  La usan Shima (redonda) y Tama (esquinas 12 px).
 //  Uso:  Island { vertical: …; round: true; MiContenido {} }
 // ============================================================
 

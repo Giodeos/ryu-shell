@@ -132,7 +132,7 @@ Item {
 
     // ---------- Recorte: pasan por detrás del marco o de la barra ----------
     function edgeFor(side) {
-        const marco = Theme.barDesign === "marco";
+        const marco = Theme.barDesign === "ryuketsu";
         const barHere = Theme.barVertical && Theme.barPosition === side;
         if (marco) return (barHere ? Theme.size.barHeight : Theme.size.frame) + Theme.borderWidth;
         return barHere ? Theme.size.barHeight + Theme.size.barGap + Theme.size.frame : 0;

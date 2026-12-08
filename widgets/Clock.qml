@@ -172,7 +172,7 @@ Item {
         }
     }
 
-    // ---------- Apilado (C · Compacta) ----------
+    // ---------- Apilado (Tama) ----------
     ColumnLayout {
         id: stackLayout
         visible: root.mode === "stacked"

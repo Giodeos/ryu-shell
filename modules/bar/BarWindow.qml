@@ -4,7 +4,7 @@ import Quickshell.Wayland
 import qs.theme
 
 // ============================================================
-//  Ryu Shell · Ventana base de las barras flotantes (A, B, C)
+//  Ryu Shell · Ventana base de las barras flotantes (Nagare, Shima, Tama)
 //  Se pega al borde elegido en settings.json (arriba, abajo,
 //  izquierda o derecha) con una separación (bar.gap).
 //  fullLength: true  → ocupa todo el borde (A y B)
