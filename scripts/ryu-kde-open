@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Ryu Shell · abre un módulo de KDE (kcmshell6) en una posición exacta.
+# Uso: ryu-kde-open X Y ANCHO ALTO modulo [argumentos de kcmshell6]
+# X e Y son coordenadas globales (suma de todos los monitores).
+# Se queda esperando hasta que la ventana de KDE se cierre.
+#
+# Requisito (ya hecho en este equipo): Krohnkite debe dejar flotante la
+# ventana; para eso "org.kde.kcmshell6,kcmshell6" está en ignoreClass de
+# [Script-krohnkite] en ~/.config/kwinrc.
+
+set -u
+
+if [ "$#" -lt 5 ]; then
+    echo "uso: $0 X Y ANCHO ALTO modulo" >&2
+    exit 2
+fi
+
+X=$1; Y=$2; W=$3; H=$4
+shift 4
+
+case "$X$Y$W$H" in
+    *[!0-9-]*) echo "geometría inválida" >&2; exit 2 ;;
+esac
+
+NAME=ryu-kde-pos
+JS=$(mktemp --suffix=.js /tmp/ryu-kde-pos.XXXXXX)
+
+# Script de KWin de un solo uso: coloca toda ventana de kcmshell6
+cat > "$JS" <<EOF
+function isKcm(w) {
+    return w && (String(w.resourceName) === "kcmshell6" || String(w.resourceClass).indexOf("kcm_") === 0);
+}
+function place(w) {
+    if (!isKcm(w)) return;
+    w.frameGeometry = { x: $X, y: $Y, width: $W, height: $H };
+}
+function watch(w) {
+    place(w);
+    if (w.windowShown) w.windowShown.connect(function () { place(w); });
+}
+workspace.windowAdded.connect(watch);
+workspace.windowList().forEach(watch);
+EOF
+
+cleanup() {
+    qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript "$NAME" > /dev/null 2>&1
+    rm -f "$JS"
+}
+trap cleanup EXIT
+
+# Por si quedó cargado uno anterior
+qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript "$NAME" > /dev/null 2>&1
+
+ID=$(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$JS" "$NAME")
+if [ -n "$ID" ] && [ "$ID" != "-1" ]; then
+    qdbus6 org.kde.KWin /Scripting/Script"$ID" org.kde.kwin.Script.run > /dev/null 2>&1
+fi
+
+kcmshell6 "$@"
