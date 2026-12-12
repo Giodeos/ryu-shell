@@ -21,12 +21,14 @@ import qs.services
 //    Clic derecho o × → cerrar. Botones → acciones de la app.
 //  · Urgente: borde (flotantes) o franja (Ryūketsu) en el
 //    color de error de matugen.
+//  · notif es "var" (4.20c): acepta una Notification real o un
+//    objeto de ejemplo (vista previa de Ajustes > Textos).
 // ============================================================
 
 Item {
     id: root
 
-    required property Notification notif
+    property var notif: null
     property bool framed: true
     property bool divider: false     // línea arriba (Ryūketsu)
     property bool paused: false
@@ -265,7 +267,7 @@ Item {
                 RyuText {
                     width: parent.width
                     text: (root.notif && root.notif.appName !== "" ? root.notif.appName : "Aplicación")
-                          + " · " + Notifications.timeText(root.arrived)
+                    + " · " + Notifications.timeText(root.arrived)
                     size: Theme.font.xs
                     color: Theme.outline
                     elide: Text.ElideRight
@@ -310,13 +312,13 @@ Item {
 
                         Rectangle {
                             id: actBtn
-                            required property NotificationAction modelData
+                            required property var modelData
 
                             width: actLabel.implicitWidth + 20
                             height: 26
                             radius: Theme.radius.full
                             color: actMouse.containsMouse ? Theme.layer(Theme.surfaceContainerHigh, Theme.state.hover)
-                                                          : Theme.surfaceContainerHigh
+                            : Theme.surfaceContainerHigh
                             border.width: 1
                             border.color: Theme.alpha(Theme.primary, 0.5)
 

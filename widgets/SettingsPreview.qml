@@ -19,8 +19,6 @@ Item {
     property string design: "ryuketsu"
     property string position: "top"
     property real virtualWidth: 1280
-    property bool interactive: false   // Textos: al pasar el mouse por el reloj o los iconos se abre un panel
-    property string hovered: ""
 
     // Muestra lo elegido en Ajustes, aunque aún no se haya aplicado
     readonly property color barColor: SettingsPanel.barColor
@@ -56,21 +54,6 @@ Item {
             asynchronous: true
         }
 
-        // ---------- Panel en miniatura (solo en Textos) ----------
-        MiniPanel {
-            id: mini
-            z: 10
-            visible: root.interactive && root.hovered !== ""
-            kind: root.hovered === "" ? "calendar" : root.hovered
-            readonly property bool centered: mini.kind === "calendar"
-            x: root.vertical
-                ? (root.position === "left" ? area.x + area.width + Theme.spacing.md : area.x - mini.width - Theme.spacing.md)
-                : (mini.centered ? (screen.width - mini.width) / 2 : screen.width - mini.width - Theme.spacing.xl)
-            y: root.vertical
-                ? (mini.centered ? (screen.height - mini.height) / 2 : screen.height - mini.height - Theme.spacing.xl)
-                : (root.position === "top" ? area.y + area.height + Theme.spacing.md : area.y - mini.height - Theme.spacing.md)
-        }
-
         // ---------- Ryūketsu: marco que delinea la pantalla ----------
         Shape {
             id: frame
@@ -85,10 +68,10 @@ Item {
             readonly property real d: height - (root.position === "bottom" ? root.thick : t)
             readonly property int c: Theme.radius.xl
             readonly property string inner: "M " + (l + c) + " " + u + " H " + (r - c)
-                + " Q " + r + " " + u + " " + r + " " + (u + c) + " V " + (d - c)
-                + " Q " + r + " " + d + " " + (r - c) + " " + d + " H " + (l + c)
-                + " Q " + l + " " + d + " " + l + " " + (d - c) + " V " + (u + c)
-                + " Q " + l + " " + u + " " + (l + c) + " " + u + " Z"
+            + " Q " + r + " " + u + " " + r + " " + (u + c) + " V " + (d - c)
+            + " Q " + r + " " + d + " " + (r - c) + " " + d + " H " + (l + c)
+            + " Q " + l + " " + d + " " + l + " " + (d - c) + " V " + (u + c)
+            + " Q " + l + " " + u + " " + (l + c) + " " + u + " Z"
 
             ShapePath {
                 fillColor: root.barColor
@@ -116,9 +99,9 @@ Item {
             width: root.vertical ? root.thick : used
             height: root.vertical ? used : root.thick
             x: root.position === "right" ? screen.width - width - m
-                : (root.position === "left" ? m : (screen.width - width) / 2)
+            : (root.position === "left" ? m : (screen.width - width) / 2)
             y: root.position === "bottom" ? screen.height - height - m
-                : (root.position === "top" ? m : (screen.height - height) / 2)
+            : (root.position === "top" ? m : (screen.height - height) / 2)
 
             // Nagare y Tama: un solo cuerpo
             Rectangle {
@@ -185,14 +168,6 @@ Item {
                     font.family: Theme.font.clock
                     font.pixelSize: root.design === "tama" && !root.vertical ? Theme.font.sm : Theme.font.lg
                 }
-
-                MouseArea {
-                    anchors.fill: parent
-                    enabled: root.interactive
-                    hoverEnabled: true
-                    onEntered: root.hovered = "calendar"
-                    onExited: if (root.hovered === "calendar") root.hovered = ""
-                }
             }
 
             // ----- Sistema -----
@@ -219,21 +194,10 @@ Item {
                         model: [0xF0430, 0xF057E, 0xF00AF, 0xF0317]
                         Text {
                             required property int modelData
-                            required property int index
-                            readonly property string kind: index === 1 ? "volume" : (index === 2 ? "bluetooth" : (index === 3 ? "network" : ""))
                             text: String.fromCodePoint(modelData)
                             color: Theme.primary
                             font.family: Theme.font.icons
                             font.pixelSize: Theme.size.systemIcon - 4
-
-                            MouseArea {
-                                anchors.fill: parent
-                                anchors.margins: -6
-                                enabled: root.interactive && parent.kind !== ""
-                                hoverEnabled: true
-                                onEntered: root.hovered = parent.kind
-                                onExited: if (root.hovered === parent.kind) root.hovered = ""
-                            }
                         }
                     }
                     Image {
