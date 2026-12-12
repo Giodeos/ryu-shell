@@ -323,25 +323,14 @@ PanelWindow {
 
                     Item {
                         id: kdeSlot
-                        // Espacio reservado a la derecha: la vista previa y, en modo KDE,
+                        // Espacio reservado a la derecha: las ventanas en miniatura y, en modo KDE,
                         // la ventana de ajustes de KDE se abre justo encima.
                         width: Math.max(480, parent.width - textControls.width - parent.spacing)
-                        height: preview.height + Theme.spacing.md + texts.height
+                        height: texts.height
 
-                        SettingsPreview {
-                            id: preview
-                            interactive: true
-                            design: SettingsPanel.design
-                            position: SettingsPanel.position
-                            virtualWidth: 1280
-                            width: Math.min(kdeSlot.width, Math.round(view.height * 0.5 * 16 / 9))
-                            height: Math.round(width * 9 / 16)
-                        }
-
-                        SettingsTextPreview {
+                        SettingsTextWindows {
                             id: texts
-                            y: preview.height + Theme.spacing.md
-                            width: preview.width
+                            width: kdeSlot.width
                         }
                     }
                     }
