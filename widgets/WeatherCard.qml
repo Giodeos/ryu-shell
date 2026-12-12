@@ -175,10 +175,9 @@ Item {
             font.pixelSize: parent.fs + 5
             color: Theme.primary
         }
-        Text {
+        RyuText {
             anchors.verticalCenter: parent.verticalCenter
             text: parent.value
-            font.family: Theme.font.ui
             font.pixelSize: parent.fs
             font.weight: Theme.font.medium
             color: Theme.surfaceText
@@ -202,9 +201,8 @@ Item {
             width: card.width - 28
             spacing: 10
 
-            Text {
+            RyuText {
                 text: "Clima · " + Weather.city
-                font.family: Theme.font.ui
                 font.pixelSize: root.smallSize + 1
                 font.weight: Theme.font.bold
                 color: Theme.surfaceVariantText
@@ -392,30 +390,27 @@ Item {
                     y: (72 - height) / 2
                     spacing: 2
 
-                    Text {
+                    RyuText {
                         width: parent.width
                         elide: Text.ElideRight
                         text: Weather.loaded ? Weather.description : "Cargando…"
-                        font.family: Theme.font.ui
                         font.pixelSize: root.listSize
                         font.weight: Theme.font.medium
                         color: Theme.surfaceText
                     }
-                    Text {
+                    RyuText {
                         width: parent.width
                         elide: Text.ElideRight
                         visible: Weather.loaded
                         text: "Mañana · " + Weather.tomorrowDescription
-                        font.family: Theme.font.ui
                         font.pixelSize: root.smallSize
                         color: Theme.surfaceVariantText
                     }
-                    Text {
+                    RyuText {
                         width: parent.width
                         elide: Text.ElideRight
                         visible: Weather.loaded
                         text: Weather.tomorrowMax + "° / " + Weather.tomorrowMin + "° · lluvia " + Weather.tomorrowRain + "\u2009\u2009%"
-                        font.family: Theme.font.ui
                         font.pixelSize: root.smallSize
                         font.weight: Theme.font.medium
                         color: Theme.surfaceText
@@ -437,21 +432,20 @@ Item {
                         fraction: Moon.fraction
                         photo: Qt.resolvedUrl("../assets/moon.png")
                     }
-                    Text {
+                    RyuText {
                         x: 0
                         y: feelsText.y
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         text: Moon.name
-                        font.family: Theme.font.ui
                         font.pixelSize: root.smallSize
                         color: Theme.surfaceVariantText
                     }
                 }
 
                 // Sensación, centrada bajo el ícono y la temperatura
-                Text {
+                RyuText {
                     id: feelsText
                     x: 0
                     y: 80
@@ -460,7 +454,6 @@ Item {
                     elide: Text.ElideRight
                     visible: Weather.loaded
                     text: "Sensación " + Weather.feelsLike + "°"
-                    font.family: Theme.font.ui
                     font.pixelSize: root.smallSize
                     color: Theme.surfaceVariantText
                 }
@@ -513,12 +506,11 @@ Item {
             }
 
             // ----- Aviso si falla la descarga -----
-            Text {
+            RyuText {
                 visible: Weather.error !== ""
                 width: parent.width
                 elide: Text.ElideRight
                 text: Weather.loaded ? "Sin actualizar · datos anteriores" : Weather.error
-                font.family: Theme.font.ui
                 font.pixelSize: root.smallSize
                 color: Theme.error
             }

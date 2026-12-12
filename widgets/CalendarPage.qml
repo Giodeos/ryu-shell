@@ -292,10 +292,9 @@ Item {
             }
         }
 
-        Text {
+        RyuText {
             anchors.centerIn: parent
             text: pick.label
-            font.family: Theme.font.ui
             font.pixelSize: root.daySize
             font.weight: pick.current ? Theme.font.bold : Theme.font.medium
             color: pick.current ? Theme.primaryText : Theme.surfaceText
@@ -335,12 +334,11 @@ Item {
                 width: parent.width
                 spacing: 2
 
-                Text {
+                RyuText {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     text: root.dateTitle
-                    font.family: Theme.font.ui
                     font.pixelSize: root.titleSize
                     font.weight: Theme.font.regular
                     color: Theme.surfaceText
@@ -348,13 +346,12 @@ Item {
             }
 
             // Festivo de hoy (siempre visible si hoy es festivo)
-            Text {
+            RyuText {
                 visible: root.todayHoliday !== ""
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 text: "Hoy es festivo · " + root.todayHoliday
-                font.family: Theme.font.ui
                 font.pixelSize: root.smallSize
                 font.weight: Theme.font.medium
                 color: Theme.error
@@ -387,10 +384,9 @@ Item {
                         anchors.centerIn: parent
                         spacing: Theme.spacing.xs
 
-                        Text {
+                        RyuText {
                             anchors.verticalCenter: parent.verticalCenter
                             text: root.navTitle
-                            font.family: Theme.font.ui
                             font.pixelSize: root.monthSize
                             font.weight: Theme.font.bold
                             color: Theme.primary
@@ -443,11 +439,10 @@ Item {
                             border.color: Theme.alpha(Theme.primary, 0.6)
                         }
 
-                        Text {
+                        RyuText {
                             id: todayText
                             anchors.centerIn: parent
                             text: "Hoy"
-                            font.family: Theme.font.ui
                             font.pixelSize: root.smallSize
                             font.weight: Theme.font.bold
                             color: Theme.primary
@@ -499,7 +494,7 @@ Item {
                     Repeater {
                         model: root.headers
 
-                        Text {
+                        RyuText {
                             required property var modelData
                             required property int index
 
@@ -508,7 +503,6 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                             text: modelData
-                            font.family: Theme.font.ui
                             font.pixelSize: index === 0 ? root.weekSize : root.headSize
                             font.weight: Theme.font.bold
                             color: index === 0 ? Theme.alpha(Theme.outline, 0.8)
@@ -662,7 +656,7 @@ Item {
                     anchors.fill: parent
                     visible: !root.showSetup
 
-                    Text {
+                    RyuText {
                         visible: root.agendaEvents.length === 0
                         width: parent.width
                         height: root.rowHeight
@@ -671,7 +665,6 @@ Item {
                         text: !GoogleCalendar.loaded
                         ? (GoogleCalendar.error !== "" ? GoogleCalendar.error : "Cargando…")
                         : "Sin eventos"
-                        font.family: Theme.font.ui
                         font.pixelSize: root.listSize
                         color: Theme.surfaceVariantText
                     }
@@ -705,13 +698,12 @@ Item {
                                 color: Theme.primary
                             }
 
-                            Text {
+                            RyuText {
                                 anchors.left: aTime.right
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: aRow.modelData.title
-                                font.family: Theme.font.ui
                                 font.pixelSize: root.listSize
                                 color: Theme.surfaceText
                             }
@@ -735,7 +727,7 @@ Item {
                     anchors.fill: parent
                     visible: root.showSetup
 
-                    Text {
+                    RyuText {
                         x: 0
                         y: 0
                         width: parent.width
@@ -744,7 +736,6 @@ Item {
                         maximumLineCount: 3
                         elide: Text.ElideRight
                         text: "Pega la «Dirección secreta en formato iCal» (Integrar el calendario)."
-                        font.family: Theme.font.ui
                         font.pixelSize: root.smallSize - 1
                         color: Theme.surfaceVariantText
                     }
@@ -780,7 +771,7 @@ Item {
                             }
                         }
 
-                        Text {
+                        RyuText {
                             visible: urlField.text === ""
                             anchors.left: parent.left
                             anchors.leftMargin: 10
@@ -788,7 +779,6 @@ Item {
                             text: "Pega la dirección aquí…"
                             width: parent.width - 20
                             elide: Text.ElideRight
-                            font.family: Theme.font.ui
                             font.pixelSize: root.smallSize
                             color: Theme.surfaceVariantText
                             opacity: 0.7
@@ -805,10 +795,9 @@ Item {
                         ? Qt.lighter(Theme.primary, 1.15) : Theme.primary
                         opacity: GoogleCalendar.saving ? 0.6 : 1
 
-                        Text {
+                        RyuText {
                             anchors.centerIn: parent
                             text: GoogleCalendar.saving ? "Guardando…" : "Guardar"
-                            font.family: Theme.font.ui
                             font.pixelSize: root.smallSize
                             font.weight: Theme.font.bold
                             color: Theme.primaryText
@@ -823,14 +812,13 @@ Item {
                         }
                     }
 
-                    Text {
+                    RyuText {
                         x: 0
                         y: 86
                         width: parent.width
                         height: 16
                         elide: Text.ElideRight
                         text: GoogleCalendar.saveError
-                        font.family: Theme.font.ui
                         font.pixelSize: root.smallSize - 1
                         color: Theme.error
                     }
@@ -851,7 +839,7 @@ Item {
             width: root.contentWidth
             height: root.footHeight
 
-            Text {
+            RyuText {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - 28
@@ -861,7 +849,6 @@ Item {
                 ? "Google Calendar · actualizado " + GoogleCalendar.fmtTime(new Date(GoogleCalendar.lastFetch))
                 + (GoogleCalendar.error !== "" ? " · sin actualizar" : "")
                 : (GoogleCalendar.error !== "" ? GoogleCalendar.error : "Google Calendar · cargando…")
-                font.family: Theme.font.ui
                 font.pixelSize: root.smallSize - 1
                 color: GoogleCalendar.error !== "" ? Theme.error : Theme.surfaceVariantText
             }
@@ -934,14 +921,13 @@ Item {
                 width: parent.width
                 height: root.astroRows * root.rowHeight + (root.astroRows - 1) * Theme.spacing.xs
 
-                Text {
+                RyuText {
                     visible: astroList.count === 0
                     width: parent.width
                     height: root.rowHeight
                     verticalAlignment: Text.AlignVCenter
                     text: AstroEvents.loaded ? "Sin eventos en los próximos 31 días"
                     : (AstroEvents.error !== "" ? AstroEvents.error : "Cargando…")
-                    font.family: Theme.font.ui
                     font.pixelSize: root.smallSize
                     color: AstroEvents.error !== "" && !AstroEvents.loaded ? Theme.error : Theme.surfaceVariantText
                 }
@@ -987,12 +973,11 @@ Item {
                             color: Theme.surfaceText
                         }
 
-                        Text {
+                        RyuText {
                             id: asWhen; width: root.whenWidth; horizontalAlignment: Text.AlignRight; font.features: { "tnum": 1 }
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
                             text: root.whenText(asRow.when)
-                            font.family: Theme.font.ui
                             font.pixelSize: root.smallSize
                             color: Theme.surfaceVariantText
                         }
@@ -1034,24 +1019,22 @@ Item {
                             color: Theme.primary
                         }
 
-                        Text {
+                        RyuText {
                             anchors.left: hDate.right
                             anchors.right: hWhen.left
                             anchors.rightMargin: Theme.spacing.sm
                             anchors.verticalCenter: parent.verticalCenter
                             elide: Text.ElideRight
                             text: hRow.modelData.name
-                            font.family: Theme.font.ui
                             font.pixelSize: root.listSize
                             color: Theme.surfaceText
                         }
 
-                        Text {
+                        RyuText {
                             id: hWhen; width: root.whenWidth; horizontalAlignment: Text.AlignRight; font.features: { "tnum": 1 }
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
                             text: root.whenText(hRow.modelData.date)
-                            font.family: Theme.font.ui
                             font.pixelSize: root.smallSize
                             color: Theme.surfaceVariantText
                         }
