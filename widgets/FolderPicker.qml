@@ -159,12 +159,11 @@ Item {
             onWheel: wheel => wheel.accepted = false
         }
 
-        Text {
+        RyuText {
             id: title
             x: Math.round(24 * root.u)
             y: Math.round(18 * root.u)
             text: "Elegir carpeta de fondos"
-            font.family: Theme.font.ui
             font.pixelSize: Math.round(22 * root.u)
             font.weight: Theme.font.medium
             color: Theme.surfaceText
@@ -235,10 +234,9 @@ Item {
                         color: Theme.primary
                     }
 
-                    Text {
+                    RyuText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: item.label
-                        font.family: Theme.font.ui
                         font.pixelSize: Math.round(17 * root.u)
                         color: Theme.surfaceText
                     }
@@ -260,7 +258,7 @@ Item {
         }
 
         // Carpeta seleccionada
-        Text {
+        RyuText {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -269,18 +267,16 @@ Item {
             anchors.bottomMargin: Math.round(66 * root.u)
             elide: Text.ElideMiddle
             text: root.cursor >= 0 && root.cursor < model.count ? model.get(root.cursor).path : ""
-            font.family: Theme.font.ui
             font.pixelSize: Math.round(14 * root.u)
             color: Theme.surfaceVariantText
         }
 
-        Text {
+        RyuText {
             anchors.left: parent.left
             anchors.bottom: parent.bottom
             anchors.leftMargin: Math.round(24 * root.u)
             anchors.bottomMargin: Math.round(26 * root.u)
             text: "↑↓ mover · → abrir · ← cerrar · doble clic o Enter: agregar"
-            font.family: Theme.font.ui
             font.pixelSize: Math.round(13 * root.u)
             color: Theme.surfaceVariantText
             opacity: 0.85
@@ -301,10 +297,9 @@ Item {
                 border.width: 1
                 border.color: Theme.alpha(Theme.outline, 0.5)
 
-                Text {
+                RyuText {
                     anchors.centerIn: parent
                     text: "Cancelar"
-                    font.family: Theme.font.ui
                     font.pixelSize: Math.round(15 * root.u)
                     color: Theme.surfaceText
                 }
@@ -324,10 +319,9 @@ Item {
                 radius: Theme.radius.sm
                 color: add.containsMouse ? Qt.lighter(Theme.primary, 1.12) : Theme.primary
 
-                Text {
+                RyuText {
                     anchors.centerIn: parent
                     text: "Agregar"
-                    font.family: Theme.font.ui
                     font.pixelSize: Math.round(15 * root.u)
                     font.weight: Theme.font.medium
                     color: Theme.primaryText

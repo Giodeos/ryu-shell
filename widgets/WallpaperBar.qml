@@ -150,11 +150,10 @@ Item {
                 color: seg.active ? Theme.primaryText : Theme.primary
             }
 
-            Text {
+            RyuText {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: seg.label !== ""
                 text: seg.label
-                font.family: Theme.font.ui
                 font.pixelSize: Math.round(14 * seg.u)
                 font.weight: Theme.font.medium
                 color: seg.active ? Theme.primaryText : Theme.surfaceText
@@ -174,11 +173,10 @@ Item {
             border.width: 1
             border.color: Theme.alpha(Theme.outline, 0.4)
 
-            Text {
+            RyuText {
                 id: tipText
                 anchors.centerIn: parent
                 text: seg.tip
-                font.family: Theme.font.ui
                 font.pixelSize: Math.round(13 * seg.u)
                 color: Theme.surfaceText
             }
@@ -448,12 +446,11 @@ Item {
         border.width: 1
         border.color: Theme.alpha(Theme.primary, 0.7)
 
-        Text {
+        RyuText {
             visible: searchInput.text === ""
             anchors.verticalCenter: parent.verticalCenter
             x: Math.round(14 * root.u)
             text: "Buscar por nombre…"
-            font.family: Theme.font.ui
             font.pixelSize: Math.round(15 * root.u)
             color: Theme.surfaceVariantText
         }
@@ -550,7 +547,7 @@ Item {
                     color: entry.on ? Theme.primary : Theme.surfaceVariantText
                 }
 
-                Text {
+                RyuText {
                     anchors.left: check.right
                     anchors.leftMargin: Math.round(12 * root.u)
                     anchors.right: count.left
@@ -558,18 +555,16 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     text: entry.modelData.name
-                    font.family: Theme.font.ui
                     font.pixelSize: Math.round(16 * root.u)
                     color: Theme.surfaceText
                 }
 
-                Text {
+                RyuText {
                     id: count
                     anchors.right: parent.right
                     anchors.rightMargin: Math.round(14 * root.u)
                     anchors.verticalCenter: parent.verticalCenter
                     text: entry.modelData.count
-                    font.family: Theme.font.ui
                     font.pixelSize: Math.round(14 * root.u)
                     color: Theme.surfaceVariantText
                 }
@@ -589,7 +584,7 @@ Item {
             }
         }
 
-        Text {
+        RyuText {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -600,7 +595,6 @@ Item {
             text: Wallpapers.sources.length === 0
                 ? "Sin carpetas. Usa + para agregar una."
                 : "Enter: marcar · Supr o clic derecho: quitar · Esc: volver"
-            font.family: Theme.font.ui
             font.pixelSize: Math.round(13 * root.u)
             color: Theme.surfaceVariantText
         }

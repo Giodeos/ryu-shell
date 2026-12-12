@@ -223,7 +223,7 @@ PanelWindow {
             onClosed: Wallpapers.closePicker()
         }
 
-        Text {
+        RyuText {
             anchors.centerIn: parent
             visible: Wallpapers.images.length === 0
             text: Wallpapers.loading ? "Leyendo fondos…"
@@ -236,7 +236,6 @@ PanelWindow {
                 : Wallpapers.typeFilter === "pic" ? "No hay imágenes en las carpetas marcadas."
                 : "No hay fondos en las carpetas marcadas."
             horizontalAlignment: Text.AlignHCenter
-            font.family: Theme.font.ui
             font.pixelSize: Theme.font.lg
             color: Theme.clockText
         }

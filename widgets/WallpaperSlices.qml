@@ -370,21 +370,19 @@ Item {
         opacity: root.intro
         visible: root.count > 0
 
-        Text {
+        RyuText {
             anchors.horizontalCenter: parent.horizontalCenter
             width: root.widths[0] * root.u
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideMiddle
             text: root.centerPath.slice(root.centerPath.lastIndexOf("/") + 1)
-            font.family: Theme.font.ui
             font.pixelSize: Math.round(22 * root.u)
             color: Theme.clockText
         }
 
-        Text {
+        RyuText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: (root.target + 1) + " / " + root.count
-            font.family: Theme.font.ui
             font.pixelSize: Math.round(17 * root.u)
             color: Theme.clockText
             opacity: 0.7
