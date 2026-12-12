@@ -30,11 +30,10 @@ Column {
         width: root.width
         height: 26
 
-        Text {
+        RyuText {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             text: "Notificaciones"
-            font.family: Theme.font.ui
             font.pixelSize: Theme.font.sm
             font.weight: Theme.font.medium
             color: Theme.surfaceText
@@ -70,10 +69,9 @@ Column {
                     color: Notifications.dnd ? Theme.primaryText : Theme.surfaceVariantText
                 }
 
-                Text {
+                RyuText {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "No molestar"
-                    font.family: Theme.font.ui
                     font.pixelSize: Theme.font.xs
                     color: Notifications.dnd ? Theme.primaryText : Theme.surfaceVariantText
                 }
@@ -90,14 +88,13 @@ Column {
     }
 
     // ---------- Sin notificaciones ----------
-    Text {
+    RyuText {
         visible: Notifications.history.length === 0
         width: root.width
         height: 32
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignHCenter
         text: "Sin notificaciones"
-        font.family: Theme.font.ui
         font.pixelSize: Theme.font.xs
         color: Theme.outline
     }
@@ -166,20 +163,18 @@ Column {
                 width: parent.width - x - 20
                 spacing: 0
 
-                Text {
+                RyuText {
                     width: parent.width
                     text: row.modelData.summary !== "" ? row.modelData.summary : row.modelData.appName
                     textFormat: Text.PlainText
-                    font.family: Theme.font.ui
                     font.pixelSize: Theme.font.sm
                     color: Theme.surfaceText
                     elide: Text.ElideRight
                 }
 
-                Text {
+                RyuText {
                     width: parent.width
                     text: row.modelData.appName + " · " + Notifications.timeText(row.modelData.time)
-                    font.family: Theme.font.ui
                     font.pixelSize: Theme.font.xs
                     color: Theme.outline
                     elide: Text.ElideRight
@@ -224,21 +219,19 @@ Column {
             color: Theme.alpha(Theme.outlineVariant, 0.8)
         }
 
-        Text {
+        RyuText {
             anchors.left: parent.left
             anchors.bottom: parent.bottom
             visible: Notifications.history.length > root.maxRows
             text: "y " + (Notifications.history.length - root.maxRows) + " más"
-            font.family: Theme.font.ui
             font.pixelSize: Theme.font.xs
             color: Theme.outline
         }
 
-        Text {
+        RyuText {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             text: "Borrar todo"
-            font.family: Theme.font.ui
             font.pixelSize: Theme.font.xs
             color: clearMouse.containsMouse ? Theme.error : Theme.surfaceVariantText
 

@@ -262,21 +262,19 @@ Item {
                 width: content.width - x - closeBtn.width - Theme.spacing.xs
                 spacing: 2
 
-                Text {
+                RyuText {
                     width: parent.width
                     text: (root.notif && root.notif.appName !== "" ? root.notif.appName : "Aplicación")
                           + " · " + Notifications.timeText(root.arrived)
-                    font.family: Theme.font.ui
                     font.pixelSize: Theme.font.xs
                     color: Theme.outline
                     elide: Text.ElideRight
                 }
 
-                Text {
+                RyuText {
                     width: parent.width
                     text: root.notif ? root.notif.summary : ""
                     textFormat: Text.PlainText
-                    font.family: Theme.font.ui
                     font.pixelSize: Theme.font.md
                     font.weight: Theme.font.medium
                     color: Theme.surfaceText
@@ -285,12 +283,11 @@ Item {
                     elide: Text.ElideRight
                 }
 
-                Text {
+                RyuText {
                     width: parent.width
                     visible: text !== ""
                     text: root.notif ? root.notif.body : ""
                     textFormat: Text.StyledText
-                    font.family: Theme.font.ui
                     font.pixelSize: Theme.font.sm
                     color: Theme.surfaceVariantText
                     linkColor: Theme.secondary
@@ -323,11 +320,10 @@ Item {
                             border.width: 1
                             border.color: Theme.alpha(Theme.primary, 0.5)
 
-                            Text {
+                            RyuText {
                                 id: actLabel
                                 anchors.centerIn: parent
                                 text: actBtn.modelData.text
-                                font.family: Theme.font.ui
                                 font.pixelSize: Theme.font.sm
                                 color: Theme.primary
                             }
