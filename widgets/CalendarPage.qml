@@ -642,7 +642,7 @@ Item {
             Rectangle { width: parent.width; height: 1; color: Theme.alpha(Theme.primary, 0.35) }
 
             // ---------- Título: agenda o configuración ----------
-            Text { width: parent.width; elide: Text.ElideRight; font.family: Theme.font.ui; font.pixelSize: root.smallSize + 1; font.weight: Theme.font.bold; color: Theme.surfaceVariantText
+            RyuText { width: parent.width; elide: Text.ElideRight; font.pixelSize: root.smallSize + 1; font.weight: Theme.font.bold; color: Theme.surfaceVariantText
                 text: root.sideTitle
             }
 
@@ -913,7 +913,7 @@ Item {
             }
 
             // ---------- Eventos Astronómicos ----------
-            Text { width: parent.width; elide: Text.ElideRight; font.family: Theme.font.ui; font.pixelSize: root.smallSize + 1; font.weight: Theme.font.bold; color: Theme.surfaceVariantText
+            RyuText { width: parent.width; elide: Text.ElideRight; font.pixelSize: root.smallSize + 1; font.weight: Theme.font.bold; color: Theme.surfaceVariantText
                 text: "Eventos Astronómicos"
             }
 
@@ -988,7 +988,7 @@ Item {
             Rectangle { width: parent.width; height: 1; color: Theme.alpha(Theme.primary, 0.35) }
 
             // ---------- Próximos festivos ----------
-            Text { width: parent.width; elide: Text.ElideRight; font.family: Theme.font.ui; font.pixelSize: root.smallSize + 1; font.weight: Theme.font.bold; color: Theme.surfaceVariantText
+            RyuText { width: parent.width; elide: Text.ElideRight; font.pixelSize: root.smallSize + 1; font.weight: Theme.font.bold; color: Theme.surfaceVariantText
                 text: "Próximos festivos"
             }
 
