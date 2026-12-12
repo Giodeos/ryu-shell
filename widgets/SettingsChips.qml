@@ -13,11 +13,10 @@ Item {
     width: parent ? parent.width : 500
     implicitHeight: Math.max(34, flow.implicitHeight)
 
-    Text {
+    RyuText {
         y: 7
         text: root.title
         color: Theme.surfaceText
-        font.family: Theme.font.ui
         font.pixelSize: Theme.font.md
     }
 
@@ -43,12 +42,11 @@ Item {
                 border.width: 1
                 border.color: Theme.alpha(Theme.primary, 0.4)
 
-                Text {
+                RyuText {
                     id: label
                     anchors.centerIn: parent
                     text: chip.modelData.label
                     color: chip.active ? Theme.primaryText : Theme.surfaceText
-                    font.family: Theme.font.ui
                     font.pixelSize: Theme.font.sm
                 }
 

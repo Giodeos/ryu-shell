@@ -92,11 +92,10 @@ PanelWindow {
                 width: 220
                 spacing: Theme.spacing.xs
 
-                Text {
+                RyuText {
                     height: 40
                     text: "Ajustes Ryu"
                     color: Theme.surfaceText
-                    font.family: Theme.font.ui
                     font.pixelSize: Theme.font.lg
                     font.weight: Theme.font.bold
                 }
@@ -114,12 +113,11 @@ PanelWindow {
                         radius: Theme.radius.md
                         color: Theme.alpha(Theme.primary, entry.active ? 0.22 : (hover.containsMouse ? 0.1 : 0))
 
-                        Text {
+                        RyuText {
                             x: Theme.spacing.md
                             anchors.verticalCenter: parent.verticalCenter
                             text: entry.modelData.label
                             color: entry.active ? Theme.primary : Theme.surfaceText
-                            font.family: Theme.font.ui
                             font.pixelSize: Theme.font.md
                         }
 
@@ -219,10 +217,9 @@ PanelWindow {
                         width: parent.width
                         spacing: Theme.spacing.md
 
-                        Text {
+                        RyuText {
                             text: "Diseño"
                             color: Theme.surfaceText
-                            font.family: Theme.font.ui
                             font.pixelSize: Theme.font.lg
                         }
                         Row {
@@ -240,10 +237,9 @@ PanelWindow {
                                 }
                             }
                         }
-                        Text {
+                        RyuText {
                             text: "Posición"
                             color: Theme.surfaceText
-                            font.family: Theme.font.ui
                             font.pixelSize: Theme.font.lg
                         }
                         Row {
@@ -263,11 +259,10 @@ PanelWindow {
                         }
                     }
 
-                    Text {
+                    RyuText {
                         visible: root.section !== "appearance" && root.section !== "bar"
                         text: "Esta sección llega en un próximo paso."
                         color: Theme.surfaceVariantText
-                        font.family: Theme.font.ui
                         font.pixelSize: Theme.font.md
                     }
                 }
@@ -365,32 +360,29 @@ PanelWindow {
                         width: parent.width - 2 * Theme.spacing.xl
                         spacing: Theme.spacing.lg
 
-                        Text {
+                        RyuText {
                             width: parent.width
                             text: SettingsPanel.asking ? "Hay cambios sin aplicar" : "Ayuda"
                             color: Theme.surfaceText
-                            font.family: Theme.font.ui
                             font.pixelSize: Theme.font.lg
                             font.weight: Theme.font.bold
                         }
-                        Text {
+                        RyuText {
                             width: parent.width
                             wrapMode: Text.WordWrap
                             lineHeight: 1.3
                             text: SettingsPanel.asking ? "¿Qué quieres hacer antes de cerrar?"
                                 : (root.help[root.section] ?? "") + root.help.general
                             color: Theme.surfaceText
-                            font.family: Theme.font.ui
                             font.pixelSize: Theme.font.md
                         }
-                        Text {
+                        RyuText {
                             visible: !SettingsPanel.asking
                             width: parent.width
                             wrapMode: Text.WrapAnywhere
                             lineHeight: 1.3
                             text: "Repositorio de Ryu Shell:\n" + root.repo
                             color: Theme.primary
-                            font.family: Theme.font.ui
                             font.pixelSize: Theme.font.md
 
                             MouseArea {

@@ -17,12 +17,11 @@ Rectangle {
     border.width: 1
     border.color: Theme.alpha(Theme.primary, 0.4)
 
-    Text {
+    RyuText {
         id: text
         anchors.centerIn: parent
         text: root.label
         color: root.primary ? Theme.primaryText : Theme.surfaceText
-        font.family: Theme.font.ui
         font.pixelSize: Theme.font.sm
     }
 

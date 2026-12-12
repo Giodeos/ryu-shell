@@ -13,11 +13,10 @@ Item {
     width: parent ? parent.width : 500
     implicitHeight: 34
 
-    Text {
+    RyuText {
         anchors.verticalCenter: parent.verticalCenter
         text: root.title
         color: Theme.surfaceText
-        font.family: Theme.font.ui
         font.pixelSize: Theme.font.md
     }
 
@@ -32,12 +31,11 @@ Item {
         onCommitted: v => root.picked(Math.round(v * 100))
     }
 
-    Text {
+    RyuText {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         text: Math.round(bar.shownValue * 100) + " %"
         color: Theme.surfaceVariantText
-        font.family: Theme.font.ui
         font.pixelSize: Theme.font.sm
     }
 }

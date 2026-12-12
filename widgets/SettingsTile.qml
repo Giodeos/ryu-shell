@@ -39,11 +39,10 @@ Column {
         }
     }
 
-    Text {
+    RyuText {
         anchors.horizontalCenter: parent.horizontalCenter
         text: root.label
         color: root.active ? Theme.primary : Theme.surfaceText
-        font.family: Theme.font.ui
         font.pixelSize: Theme.font.md
     }
 }
