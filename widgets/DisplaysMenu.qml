@@ -110,7 +110,7 @@ PanelWindow {
             anchors.centerIn: parent
             text: Displays.message
             color: Theme.surfaceText
-            font.pixelSize: 30 * root.u
+            size: 30 * root.u
             opacity: Math.min(1, root.t * 3)
         }
 
@@ -235,7 +235,7 @@ PanelWindow {
                     wrapMode: Text.WordWrap
                     text: card.modelData.label
                     color: card.active ? Theme.primary : Theme.surfaceText
-                    font.pixelSize: 22 * root.u
+                    size: 22 * root.u
                 }
 
                 MouseArea {

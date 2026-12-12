@@ -199,7 +199,7 @@ Item {
         RyuText {
             text: "Escritorios"
             color: Theme.surfaceVariantText
-            font.pixelSize: 14 * page.u
+            size: 14 * page.u
             leftPadding: 6 * page.u
             opacity: 0.9
         }
@@ -308,7 +308,7 @@ Item {
                             anchors.centerIn: parent
                             text: tile.index + 1
                             color: Theme.surfaceText
-                            font.pixelSize: 11 * page.u
+                            size: 11 * page.u
                         }
                     }
                 }
@@ -324,13 +324,13 @@ Item {
             elide: Text.ElideRight
             text: page.selectedWindow ? page.selectedWindow.titulo : ""
             color: Theme.surfaceText
-            font.pixelSize: 15 * page.u
+            size: 15 * page.u
         }
 
         RyuText {
             text: "Minimizadas"
             color: Theme.surfaceVariantText
-            font.pixelSize: 14 * page.u
+            size: 14 * page.u
             leftPadding: 6 * page.u
             opacity: 0.9
         }

@@ -148,7 +148,7 @@ Item {
                         elide: Text.ElideRight
                         lineHeight: 0.9
                         text: slot.item ? slot.item.name : ""
-                        font.pixelSize: Math.max(11, Math.round(root.tile * 0.1))
+                        size: Math.max(11, Math.round(root.tile * 0.1))
                         color: slot.current ? Theme.clockText : Theme.alpha(Theme.clockText, 0.8)
                     }
                 }
@@ -186,7 +186,7 @@ Item {
             visible: root.items.length === 0
             anchors.centerIn: parent
             text: "Sin resultados"
-            font.pixelSize: Math.max(13, Math.round(24 * root.u))
+            size: Math.max(13, Math.round(24 * root.u))
             color: Theme.alpha(Theme.clockText, 0.8)
         }
     }
@@ -231,7 +231,7 @@ Item {
             width: parent.width - parent.height
             elide: Text.ElideLeft
             text: "→   " + (root.query !== "" ? root.query : "Buscar")
-            font.pixelSize: Math.max(13, Math.round(22 * root.u))
+            size: Math.max(13, Math.round(22 * root.u))
             color: Theme.alpha(Theme.clockText, root.query !== "" ? 0.85 : 0.35)
         }
     }

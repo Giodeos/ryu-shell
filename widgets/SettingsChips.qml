@@ -17,7 +17,7 @@ Item {
         y: 7
         text: root.title
         color: Theme.surfaceText
-        font.pixelSize: Theme.font.md
+        size: Theme.font.md
     }
 
     Flow {
@@ -47,7 +47,7 @@ Item {
                     anchors.centerIn: parent
                     text: chip.modelData.label
                     color: chip.active ? Theme.primaryText : Theme.surfaceText
-                    font.pixelSize: Theme.font.sm
+                    size: Theme.font.sm
                 }
 
                 MouseArea {

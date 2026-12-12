@@ -154,8 +154,8 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: seg.label !== ""
                 text: seg.label
-                font.pixelSize: Math.round(14 * seg.u)
-                font.weight: Theme.font.medium
+                size: Math.round(14 * seg.u)
+                weight: Theme.font.medium
                 color: seg.active ? Theme.primaryText : Theme.surfaceText
             }
         }
@@ -177,7 +177,7 @@ Item {
                 id: tipText
                 anchors.centerIn: parent
                 text: seg.tip
-                font.pixelSize: Math.round(13 * seg.u)
+                size: Math.round(13 * seg.u)
                 color: Theme.surfaceText
             }
         }
@@ -451,7 +451,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             x: Math.round(14 * root.u)
             text: "Buscar por nombre…"
-            font.pixelSize: Math.round(15 * root.u)
+            size: Math.round(15 * root.u)
             color: Theme.surfaceVariantText
         }
 
@@ -555,7 +555,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     text: entry.modelData.name
-                    font.pixelSize: Math.round(16 * root.u)
+                    size: Math.round(16 * root.u)
                     color: Theme.surfaceText
                 }
 
@@ -565,7 +565,7 @@ Item {
                     anchors.rightMargin: Math.round(14 * root.u)
                     anchors.verticalCenter: parent.verticalCenter
                     text: entry.modelData.count
-                    font.pixelSize: Math.round(14 * root.u)
+                    size: Math.round(14 * root.u)
                     color: Theme.surfaceVariantText
                 }
 
@@ -595,7 +595,7 @@ Item {
             text: Wallpapers.sources.length === 0
                 ? "Sin carpetas. Usa + para agregar una."
                 : "Enter: marcar · Supr o clic derecho: quitar · Esc: volver"
-            font.pixelSize: Math.round(13 * root.u)
+            size: Math.round(13 * root.u)
             color: Theme.surfaceVariantText
         }
     }

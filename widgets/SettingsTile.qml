@@ -43,6 +43,6 @@ Column {
         anchors.horizontalCenter: parent.horizontalCenter
         text: root.label
         color: root.active ? Theme.primary : Theme.surfaceText
-        font.pixelSize: Theme.font.md
+        size: Theme.font.md
     }
 }

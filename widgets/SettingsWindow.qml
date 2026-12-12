@@ -96,8 +96,8 @@ PanelWindow {
                     height: 40
                     text: "Ajustes Ryu"
                     color: Theme.surfaceText
-                    font.pixelSize: Theme.font.lg
-                    font.weight: Theme.font.bold
+                    size: Theme.font.lg
+                    weight: Theme.font.bold
                 }
 
                 Repeater {
@@ -118,7 +118,7 @@ PanelWindow {
                             anchors.verticalCenter: parent.verticalCenter
                             text: entry.modelData.label
                             color: entry.active ? Theme.primary : Theme.surfaceText
-                            font.pixelSize: Theme.font.md
+                            size: Theme.font.md
                         }
 
                         MouseArea {
@@ -220,7 +220,7 @@ PanelWindow {
                         RyuText {
                             text: "Diseño"
                             color: Theme.surfaceText
-                            font.pixelSize: Theme.font.lg
+                            size: Theme.font.lg
                         }
                         Row {
                             spacing: Theme.spacing.md
@@ -240,7 +240,7 @@ PanelWindow {
                         RyuText {
                             text: "Posición"
                             color: Theme.surfaceText
-                            font.pixelSize: Theme.font.lg
+                            size: Theme.font.lg
                         }
                         Row {
                             spacing: Theme.spacing.md
@@ -282,7 +282,7 @@ PanelWindow {
                             visible: SettingsPanel.textMode === "kde"
                             text: "Usará la fuente que tengas en KDE (llega en un próximo paso)."
                             color: Theme.surfaceVariantText
-                            font.pixelSize: Theme.font.md
+                            size: Theme.font.md
                         }
                         SettingsSlider {
                             title: "Tamaño"
@@ -314,7 +314,7 @@ PanelWindow {
                         visible: root.section !== "fonts" && root.section !== "appearance" && root.section !== "bar"
                         text: "Esta sección llega en un próximo paso."
                         color: Theme.surfaceVariantText
-                        font.pixelSize: Theme.font.md
+                        size: Theme.font.md
                     }
                 }
             }
@@ -415,8 +415,8 @@ PanelWindow {
                             width: parent.width
                             text: SettingsPanel.asking ? "Hay cambios sin aplicar" : "Ayuda"
                             color: Theme.surfaceText
-                            font.pixelSize: Theme.font.lg
-                            font.weight: Theme.font.bold
+                            size: Theme.font.lg
+                            weight: Theme.font.bold
                         }
                         RyuText {
                             width: parent.width
@@ -425,7 +425,7 @@ PanelWindow {
                             text: SettingsPanel.asking ? "¿Qué quieres hacer antes de cerrar?"
                                 : (root.help[root.section] ?? "") + root.help.general
                             color: Theme.surfaceText
-                            font.pixelSize: Theme.font.md
+                            size: Theme.font.md
                         }
                         RyuText {
                             visible: !SettingsPanel.asking
@@ -434,7 +434,7 @@ PanelWindow {
                             lineHeight: 1.3
                             text: "Repositorio de Ryu Shell:\n" + root.repo
                             color: Theme.primary
-                            font.pixelSize: Theme.font.md
+                            size: Theme.font.md
 
                             MouseArea {
                                 anchors.fill: parent

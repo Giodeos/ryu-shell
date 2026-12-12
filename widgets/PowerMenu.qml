@@ -180,7 +180,7 @@ PanelWindow {
                 anchors.top: parent.bottom
                 anchors.topMargin: 6 * root.u
                 text: button.pendingTask && button.current ? "Hibernar (pendiente)" : button.modelData.label
-                font.pixelSize: Math.max(11, Math.round(26 * root.u))
+                size: Math.max(11, Math.round(26 * root.u))
                 color: Theme.clockText
             }
 

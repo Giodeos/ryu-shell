@@ -22,7 +22,7 @@ Rectangle {
         anchors.centerIn: parent
         text: root.label
         color: root.primary ? Theme.primaryText : Theme.surfaceText
-        font.pixelSize: Theme.font.sm
+        size: Theme.font.sm
     }
 
     MouseArea {

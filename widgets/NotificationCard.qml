@@ -266,7 +266,7 @@ Item {
                     width: parent.width
                     text: (root.notif && root.notif.appName !== "" ? root.notif.appName : "Aplicación")
                           + " · " + Notifications.timeText(root.arrived)
-                    font.pixelSize: Theme.font.xs
+                    size: Theme.font.xs
                     color: Theme.outline
                     elide: Text.ElideRight
                 }
@@ -275,8 +275,8 @@ Item {
                     width: parent.width
                     text: root.notif ? root.notif.summary : ""
                     textFormat: Text.PlainText
-                    font.pixelSize: Theme.font.md
-                    font.weight: Theme.font.medium
+                    size: Theme.font.md
+                    weight: Theme.font.medium
                     color: Theme.surfaceText
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
@@ -288,7 +288,7 @@ Item {
                     visible: text !== ""
                     text: root.notif ? root.notif.body : ""
                     textFormat: Text.StyledText
-                    font.pixelSize: Theme.font.sm
+                    size: Theme.font.sm
                     color: Theme.surfaceVariantText
                     linkColor: Theme.secondary
                     wrapMode: Text.Wrap
@@ -324,7 +324,7 @@ Item {
                                 id: actLabel
                                 anchors.centerIn: parent
                                 text: actBtn.modelData.text
-                                font.pixelSize: Theme.font.sm
+                                size: Theme.font.sm
                                 color: Theme.primary
                             }
 

@@ -233,13 +233,13 @@ Column {
                     text: Network.wiredConnected ? Network.wiredName
                         : Network.wifiConnected ? Network.wifiName
                         : "Sin conexión"
-                    font.pixelSize: Theme.font.sm
+                    size: Theme.font.sm
                     color: Theme.surfaceText
                 }
                 RyuText {
                     visible: Network.online
                     text: "Conectado" + (root.ip !== "" ? " · " + root.ip : "")
-                    font.pixelSize: Theme.font.xs
+                    size: Theme.font.xs
                     color: Theme.secondary
                 }
             }
@@ -274,7 +274,7 @@ Column {
 
                     RyuText {
                         text: box.modelData.label
-                        font.pixelSize: Theme.font.xs
+                        size: Theme.font.xs
                         color: Theme.surfaceVariantText
                     }
                     Text {
@@ -310,7 +310,7 @@ Column {
             RyuText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Network.wifiEnabled ? "Wi-Fi encendido" : "Wi-Fi apagado"
-                font.pixelSize: Theme.font.sm
+                size: Theme.font.sm
                 color: Network.wifiEnabled ? Theme.surfaceText : Theme.surfaceVariantText
             }
         }
@@ -365,7 +365,7 @@ Column {
                             width: root.width - 90
                             elide: Text.ElideRight
                             text: net.modelData.ssid + (net.modelData.inUse ? " · conectado" : "")
-                            font.pixelSize: Theme.font.sm
+                            size: Theme.font.sm
                             color: Theme.surfaceText
                         }
                     }
@@ -462,8 +462,8 @@ Column {
                             id: connectText
                             anchors.centerIn: parent
                             text: "Conectar"
-                            font.pixelSize: Theme.font.xs
-                            font.weight: Theme.font.bold
+                            size: Theme.font.xs
+                            weight: Theme.font.bold
                             color: Theme.primaryText
                         }
 
@@ -480,7 +480,7 @@ Column {
             visible: Network.wifiStatus !== ""
             leftPadding: 10
             text: Network.wifiStatus + (Network.wifiTarget !== "" ? " · " + Network.wifiTarget : "")
-            font.pixelSize: Theme.font.xs
+            size: Theme.font.xs
             color: Network.wifiStatus === "No se pudo conectar" ? Theme.error : Theme.secondary
         }
     }
@@ -505,7 +505,7 @@ Column {
                 id: refreshText
                 anchors.centerIn: parent
                 text: refreshBtn.busy ? "Buscando…" : "Actualizar"
-                font.pixelSize: Theme.font.xs
+                size: Theme.font.xs
                 color: Theme.surfaceText
             }
 
@@ -517,7 +517,7 @@ Column {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             text: "Ajustes de red de KDE →"
-            font.pixelSize: Theme.font.xs
+            size: Theme.font.xs
             color: setHover.hovered ? Theme.clockText : Theme.primary
 
             HoverHandler { id: setHover; cursorShape: Qt.PointingHandCursor }

@@ -68,8 +68,8 @@ Grid {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !root.vertical
                     text: tab.modelData.label
-                    font.pixelSize: Theme.font.sm
-                    font.weight: Theme.font.medium
+                    size: Theme.font.sm
+                    weight: Theme.font.medium
                     color: tab.ink
                 }
             }

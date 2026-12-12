@@ -88,7 +88,7 @@ Column {
                         width: parent.width - 26
                         elide: Text.ElideRight
                         text: root.nodeName(dev.modelData)
-                        font.pixelSize: Theme.font.sm
+                        size: Theme.font.sm
                         color: dev.isCurrent ? Theme.clockText : Theme.surfaceText
                     }
                 }
@@ -106,7 +106,7 @@ Column {
 
         RyuText {
             text: "SALIDA"
-            font.pixelSize: Theme.font.xs
+            size: Theme.font.xs
             font.letterSpacing: 0.6
             color: Theme.surfaceVariantText
         }
@@ -129,7 +129,7 @@ Column {
 
         RyuText {
             text: "APLICACIONES"
-            font.pixelSize: Theme.font.xs
+            size: Theme.font.xs
             font.letterSpacing: 0.6
             color: Theme.surfaceVariantText
         }
@@ -158,7 +158,7 @@ Column {
 
         RyuText {
             text: "ENTRADA"
-            font.pixelSize: Theme.font.xs
+            size: Theme.font.xs
             font.letterSpacing: 0.6
             color: Theme.surfaceVariantText
         }
@@ -192,7 +192,7 @@ Column {
                 id: muteText
                 anchors.centerIn: parent
                 text: muteBtn.muted ? "Quitar silencio" : "Silenciar"
-                font.pixelSize: Theme.font.xs
+                size: Theme.font.xs
                 color: Theme.surfaceText
             }
 
@@ -204,7 +204,7 @@ Column {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             text: "Ajustes de KDE →"
-            font.pixelSize: Theme.font.xs
+            size: Theme.font.xs
             color: setHover.hovered ? Theme.clockText : Theme.primary
 
             HoverHandler { id: setHover; cursorShape: Qt.PointingHandCursor }

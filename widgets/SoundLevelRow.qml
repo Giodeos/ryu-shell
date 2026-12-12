@@ -81,7 +81,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
             text: lrow.name
-            font.pixelSize: Theme.font.sm
+            size: Theme.font.sm
             color: Theme.surfaceText
         }
 

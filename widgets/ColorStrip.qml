@@ -61,7 +61,7 @@ Item {
             anchors.centerIn: parent
             text: Wallpapers.coloring ? "Analizando colores…"
                 : strip.label + (strip.count > 0 ? "  " + strip.count : "")
-            font.pixelSize: Math.round(13 * strip.u)
+            size: Math.round(13 * strip.u)
             color: Theme.surfaceText
         }
     }

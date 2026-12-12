@@ -92,7 +92,7 @@ Item {
             elide: Text.ElideRight
             lineHeight: 0.9
             text: root.item ? root.item.name : ""
-            font.pixelSize: Math.max(9, Math.round(root.size * 0.11))
+            size: Math.max(9, Math.round(root.size * 0.11))
             color: root.current ? Theme.clockText : Theme.alpha(Theme.clockText, 0.78)
         }
     }

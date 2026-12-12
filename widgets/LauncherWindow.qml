@@ -512,7 +512,7 @@ PanelWindow {
                 width: parent.width - parent.height
                 elide: Text.ElideLeft
                 text: "→   " + root.query
-                font.pixelSize: Math.max(13, Math.round(24 * root.u))
+                size: Math.max(13, Math.round(24 * root.u))
                 color: Theme.alpha(Theme.clockText, 0.8)
             }
         }
@@ -684,7 +684,7 @@ PanelWindow {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: sky.middle.y + root.layout.core * 0.62
                 text: "Sin resultados"
-                font.pixelSize: Math.max(13, Math.round(24 * root.u))
+                size: Math.max(13, Math.round(24 * root.u))
                 color: Theme.clockText
             }
 

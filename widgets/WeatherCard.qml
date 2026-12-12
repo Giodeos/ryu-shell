@@ -178,8 +178,8 @@ Item {
         RyuText {
             anchors.verticalCenter: parent.verticalCenter
             text: parent.value
-            font.pixelSize: parent.fs
-            font.weight: Theme.font.medium
+            size: parent.fs
+            weight: Theme.font.medium
             color: Theme.surfaceText
         }
     }
@@ -203,8 +203,8 @@ Item {
 
             RyuText {
                 text: "Clima · " + Weather.city
-                font.pixelSize: root.smallSize + 1
-                font.weight: Theme.font.bold
+                size: root.smallSize + 1
+                weight: Theme.font.bold
                 color: Theme.surfaceVariantText
             }
 
@@ -394,8 +394,8 @@ Item {
                         width: parent.width
                         elide: Text.ElideRight
                         text: Weather.loaded ? Weather.description : "Cargando…"
-                        font.pixelSize: root.listSize
-                        font.weight: Theme.font.medium
+                        size: root.listSize
+                        weight: Theme.font.medium
                         color: Theme.surfaceText
                     }
                     RyuText {
@@ -403,7 +403,7 @@ Item {
                         elide: Text.ElideRight
                         visible: Weather.loaded
                         text: "Mañana · " + Weather.tomorrowDescription
-                        font.pixelSize: root.smallSize
+                        size: root.smallSize
                         color: Theme.surfaceVariantText
                     }
                     RyuText {
@@ -411,8 +411,8 @@ Item {
                         elide: Text.ElideRight
                         visible: Weather.loaded
                         text: Weather.tomorrowMax + "° / " + Weather.tomorrowMin + "° · lluvia " + Weather.tomorrowRain + "\u2009\u2009%"
-                        font.pixelSize: root.smallSize
-                        font.weight: Theme.font.medium
+                        size: root.smallSize
+                        weight: Theme.font.medium
                         color: Theme.surfaceText
                     }
                 }
@@ -439,7 +439,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         text: Moon.name
-                        font.pixelSize: root.smallSize
+                        size: root.smallSize
                         color: Theme.surfaceVariantText
                     }
                 }
@@ -454,7 +454,7 @@ Item {
                     elide: Text.ElideRight
                     visible: Weather.loaded
                     text: "Sensación " + Weather.feelsLike + "°"
-                    font.pixelSize: root.smallSize
+                    size: root.smallSize
                     color: Theme.surfaceVariantText
                 }
             }
@@ -511,7 +511,7 @@ Item {
                 width: parent.width
                 elide: Text.ElideRight
                 text: Weather.loaded ? "Sin actualizar · datos anteriores" : Weather.error
-                font.pixelSize: root.smallSize
+                size: root.smallSize
                 color: Theme.error
             }
         }

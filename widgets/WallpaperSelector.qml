@@ -236,7 +236,7 @@ PanelWindow {
                 : Wallpapers.typeFilter === "pic" ? "No hay imágenes en las carpetas marcadas."
                 : "No hay fondos en las carpetas marcadas."
             horizontalAlignment: Text.AlignHCenter
-            font.pixelSize: Theme.font.lg
+            size: Theme.font.lg
             color: Theme.clockText
         }
     }

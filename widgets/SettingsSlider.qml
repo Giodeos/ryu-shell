@@ -18,7 +18,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: root.title
         color: Theme.surfaceText
-        font.pixelSize: Theme.font.md
+        size: Theme.font.md
     }
 
     RyuLevelBar {
@@ -37,6 +37,6 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: root.valueText !== "" ? root.valueText : Math.round(bar.shownValue * 100) + " %"
         color: Theme.surfaceVariantText
-        font.pixelSize: Theme.font.sm
+        size: Theme.font.sm
     }
 }

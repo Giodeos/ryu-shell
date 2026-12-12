@@ -163,7 +163,7 @@ Column {
         RyuText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: ring.label
-            font.pixelSize: Theme.font.xs
+            size: Theme.font.xs
             font.letterSpacing: 0.6
             color: Theme.surfaceVariantText
         }
@@ -274,7 +274,7 @@ Column {
                 RyuText {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "MOUSE X3 · " + MouseBattery.statusText.toUpperCase()
-                    font.pixelSize: Theme.font.xs
+                    size: Theme.font.xs
                     font.letterSpacing: 0.6
                     color: Theme.surfaceVariantText
                 }
@@ -373,7 +373,7 @@ Column {
                 RyuText {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "BRILLO"
-                    font.pixelSize: Theme.font.xs
+                    size: Theme.font.xs
                     font.letterSpacing: 0.6
                     color: Theme.surfaceVariantText
                 }
@@ -413,7 +413,7 @@ Column {
             RyuText {
                 width: parent.width - 16 - 52 - 72
                 text: "MÁS CONSUMO"
-                font.pixelSize: Theme.font.xs
+                size: Theme.font.xs
                 font.letterSpacing: 0.6
                 color: Theme.surfaceVariantText
             }
@@ -421,14 +421,14 @@ Column {
                 width: 52
                 horizontalAlignment: Text.AlignRight
                 text: "CPU"
-                font.pixelSize: Theme.font.xs
+                size: Theme.font.xs
                 color: Theme.surfaceVariantText
             }
             RyuText {
                 width: 72
                 horizontalAlignment: Text.AlignRight
                 text: "RAM"
-                font.pixelSize: Theme.font.xs
+                size: Theme.font.xs
                 color: Theme.surfaceVariantText
             }
         }
@@ -455,7 +455,7 @@ Column {
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: appRow.modelData.name
-                        font.pixelSize: Theme.font.sm
+                        size: Theme.font.sm
                         color: Theme.surfaceText
                     }
                     Text {
@@ -487,7 +487,7 @@ Column {
     RyuText {
         anchors.right: parent.right
         text: "Monitor del sistema →"
-        font.pixelSize: Theme.font.xs
+        size: Theme.font.xs
         color: linkHover.hovered ? Theme.clockText : Theme.primary
 
         HoverHandler { id: linkHover; cursorShape: Qt.PointingHandCursor }

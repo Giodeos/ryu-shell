@@ -467,14 +467,14 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideMiddle
             text: root.centerPath.slice(root.centerPath.lastIndexOf("/") + 1)
-            font.pixelSize: Math.round(22 * root.u)
+            size: Math.round(22 * root.u)
             color: Theme.clockText
         }
 
         RyuText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: (root.target + 1) + " / " + root.count
-            font.pixelSize: Math.round(17 * root.u)
+            size: Math.round(17 * root.u)
             color: Theme.clockText
             opacity: 0.7
         }

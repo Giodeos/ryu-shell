@@ -164,8 +164,8 @@ Item {
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
                 text: !root.has ? "Nada sonando" : root.player.trackTitle || "Sin título"
-                font.pixelSize: 17
-                font.weight: Theme.font.medium
+                size: 17
+                weight: Theme.font.medium
                 color: Theme.surfaceText
             }
             RyuText {
@@ -174,7 +174,7 @@ Item {
                 textFormat: Text.PlainText
                 text: !root.has ? "Abre Spotify u otra app de música"
                 : [root.player.trackArtist, root.player.identity].filter(t => t).join(" · ")
-                font.pixelSize: Theme.font.sm
+                size: Theme.font.sm
                 color: Theme.surfaceVariantText
             }
         }
@@ -198,7 +198,7 @@ Item {
                 id: openLabel
                 anchors.centerIn: parent
                 text: Media.canLaunch ? String.fromCodePoint(0xF04C7) + "  Abrir Spotify" : "Abriendo…"
-                font.pixelSize: Theme.font.sm
+                size: Theme.font.sm
                 color: Theme.primary
             }
 

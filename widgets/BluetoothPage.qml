@@ -119,13 +119,13 @@ Column {
                     width: root.width - 140
                     elide: Text.ElideRight
                     text: row.device ? (row.device.name || row.device.deviceName) : ""
-                    font.pixelSize: Theme.font.sm
+                    size: Theme.font.sm
                     color: Theme.surfaceText
                 }
                 RyuText {
                     visible: row.status !== ""
                     text: row.status
-                    font.pixelSize: Theme.font.xs
+                    size: Theme.font.xs
                     color: Theme.secondary
                 }
             }
@@ -162,8 +162,8 @@ Column {
             anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             text: row.action
-            font.pixelSize: Theme.font.xs
-            font.weight: Theme.font.medium
+            size: Theme.font.xs
+            weight: Theme.font.medium
             color: actHover.hovered ? Theme.clockText : Theme.primary
 
             HoverHandler { id: actHover; cursorShape: Qt.PointingHandCursor }
@@ -179,7 +179,7 @@ Column {
         RyuText {
             anchors.verticalCenter: parent.verticalCenter
             text: root.on ? "Bluetooth activado" : "Bluetooth apagado"
-            font.pixelSize: Theme.font.sm
+            size: Theme.font.sm
             color: Theme.surfaceText
         }
 
@@ -235,7 +235,7 @@ Column {
         RyuText {
             leftPadding: 10
             text: "ENCONTRADOS"
-            font.pixelSize: Theme.font.xs
+            size: Theme.font.xs
             font.letterSpacing: 0.6
             color: Theme.surfaceVariantText
         }
@@ -271,7 +271,7 @@ Column {
                 id: scanText
                 anchors.centerIn: parent
                 text: scanBtn.scanning ? "Detener" : "Buscar"
-                font.pixelSize: Theme.font.xs
+                size: Theme.font.xs
                 color: Theme.surfaceText
             }
 
@@ -283,7 +283,7 @@ Column {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             text: "Ajustes de KDE →"
-            font.pixelSize: Theme.font.xs
+            size: Theme.font.xs
             color: setHover.hovered ? Theme.clockText : Theme.primary
 
             HoverHandler { id: setHover; cursorShape: Qt.PointingHandCursor }

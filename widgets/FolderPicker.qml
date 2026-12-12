@@ -164,8 +164,8 @@ Item {
             x: Math.round(24 * root.u)
             y: Math.round(18 * root.u)
             text: "Elegir carpeta de fondos"
-            font.pixelSize: Math.round(22 * root.u)
-            font.weight: Theme.font.medium
+            size: Math.round(22 * root.u)
+            weight: Theme.font.medium
             color: Theme.surfaceText
         }
 
@@ -237,7 +237,7 @@ Item {
                     RyuText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: item.label
-                        font.pixelSize: Math.round(17 * root.u)
+                        size: Math.round(17 * root.u)
                         color: Theme.surfaceText
                     }
                 }
@@ -267,7 +267,7 @@ Item {
             anchors.bottomMargin: Math.round(66 * root.u)
             elide: Text.ElideMiddle
             text: root.cursor >= 0 && root.cursor < model.count ? model.get(root.cursor).path : ""
-            font.pixelSize: Math.round(14 * root.u)
+            size: Math.round(14 * root.u)
             color: Theme.surfaceVariantText
         }
 
@@ -277,7 +277,7 @@ Item {
             anchors.leftMargin: Math.round(24 * root.u)
             anchors.bottomMargin: Math.round(26 * root.u)
             text: "↑↓ mover · → abrir · ← cerrar · doble clic o Enter: agregar"
-            font.pixelSize: Math.round(13 * root.u)
+            size: Math.round(13 * root.u)
             color: Theme.surfaceVariantText
             opacity: 0.85
         }
@@ -300,7 +300,7 @@ Item {
                 RyuText {
                     anchors.centerIn: parent
                     text: "Cancelar"
-                    font.pixelSize: Math.round(15 * root.u)
+                    size: Math.round(15 * root.u)
                     color: Theme.surfaceText
                 }
 
@@ -322,8 +322,8 @@ Item {
                 RyuText {
                     anchors.centerIn: parent
                     text: "Agregar"
-                    font.pixelSize: Math.round(15 * root.u)
-                    font.weight: Theme.font.medium
+                    size: Math.round(15 * root.u)
+                    weight: Theme.font.medium
                     color: Theme.primaryText
                 }
 

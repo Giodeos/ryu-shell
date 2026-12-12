@@ -34,8 +34,8 @@ Column {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             text: "Notificaciones"
-            font.pixelSize: Theme.font.sm
-            font.weight: Theme.font.medium
+            size: Theme.font.sm
+            weight: Theme.font.medium
             color: Theme.surfaceText
         }
 
@@ -72,7 +72,7 @@ Column {
                 RyuText {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "No molestar"
-                    font.pixelSize: Theme.font.xs
+                    size: Theme.font.xs
                     color: Notifications.dnd ? Theme.primaryText : Theme.surfaceVariantText
                 }
             }
@@ -95,7 +95,7 @@ Column {
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignHCenter
         text: "Sin notificaciones"
-        font.pixelSize: Theme.font.xs
+        size: Theme.font.xs
         color: Theme.outline
     }
 
@@ -167,7 +167,7 @@ Column {
                     width: parent.width
                     text: row.modelData.summary !== "" ? row.modelData.summary : row.modelData.appName
                     textFormat: Text.PlainText
-                    font.pixelSize: Theme.font.sm
+                    size: Theme.font.sm
                     color: Theme.surfaceText
                     elide: Text.ElideRight
                 }
@@ -175,7 +175,7 @@ Column {
                 RyuText {
                     width: parent.width
                     text: row.modelData.appName + " · " + Notifications.timeText(row.modelData.time)
-                    font.pixelSize: Theme.font.xs
+                    size: Theme.font.xs
                     color: Theme.outline
                     elide: Text.ElideRight
                 }
@@ -224,7 +224,7 @@ Column {
             anchors.bottom: parent.bottom
             visible: Notifications.history.length > root.maxRows
             text: "y " + (Notifications.history.length - root.maxRows) + " más"
-            font.pixelSize: Theme.font.xs
+            size: Theme.font.xs
             color: Theme.outline
         }
 
@@ -232,7 +232,7 @@ Column {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             text: "Borrar todo"
-            font.pixelSize: Theme.font.xs
+            size: Theme.font.xs
             color: clearMouse.containsMouse ? Theme.error : Theme.surfaceVariantText
 
             MouseArea {
