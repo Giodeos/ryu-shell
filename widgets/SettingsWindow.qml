@@ -280,9 +280,15 @@ PanelWindow {
                         }
                         RyuText {
                             visible: SettingsPanel.textMode === "kde"
-                            text: "Usará la fuente que tengas en KDE (llega en un próximo paso)."
+                            text: "Usa la fuente de KDE: " + Theme.kdeFamily + ". Si la cambias en KDE, aquí se actualiza sola."
                             color: Theme.surfaceVariantText
                             size: Theme.font.md
+                        }
+                        SettingsButton {
+                            visible: SettingsPanel.textMode === "kde"
+                            x: 170
+                            label: "Abrir ajustes de KDE"
+                            onClicked: Quickshell.execDetached(["kcmshell6", "kcm_fonts"])
                         }
                         SettingsSlider {
                             title: "Tamaño"

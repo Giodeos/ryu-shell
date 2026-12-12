@@ -117,6 +117,26 @@ Singleton {
         return true;
     }
 
+    // ---------- Fuente de KDE (modo Seguir a KDE) ----------
+    // Si KDE no guarda la clave es que usa su fuente por defecto (Noto Sans).
+    property string kdeFamily: ""
+
+    Process {
+        id: kdeFont
+        command: ["kreadconfig6", "--file", "kdeglobals", "--group", "General", "--key", "font", "--default", "Noto Sans,10"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: root.kdeFamily = text.trim().split(",")[0]
+        }
+    }
+
+    FileView {
+        path: Quickshell.env("HOME") + "/.config/kdeglobals"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: kdeFont.running = true
+    }
+
     // ---------- Colores de matugen (colors.json) ----------
     // Si el archivo no existe o falla, quedan los valores de
     // respaldo "Obsidiana" (violeta / cian).
@@ -269,7 +289,7 @@ Singleton {
 
     // ---------- Tipografía ----------
     readonly property QtObject font: QtObject {
-        readonly property string ui: settings.fonts.ui
+        readonly property string ui: settings.fonts.mode === "kde" && root.kdeFamily !== "" ? root.kdeFamily : settings.fonts.ui
         readonly property string clock: settings.fonts.clock
         readonly property string icons: settings.fonts.icons
         readonly property string titleDragon: settings.fonts.titleDragon
