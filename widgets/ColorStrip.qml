@@ -56,12 +56,11 @@ Item {
         border.width: 1
         border.color: Theme.alpha(Theme.outline, 0.4)
 
-        Text {
+        RyuText {
             id: stripTip
             anchors.centerIn: parent
             text: Wallpapers.coloring ? "Analizando colores…"
                 : strip.label + (strip.count > 0 ? "  " + strip.count : "")
-            font.family: Theme.font.ui
             font.pixelSize: Math.round(13 * strip.u)
             color: Theme.surfaceText
         }

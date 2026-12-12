@@ -105,12 +105,11 @@ PanelWindow {
         }
 
         // mensaje (menos de 2 pantallas)
-        Text {
+        RyuText {
             visible: root.n === 0
             anchors.centerIn: parent
             text: Displays.message
             color: Theme.surfaceText
-            font.family: Theme.font.ui
             font.pixelSize: 30 * root.u
             opacity: Math.min(1, root.t * 3)
         }
@@ -228,7 +227,7 @@ PanelWindow {
                     }
                 }
 
-                Text {
+                RyuText {
                     x: (card.width - width) / 2
                     y: card.height + 14 * root.u
                     width: 200 * root.u
@@ -236,7 +235,6 @@ PanelWindow {
                     wrapMode: Text.WordWrap
                     text: card.modelData.label
                     color: card.active ? Theme.primary : Theme.surfaceText
-                    font.family: Theme.font.ui
                     font.pixelSize: 22 * root.u
                 }
 

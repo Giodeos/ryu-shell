@@ -175,12 +175,11 @@ PanelWindow {
                 opacity: button.pendingTask ? 0.45 : 1
             }
 
-            Text {
+            RyuText {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.bottom
                 anchors.topMargin: 6 * root.u
                 text: button.pendingTask && button.current ? "Hibernar (pendiente)" : button.modelData.label
-                font.family: Theme.font.ui
                 font.pixelSize: Math.max(11, Math.round(26 * root.u))
                 color: Theme.clockText
             }
