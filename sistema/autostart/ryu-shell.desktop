@@ -2,7 +2,7 @@
 Type=Application
 Name=Ryu Shell
 Comment=Inicia Ryu Shell al iniciar sesión
-Exec=qs -p /home/giodeos/RyuShell/ryu-shell
+Exec=qs -p /home/giodeos/RyuShell
 Terminal=false
 X-KDE-autostart-phase=2
 X-GNOME-Autostart-enabled=true

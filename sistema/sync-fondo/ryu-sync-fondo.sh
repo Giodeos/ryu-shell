@@ -3,7 +3,7 @@
 
 RC="$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 SETTINGS="$HOME/.config/ryu-shell/settings.json"
-[ -f "$SETTINGS" ] || SETTINGS="$HOME/RyuShell/ryu-shell/config/settings.json"
+[ -f "$SETTINGS" ] || SETTINGS="$HOME/RyuShell/config/settings.json"
 COLORS="$HOME/.config/ryu-shell/colors.json"
 STATE="$HOME/.local/state/ryu-shell/sync-fondo-last"
 

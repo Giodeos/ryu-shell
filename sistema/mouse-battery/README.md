@@ -9,7 +9,7 @@ mouse: las escrituras HID a ciegas lo desconfiguraron una vez.
 Sin esta regla, la pestaña Sistema mostrará «SIN PERMISO».
 
 ```fish
-sudo cp ~/RyuShell/ryu-shell/sistema/mouse-battery/70-ryu-mouse-battery.rules /etc/udev/rules.d/
+sudo cp ~/RyuShell/sistema/mouse-battery/70-ryu-mouse-battery.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules; and sudo udevadm trigger --subsystem-match=hidraw
 ```
 
@@ -20,7 +20,7 @@ leer lo que se teclea).
 ## Comprobar
 
 ```fish
-python3 ~/RyuShell/ryu-shell/sistema/mouse-battery/ryu-mouse-battery.py
+python3 ~/RyuShell/sistema/mouse-battery/ryu-mouse-battery.py
 ```
 
 Debe mostrar `level 100 0` (nivel y si está cargando). Con el cable

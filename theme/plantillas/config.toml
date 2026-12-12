@@ -6,7 +6,7 @@ output_path = '~/.local/share/color-schemes/Ryu.colors'
 # post_hook = 'plasma-apply-colorscheme BreezeDark; plasma-apply-colorscheme Ryu'
 
 [templates.ryu-shell]
-input_path = '~/RyuShell/ryu-shell/theme/ryu-colors.json'
+input_path = '~/RyuShell/theme/ryu-colors.json'
 output_path = '~/.config/ryu-shell/colors.json'
 
 [templates.ryu-kitty]
