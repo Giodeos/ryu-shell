@@ -159,23 +159,21 @@ Item {
             width: parent.width
             spacing: 2
 
-            Text {
+            RyuText {
                 width: parent.width - (openButton.visible ? openButton.width + Theme.spacing.sm : 0)
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
                 text: !root.has ? "Nada sonando" : root.player.trackTitle || "Sin título"
-                font.family: Theme.font.ui
                 font.pixelSize: 17
                 font.weight: Theme.font.medium
                 color: Theme.surfaceText
             }
-            Text {
+            RyuText {
                 width: parent.width
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
                 text: !root.has ? "Abre Spotify u otra app de música"
                 : [root.player.trackArtist, root.player.identity].filter(t => t).join(" · ")
-                font.family: Theme.font.ui
                 font.pixelSize: Theme.font.sm
                 color: Theme.surfaceVariantText
             }
@@ -196,11 +194,10 @@ Item {
             border.color: Theme.alpha(Theme.primary, 0.5)
             opacity: Media.canLaunch ? 1 : 0.6
 
-            Text {
+            RyuText {
                 id: openLabel
                 anchors.centerIn: parent
                 text: Media.canLaunch ? String.fromCodePoint(0xF04C7) + "  Abrir Spotify" : "Abriendo…"
-                font.family: Theme.font.ui
                 font.pixelSize: Theme.font.sm
                 color: Theme.primary
             }

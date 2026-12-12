@@ -64,11 +64,10 @@ Grid {
                     color: tab.ink
                 }
 
-                Text {
+                RyuText {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !root.vertical
                     text: tab.modelData.label
-                    font.family: Theme.font.ui
                     font.pixelSize: Theme.font.sm
                     font.weight: Theme.font.medium
                     color: tab.ink

@@ -160,10 +160,9 @@ Column {
             }
         }
 
-        Text {
+        RyuText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: ring.label
-            font.family: Theme.font.ui
             font.pixelSize: Theme.font.xs
             font.letterSpacing: 0.6
             color: Theme.surfaceVariantText
@@ -272,10 +271,9 @@ Column {
                     font.pixelSize: 16
                     color: mouseRow.tint
                 }
-                Text {
+                RyuText {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "MOUSE X3 · " + MouseBattery.statusText.toUpperCase()
-                    font.family: Theme.font.ui
                     font.pixelSize: Theme.font.xs
                     font.letterSpacing: 0.6
                     color: Theme.surfaceVariantText
@@ -372,10 +370,9 @@ Column {
                     font.pixelSize: 16
                     color: Theme.tertiary
                 }
-                Text {
+                RyuText {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "BRILLO"
-                    font.family: Theme.font.ui
                     font.pixelSize: Theme.font.xs
                     font.letterSpacing: 0.6
                     color: Theme.surfaceVariantText
@@ -413,27 +410,24 @@ Column {
             leftPadding: 8
             rightPadding: 8
 
-            Text {
+            RyuText {
                 width: parent.width - 16 - 52 - 72
                 text: "MÁS CONSUMO"
-                font.family: Theme.font.ui
                 font.pixelSize: Theme.font.xs
                 font.letterSpacing: 0.6
                 color: Theme.surfaceVariantText
             }
-            Text {
+            RyuText {
                 width: 52
                 horizontalAlignment: Text.AlignRight
                 text: "CPU"
-                font.family: Theme.font.ui
                 font.pixelSize: Theme.font.xs
                 color: Theme.surfaceVariantText
             }
-            Text {
+            RyuText {
                 width: 72
                 horizontalAlignment: Text.AlignRight
                 text: "RAM"
-                font.family: Theme.font.ui
                 font.pixelSize: Theme.font.xs
                 color: Theme.surfaceVariantText
             }
@@ -456,12 +450,11 @@ Column {
                     leftPadding: 8
                     rightPadding: 8
 
-                    Text {
+                    RyuText {
                         width: parent.width - 16 - 52 - 72
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: appRow.modelData.name
-                        font.family: Theme.font.ui
                         font.pixelSize: Theme.font.sm
                         color: Theme.surfaceText
                     }
@@ -491,10 +484,9 @@ Column {
     }
 
     // ---------- Enlace al monitor ----------
-    Text {
+    RyuText {
         anchors.right: parent.right
         text: "Monitor del sistema →"
-        font.family: Theme.font.ui
         font.pixelSize: Theme.font.xs
         color: linkHover.hovered ? Theme.clockText : Theme.primary
 

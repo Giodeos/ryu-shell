@@ -73,7 +73,7 @@ Column {
         }
 
         // Nombre
-        Text {
+        RyuText {
             anchors.left: rowIcon.right
             anchors.leftMargin: 8
             anchors.right: rowPct.left
@@ -81,7 +81,6 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
             text: lrow.name
-            font.family: Theme.font.ui
             font.pixelSize: Theme.font.sm
             color: Theme.surfaceText
         }

@@ -83,12 +83,11 @@ Column {
                         font.pixelSize: 16
                         color: Theme.primary
                     }
-                    Text {
+                    RyuText {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 26
                         elide: Text.ElideRight
                         text: root.nodeName(dev.modelData)
-                        font.family: Theme.font.ui
                         font.pixelSize: Theme.font.sm
                         color: dev.isCurrent ? Theme.clockText : Theme.surfaceText
                     }
@@ -105,9 +104,8 @@ Column {
         width: parent.width
         spacing: Theme.spacing.sm
 
-        Text {
+        RyuText {
             text: "SALIDA"
-            font.family: Theme.font.ui
             font.pixelSize: Theme.font.xs
             font.letterSpacing: 0.6
             color: Theme.surfaceVariantText
@@ -129,9 +127,8 @@ Column {
         spacing: Theme.spacing.sm
         visible: AppAudio.apps.length > 0
 
-        Text {
+        RyuText {
             text: "APLICACIONES"
-            font.family: Theme.font.ui
             font.pixelSize: Theme.font.xs
             font.letterSpacing: 0.6
             color: Theme.surfaceVariantText
@@ -159,9 +156,8 @@ Column {
         width: parent.width
         spacing: Theme.spacing.sm
 
-        Text {
+        RyuText {
             text: "ENTRADA"
-            font.family: Theme.font.ui
             font.pixelSize: Theme.font.xs
             font.letterSpacing: 0.6
             color: Theme.surfaceVariantText
@@ -192,11 +188,10 @@ Column {
             border.width: 1
             border.color: Theme.alpha(Theme.primary, 0.4)
 
-            Text {
+            RyuText {
                 id: muteText
                 anchors.centerIn: parent
                 text: muteBtn.muted ? "Quitar silencio" : "Silenciar"
-                font.family: Theme.font.ui
                 font.pixelSize: Theme.font.xs
                 color: Theme.surfaceText
             }
@@ -205,11 +200,10 @@ Column {
             TapHandler { onTapped: if (root.sink && root.sink.audio) root.sink.audio.muted = !root.sink.audio.muted }
         }
 
-        Text {
+        RyuText {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             text: "Ajustes de KDE →"
-            font.family: Theme.font.ui
             font.pixelSize: Theme.font.xs
             color: setHover.hovered ? Theme.clockText : Theme.primary
 

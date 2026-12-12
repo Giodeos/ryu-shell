@@ -196,10 +196,9 @@ Item {
         width: page.contentW
         spacing: page.gap
 
-        Text {
+        RyuText {
             text: "Escritorios"
             color: Theme.surfaceVariantText
-            font.family: Theme.font.ui
             font.pixelSize: 14 * page.u
             leftPadding: 6 * page.u
             opacity: 0.9
@@ -305,11 +304,10 @@ Item {
                         radius: width / 2
                         color: Theme.alpha(Theme.surfaceContainerHighest, 0.92)
 
-                        Text {
+                        RyuText {
                             anchors.centerIn: parent
                             text: tile.index + 1
                             color: Theme.surfaceText
-                            font.family: Theme.font.ui
                             font.pixelSize: 11 * page.u
                         }
                     }
@@ -318,7 +316,7 @@ Item {
         }
 
         // Nombre de la ventana seleccionada
-        Text {
+        RyuText {
             width: parent.width
             height: 22 * page.u
             horizontalAlignment: Text.AlignHCenter
@@ -326,14 +324,12 @@ Item {
             elide: Text.ElideRight
             text: page.selectedWindow ? page.selectedWindow.titulo : ""
             color: Theme.surfaceText
-            font.family: Theme.font.ui
             font.pixelSize: 15 * page.u
         }
 
-        Text {
+        RyuText {
             text: "Minimizadas"
             color: Theme.surfaceVariantText
-            font.family: Theme.font.ui
             font.pixelSize: 14 * page.u
             leftPadding: 6 * page.u
             opacity: 0.9

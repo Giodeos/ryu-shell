@@ -227,20 +227,18 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 1
 
-                Text {
+                RyuText {
                     width: root.width - 70
                     elide: Text.ElideRight
                     text: Network.wiredConnected ? Network.wiredName
                         : Network.wifiConnected ? Network.wifiName
                         : "Sin conexión"
-                    font.family: Theme.font.ui
                     font.pixelSize: Theme.font.sm
                     color: Theme.surfaceText
                 }
-                Text {
+                RyuText {
                     visible: Network.online
                     text: "Conectado" + (root.ip !== "" ? " · " + root.ip : "")
-                    font.family: Theme.font.ui
                     font.pixelSize: Theme.font.xs
                     color: Theme.secondary
                 }
@@ -274,9 +272,8 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
 
-                    Text {
+                    RyuText {
                         text: box.modelData.label
-                        font.family: Theme.font.ui
                         font.pixelSize: Theme.font.xs
                         color: Theme.surfaceVariantText
                     }
@@ -310,10 +307,9 @@ Column {
                 font.pixelSize: 16
                 color: Network.wifiEnabled ? Theme.primary : Theme.surfaceVariantText
             }
-            Text {
+            RyuText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Network.wifiEnabled ? "Wi-Fi encendido" : "Wi-Fi apagado"
-                font.family: Theme.font.ui
                 font.pixelSize: Theme.font.sm
                 color: Network.wifiEnabled ? Theme.surfaceText : Theme.surfaceVariantText
             }
@@ -364,12 +360,11 @@ Column {
                             font.pixelSize: 16
                             color: Theme.primary
                         }
-                        Text {
+                        RyuText {
                             anchors.verticalCenter: parent.verticalCenter
                             width: root.width - 90
                             elide: Text.ElideRight
                             text: net.modelData.ssid + (net.modelData.inUse ? " · conectado" : "")
-                            font.family: Theme.font.ui
                             font.pixelSize: Theme.font.sm
                             color: Theme.surfaceText
                         }
@@ -463,11 +458,10 @@ Column {
                         color: Theme.primary
                         opacity: Network.wifiBusy ? 0.6 : 1
 
-                        Text {
+                        RyuText {
                             id: connectText
                             anchors.centerIn: parent
                             text: "Conectar"
-                            font.family: Theme.font.ui
                             font.pixelSize: Theme.font.xs
                             font.weight: Theme.font.bold
                             color: Theme.primaryText
@@ -482,11 +476,10 @@ Column {
             }
         }
 
-        Text {
+        RyuText {
             visible: Network.wifiStatus !== ""
             leftPadding: 10
             text: Network.wifiStatus + (Network.wifiTarget !== "" ? " · " + Network.wifiTarget : "")
-            font.family: Theme.font.ui
             font.pixelSize: Theme.font.xs
             color: Network.wifiStatus === "No se pudo conectar" ? Theme.error : Theme.secondary
         }
@@ -508,11 +501,10 @@ Column {
             border.width: 1
             border.color: Theme.alpha(Theme.primary, 0.4)
 
-            Text {
+            RyuText {
                 id: refreshText
                 anchors.centerIn: parent
                 text: refreshBtn.busy ? "Buscando…" : "Actualizar"
-                font.family: Theme.font.ui
                 font.pixelSize: Theme.font.xs
                 color: Theme.surfaceText
             }
@@ -521,11 +513,10 @@ Column {
             TapHandler { onTapped: root.refreshNetworks() }
         }
 
-        Text {
+        RyuText {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             text: "Ajustes de red de KDE →"
-            font.family: Theme.font.ui
             font.pixelSize: Theme.font.xs
             color: setHover.hovered ? Theme.clockText : Theme.primary
 

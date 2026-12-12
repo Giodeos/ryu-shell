@@ -115,18 +115,16 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 1
 
-                Text {
+                RyuText {
                     width: root.width - 140
                     elide: Text.ElideRight
                     text: row.device ? (row.device.name || row.device.deviceName) : ""
-                    font.family: Theme.font.ui
                     font.pixelSize: Theme.font.sm
                     color: Theme.surfaceText
                 }
-                Text {
+                RyuText {
                     visible: row.status !== ""
                     text: row.status
-                    font.family: Theme.font.ui
                     font.pixelSize: Theme.font.xs
                     color: Theme.secondary
                 }
@@ -158,13 +156,12 @@ Column {
             TapHandler { onTapped: row.acted() }
         }
 
-        Text {
+        RyuText {
             visible: row.action !== "x" && row.action !== ""
             anchors.right: parent.right
             anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             text: row.action
-            font.family: Theme.font.ui
             font.pixelSize: Theme.font.xs
             font.weight: Theme.font.medium
             color: actHover.hovered ? Theme.clockText : Theme.primary
@@ -179,10 +176,9 @@ Column {
         width: parent.width
         height: 24
 
-        Text {
+        RyuText {
             anchors.verticalCenter: parent.verticalCenter
             text: root.on ? "Bluetooth activado" : "Bluetooth apagado"
-            font.family: Theme.font.ui
             font.pixelSize: Theme.font.sm
             color: Theme.surfaceText
         }
@@ -236,10 +232,9 @@ Column {
         width: parent.width
         spacing: 0
 
-        Text {
+        RyuText {
             leftPadding: 10
             text: "ENCONTRADOS"
-            font.family: Theme.font.ui
             font.pixelSize: Theme.font.xs
             font.letterSpacing: 0.6
             color: Theme.surfaceVariantText
@@ -272,11 +267,10 @@ Column {
             border.width: 1
             border.color: Theme.alpha(Theme.primary, 0.4)
 
-            Text {
+            RyuText {
                 id: scanText
                 anchors.centerIn: parent
                 text: scanBtn.scanning ? "Detener" : "Buscar"
-                font.family: Theme.font.ui
                 font.pixelSize: Theme.font.xs
                 color: Theme.surfaceText
             }
@@ -285,11 +279,10 @@ Column {
             TapHandler { onTapped: if (root.adapter) root.adapter.discovering = !root.adapter.discovering }
         }
 
-        Text {
+        RyuText {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             text: "Ajustes de KDE →"
-            font.family: Theme.font.ui
             font.pixelSize: Theme.font.xs
             color: setHover.hovered ? Theme.clockText : Theme.primary
 
