@@ -8,6 +8,7 @@ Item {
 
     property string title: ""
     property int percent: 0
+    property string valueText: ""     // si se indica, reemplaza el "N %"
     signal picked(int value)
 
     width: parent ? parent.width : 500
@@ -34,7 +35,7 @@ Item {
     RyuText {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        text: Math.round(bar.shownValue * 100) + " %"
+        text: root.valueText !== "" ? root.valueText : Math.round(bar.shownValue * 100) + " %"
         color: Theme.surfaceVariantText
         font.pixelSize: Theme.font.sm
     }

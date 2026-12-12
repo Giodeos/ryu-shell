@@ -59,6 +59,11 @@ Singleton {
                 property string icons: "Symbols Nerd Font"
                 property string titleDragon: "Cinzel"
                 property string titlePacman: "Press Start 2P"
+                property string mode: "ryu"            // ryu | kde (seguir a KDE)
+                property int scale: 100                // % del tamano (80-130)
+                property bool bold: false              // sube un nivel de grosor
+                property bool italic: false
+                property real spacing: 0               // espaciado entre letras (px)
             }
 
             property JsonObject bar: JsonObject {
@@ -269,6 +274,11 @@ Singleton {
         readonly property string icons: settings.fonts.icons
         readonly property string titleDragon: settings.fonts.titleDragon
         readonly property string titlePacman: settings.fonts.titlePacman
+        readonly property string textMode: settings.fonts.mode
+        readonly property real textScale: settings.fonts.scale / 100
+        readonly property bool textBold: settings.fonts.bold
+        readonly property bool textItalic: settings.fonts.italic
+        readonly property real textSpacing: settings.fonts.spacing
 
         readonly property int xs: 11
         readonly property int sm: 13

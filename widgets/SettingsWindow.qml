@@ -25,7 +25,7 @@ PanelWindow {
     readonly property var sections: [
         { id: "appearance", label: "Apariencia" },
         { id: "bar", label: "Barra" },
-        { id: "fonts", label: "Fuentes" },
+        { id: "fonts", label: "Textos" },
         { id: "clock", label: "Reloj" },
         { id: "windows", label: "Ventanas" },
         { id: "toggles", label: "Interruptores" },
@@ -34,7 +34,7 @@ PanelWindow {
     ]
     readonly property string section: SettingsPanel.section
 
-    readonly property string repo: "https://github.com/Giodeos/ryu-shell"
+    readonly property string repo: "https://github.com/Giodeos/RyuShell"
 
     // Se cierra el panel para que no tape el navegador (el borrador se conserva)
     function openLink(url) {
@@ -259,8 +259,59 @@ PanelWindow {
                         }
                     }
 
+                    // ---------- Textos ----------
+                    Column {
+                        visible: root.section === "fonts"
+                        width: parent.width
+                        spacing: Theme.spacing.lg
+
+                        SettingsChips {
+                            title: "Fuente"
+                            current: SettingsPanel.textMode
+                            options: [{ id: "ryu", label: "Ryu Shell" }, { id: "kde", label: "Seguir a KDE" }]
+                            onPicked: id => SettingsPanel.stage("fonts.mode", id)
+                        }
+                        SettingsChips {
+                            visible: SettingsPanel.textMode === "ryu"
+                            title: "Tipo de letra"
+                            current: SettingsPanel.textFamily
+                            options: [{ id: "Space Grotesk", label: "Space Grotesk" }, { id: "Outfit", label: "Outfit" }, { id: "Rubik", label: "Rubik" }, { id: "Inter", label: "Inter" }]
+                            onPicked: id => SettingsPanel.stage("fonts.ui", id)
+                        }
+                        RyuText {
+                            visible: SettingsPanel.textMode === "kde"
+                            text: "Usará la fuente que tengas en KDE (llega en un próximo paso)."
+                            color: Theme.surfaceVariantText
+                            font.pixelSize: Theme.font.md
+                        }
+                        SettingsSlider {
+                            title: "Tamaño"
+                            percent: Math.round((SettingsPanel.textScale - 80) * 2)
+                            valueText: SettingsPanel.textScale + " %"
+                            onPicked: v => SettingsPanel.stage("fonts.scale", 80 + Math.round(v / 2))
+                        }
+                        SettingsChips {
+                            title: "Grosor"
+                            current: SettingsPanel.textBold ? "on" : "off"
+                            options: [{ id: "off", label: "Normal" }, { id: "on", label: "Negrita" }]
+                            onPicked: id => SettingsPanel.stage("fonts.bold", id === "on")
+                        }
+                        SettingsChips {
+                            title: "Estilo"
+                            current: SettingsPanel.textItalic ? "on" : "off"
+                            options: [{ id: "off", label: "Normal" }, { id: "on", label: "Cursiva" }]
+                            onPicked: id => SettingsPanel.stage("fonts.italic", id === "on")
+                        }
+                        SettingsSlider {
+                            title: "Espaciado"
+                            percent: Math.round(SettingsPanel.textSpacing / 3 * 100)
+                            valueText: SettingsPanel.textSpacing.toFixed(1) + " px"
+                            onPicked: v => SettingsPanel.stage("fonts.spacing", Math.round(v * 0.3) / 10)
+                        }
+                    }
+
                     RyuText {
-                        visible: root.section !== "appearance" && root.section !== "bar"
+                        visible: root.section !== "fonts" && root.section !== "appearance" && root.section !== "bar"
                         text: "Esta sección llega en un próximo paso."
                         color: Theme.surfaceVariantText
                         font.pixelSize: Theme.font.md
@@ -289,7 +340,7 @@ PanelWindow {
             // ---------- Botones ----------
             Item {
                 id: footer
-                readonly property bool saves: root.section === "appearance" || root.section === "bar"
+                readonly property bool saves: root.section === "fonts" || root.section === "appearance" || root.section === "bar"
                 x: side.x + side.width + Theme.spacing.lg + 1
                 y: panel.height - height
                 width: panel.width - x

@@ -41,7 +41,13 @@ Singleton {
             "appearance.barTintPercent": Theme.barTintPercent,
             "appearance.panelOpacity": Theme.panelOpacityPercent,
             "bar.design": Theme.barDesign,
-            "bar.position": Theme.barPosition
+            "bar.position": Theme.barPosition,
+            "fonts.mode": Theme.font.textMode,
+            "fonts.ui": Theme.font.ui,
+            "fonts.scale": Math.round(Theme.font.textScale * 100),
+            "fonts.bold": Theme.font.textBold,
+            "fonts.italic": Theme.font.textItalic,
+            "fonts.spacing": Theme.font.textSpacing
         })[name];
     }
     function stage(name, value) {
@@ -58,6 +64,13 @@ Singleton {
     readonly property int panelOpacityPercent: root.pick("appearance.panelOpacity", Theme.panelOpacityPercent)
     readonly property string design: root.pick("bar.design", Theme.barDesign)
     readonly property string position: root.pick("bar.position", Theme.barPosition)
+
+    readonly property string textMode: root.pick("fonts.mode", Theme.font.textMode)
+    readonly property string textFamily: root.pick("fonts.ui", Theme.font.ui)
+    readonly property int textScale: root.pick("fonts.scale", Math.round(Theme.font.textScale * 100))
+    readonly property bool textBold: root.pick("fonts.bold", Theme.font.textBold)
+    readonly property bool textItalic: root.pick("fonts.italic", Theme.font.textItalic)
+    readonly property real textSpacing: root.pick("fonts.spacing", Theme.font.textSpacing)
 
     readonly property int barOpacitySetting: root.pick("appearance.barOpacity", Theme.barOpacitySetting)
     readonly property int barOpacityPercent: root.barOpacitySetting >= 0
@@ -84,7 +97,11 @@ Singleton {
                 "appearance.matugenScheme": "vibrant", "appearance.barOpacity": -1,
                 "appearance.barTintPercent": 30, "appearance.panelOpacity": 97
             },
-            "bar": { "bar.design": "ryuketsu", "bar.position": "top" }
+            "bar": { "bar.design": "ryuketsu", "bar.position": "top" },
+            "fonts": {
+                "fonts.mode": "ryu", "fonts.ui": "Space Grotesk", "fonts.scale": 100,
+                "fonts.bold": false, "fonts.italic": false, "fonts.spacing": 0
+            }
         }[root.section];
         for (const name in factory) root.stage(name, factory[name]);
     }

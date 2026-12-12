@@ -15,7 +15,12 @@
     "clock": "Outfit",
     "icons": "Symbols Nerd Font",
     "titleDragon": "Cinzel",
-    "titlePacman": "Press Start 2P"
+    "titlePacman": "Press Start 2P",
+    "mode": "ryu",
+    "scale": 100,
+    "bold": false,
+    "italic": false,
+    "spacing": 0
   },
   "clock": {
     "style": "2",
