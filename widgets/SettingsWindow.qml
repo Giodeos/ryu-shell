@@ -152,7 +152,7 @@ PanelWindow {
                 Column {
                     id: content
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: Math.min(1100, view.width - 2 * Theme.spacing.xl)
+                    width: root.section === "fonts" ? view.width - 2 * Theme.spacing.xl : Math.min(1100, view.width - 2 * Theme.spacing.xl)
                     spacing: Theme.spacing.xl
 
                     // ---------- Vista previa ----------
@@ -260,22 +260,27 @@ PanelWindow {
                     }
 
                     // ---------- Textos ----------
-                    Column {
+                    Row {
                         visible: root.section === "fonts"
                         width: parent.width
+                        spacing: Theme.spacing.xl
+
+                    Column {
+                        id: textControls
+                        width: 560
                         spacing: Theme.spacing.lg
 
-                        SettingsChips {
+                        SettingsDropdown {
                             title: "Fuente"
                             current: SettingsPanel.textMode
                             options: [{ id: "ryu", label: "Ryu Shell" }, { id: "kde", label: "Seguir a KDE" }]
                             onPicked: id => SettingsPanel.stage("fonts.mode", id)
                         }
-                        SettingsChips {
+                        SettingsDropdown {
                             visible: SettingsPanel.textMode === "ryu"
                             title: "Tipo de letra"
                             current: SettingsPanel.textFamily
-                            options: [{ id: "Space Grotesk", label: "Space Grotesk" }, { id: "Outfit", label: "Outfit" }, { id: "Rubik", label: "Rubik" }, { id: "Inter", label: "Inter" }]
+                            options: [{ id: "Space Grotesk", label: "Space Grotesk", font: "Space Grotesk" }, { id: "Outfit", label: "Outfit", font: "Outfit" }, { id: "Rubik", label: "Rubik", font: "Rubik" }, { id: "Inter", label: "Inter", font: "Inter" }]
                             onPicked: id => SettingsPanel.stage("fonts.ui", id)
                         }
                         RyuText {
@@ -296,13 +301,13 @@ PanelWindow {
                             valueText: SettingsPanel.textScale + " %"
                             onPicked: v => SettingsPanel.stage("fonts.scale", 80 + Math.round(v / 2))
                         }
-                        SettingsChips {
+                        SettingsDropdown {
                             title: "Grosor"
                             current: SettingsPanel.textBold ? "on" : "off"
                             options: [{ id: "off", label: "Normal" }, { id: "on", label: "Negrita" }]
                             onPicked: id => SettingsPanel.stage("fonts.bold", id === "on")
                         }
-                        SettingsChips {
+                        SettingsDropdown {
                             title: "Estilo"
                             current: SettingsPanel.textItalic ? "on" : "off"
                             options: [{ id: "off", label: "Normal" }, { id: "on", label: "Cursiva" }]
@@ -314,6 +319,31 @@ PanelWindow {
                             valueText: SettingsPanel.textSpacing.toFixed(1) + " px"
                             onPicked: v => SettingsPanel.stage("fonts.spacing", Math.round(v * 0.3) / 10)
                         }
+                    }
+
+                    Item {
+                        id: kdeSlot
+                        // Espacio reservado a la derecha: la vista previa y, en modo KDE,
+                        // la ventana de ajustes de KDE se abre justo encima.
+                        width: Math.max(480, parent.width - textControls.width - parent.spacing)
+                        height: preview.height + Theme.spacing.md + texts.height
+
+                        SettingsPreview {
+                            id: preview
+                            interactive: true
+                            design: SettingsPanel.design
+                            position: SettingsPanel.position
+                            virtualWidth: 1280
+                            width: Math.min(kdeSlot.width, Math.round(view.height * 0.5 * 16 / 9))
+                            height: Math.round(width * 9 / 16)
+                        }
+
+                        SettingsTextPreview {
+                            id: texts
+                            y: preview.height + Theme.spacing.md
+                            width: preview.width
+                        }
+                    }
                     }
 
                     RyuText {
