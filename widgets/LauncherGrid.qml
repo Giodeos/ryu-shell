@@ -136,7 +136,7 @@ Item {
                                 : Quickshell.iconPath(slot.item.icon, "application-x-executable")) : ""
                     }
 
-                    Text {
+                    RyuText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: icon.y + icon.height + root.tile * 0.06
                         width: root.tile * 0.8
@@ -148,7 +148,6 @@ Item {
                         elide: Text.ElideRight
                         lineHeight: 0.9
                         text: slot.item ? slot.item.name : ""
-                        font.family: Theme.font.ui
                         font.pixelSize: Math.max(11, Math.round(root.tile * 0.1))
                         color: slot.current ? Theme.clockText : Theme.alpha(Theme.clockText, 0.8)
                     }
@@ -183,11 +182,10 @@ Item {
             }
         }
 
-        Text {
+        RyuText {
             visible: root.items.length === 0
             anchors.centerIn: parent
             text: "Sin resultados"
-            font.family: Theme.font.ui
             font.pixelSize: Math.max(13, Math.round(24 * root.u))
             color: Theme.alpha(Theme.clockText, 0.8)
         }
@@ -227,13 +225,12 @@ Item {
         color: Theme.alpha(Theme.shadow, root.query !== "" ? 0.24 : 0.12)
         Behavior on color { ColorAnimation { duration: Theme.anim.fast } }
 
-        Text {
+        RyuText {
             anchors.verticalCenter: parent.verticalCenter
             x: parent.height * 0.5
             width: parent.width - parent.height
             elide: Text.ElideLeft
             text: "→   " + (root.query !== "" ? root.query : "Buscar")
-            font.family: Theme.font.ui
             font.pixelSize: Math.max(13, Math.round(22 * root.u))
             color: Theme.alpha(Theme.clockText, root.query !== "" ? 0.85 : 0.35)
         }

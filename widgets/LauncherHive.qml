@@ -367,7 +367,7 @@ Item {
                     source: cell.item ? root.iconSource(cell.item.icon, "application-x-executable") : ""
                 }
 
-                Text {
+                RyuText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: root.hexR * 1.06
                     width: root.hexR * 1.3
@@ -380,7 +380,6 @@ Item {
                     elide: Text.ElideRight
                     lineHeight: 0.9
                     text: cell.item ? cell.item.name : ""
-                    font.family: Theme.font.ui
                     font.pixelSize: Math.max(11, Math.round(root.hexR * 0.19))
                     color: cell.cur ? Theme.clockText : Theme.alpha(Theme.clockText, 0.8)
                 }
@@ -488,13 +487,12 @@ Item {
                 source: root.centerItem ? root.iconSource(root.centerItem.icon, "folder") : ""
             }
 
-            Text {
+            RyuText {
                 y: root.coreR * 1.44
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 text: root.centerItem ? root.centerItem.name : ""
-                font.family: Theme.font.ui
                 font.pixelSize: Math.max(13, Math.round(root.coreR * 0.24))
                 color: Theme.clockText
             }
@@ -535,35 +533,32 @@ Item {
         scale: 0.85 + 0.15 * opacity
         Behavior on opacity { NumberAnimation { duration: Theme.anim.normal } }
 
-        Text {
+        RyuText {
             anchors.verticalCenter: parent.verticalCenter
             x: parent.height * 0.5
             width: parent.width - parent.height
             elide: Text.ElideLeft
             text: "→   " + (root.query !== "" ? root.query : "Buscar")
-            font.family: Theme.font.ui
             font.pixelSize: Math.max(13, Math.round(26 * root.u))
             color: Theme.alpha(Theme.clockText, root.query !== "" ? 0.9 : 0.45)
         }
     }
 
-    Text {
+    RyuText {
         visible: root.query !== "" && root.items.length === 0
         x: root.cx - width / 2
         y: root.cy + 52 * root.u
         text: "Sin resultados"
-        font.family: Theme.font.ui
         font.pixelSize: Math.max(13, Math.round(22 * root.u))
         color: Theme.alpha(Theme.clockText, 0.8)
     }
 
     // Cuando hay más de una página
-    Text {
+    RyuText {
         visible: root.pages > 1
         x: root.cx - width / 2
         y: root.height - root.padB + 18 * root.u
         text: (root.page + 1) + " / " + root.pages
-        font.family: Theme.font.ui
         font.pixelSize: Math.max(12, Math.round(18 * root.u))
         color: Theme.alpha(Theme.clockText, 0.6)
     }

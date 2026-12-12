@@ -506,13 +506,12 @@ PanelWindow {
             radius: height / 2
             color: Theme.alpha(Theme.shadow, 0.22)
 
-            Text {
+            RyuText {
                 anchors.verticalCenter: parent.verticalCenter
                 x: parent.height * 0.5
                 width: parent.width - parent.height
                 elide: Text.ElideLeft
                 text: "→   " + root.query
-                font.family: Theme.font.ui
                 font.pixelSize: Math.max(13, Math.round(24 * root.u))
                 color: Theme.alpha(Theme.clockText, 0.8)
             }
@@ -680,12 +679,11 @@ PanelWindow {
                 mipmap: true
             }
 
-            Text {
+            RyuText {
                 visible: root.query !== "" && root.full[0].length === 0
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: sky.middle.y + root.layout.core * 0.62
                 text: "Sin resultados"
-                font.family: Theme.font.ui
                 font.pixelSize: Math.max(13, Math.round(24 * root.u))
                 color: Theme.clockText
             }

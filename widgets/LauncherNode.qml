@@ -78,7 +78,7 @@ Item {
         }
 
         // Franja ancha del hexágono; la letra se achica si no cabe
-        Text {
+        RyuText {
             id: label
             visible: root.named
             anchors.horizontalCenter: parent.horizontalCenter
@@ -92,7 +92,6 @@ Item {
             elide: Text.ElideRight
             lineHeight: 0.9
             text: root.item ? root.item.name : ""
-            font.family: Theme.font.ui
             font.pixelSize: Math.max(9, Math.round(root.size * 0.11))
             color: root.current ? Theme.clockText : Theme.alpha(Theme.clockText, 0.78)
         }
