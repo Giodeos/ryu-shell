@@ -14,12 +14,18 @@ import qs.services
 //  Brillo solo aparece si KDE controla el monitor (DDC/CI).
 //  La barra la dibuja RyuLevelBar (estilo único del shell).
 //  El % usa NumStyle.compact.
+//  fakeBars: barras de apps de ejemplo (solo las usa la vista
+//  previa de Ajustes; en la shell real queda vacía).
 // ============================================================
 
 Row {
     id: root
 
     spacing: Theme.spacing.sm
+
+    // Apps de ejemplo para la vista previa:
+    // [{ icon: "spotify", value: 0.7 }]
+    property var fakeBars: []
 
     readonly property int barLength: 150
     readonly property int colWidth: 46
@@ -152,7 +158,7 @@ Row {
 
     // ---------- Aplicaciones (solo las que suenan) ----------
     Rectangle {
-        visible: AppAudio.apps.length > 0
+        visible: AppAudio.apps.length > 0 || root.fakeBars.length > 0
         width: 1
         height: volBar.height
         color: Theme.alpha(Theme.surfaceVariantText, 0.3)
@@ -172,6 +178,21 @@ Row {
             iconSource: Quickshell.iconPath(AppAudio.iconFor(appBar.modelData), true)
             onSetTo: v => AppAudio.setVolume(appBar.modelData, v)
             onIconTapped: AppAudio.toggleMute(appBar.modelData)
+        }
+    }
+
+    // ---------- Apps de ejemplo (solo vista previa) ----------
+    Repeater {
+        model: root.fakeBars
+
+        delegate: VBar {
+            id: fakeBar
+            required property var modelData
+
+            value: fakeBar.modelData.value
+            tint: Theme.primary
+            glyph: 0xF075A
+            iconSource: Quickshell.iconPath(fakeBar.modelData.icon, true) || ""
         }
     }
 }

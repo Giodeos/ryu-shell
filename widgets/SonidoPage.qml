@@ -14,12 +14,18 @@ import qs.services
 //    APLICACIONES  → cada app que suena (clic en ícono = silencio)
 //    ENTRADA       → micrófono en uso
 //  Silenciar / Quitar silencio · Ajustes de sonido de KDE.
+//  fakeSinks: dispositivos de ejemplo que se agregan a la lista
+//  (solo los usa la vista previa de Ajustes; en la shell real
+//  queda vacía).
 // ============================================================
 
 Column {
     id: root
 
     spacing: Theme.spacing.md
+
+    // Dispositivos de ejemplo para la vista previa: [{ description: "..." }]
+    property var fakeSinks: []
 
     // Mientras esta pestaña está abierta no sale el aviso en pantalla
     Component.onCompleted: Osd.menuUsers++
@@ -55,7 +61,7 @@ Column {
         spacing: 2
 
         Repeater {
-            model: root.sinks
+            model: root.sinks.concat(root.fakeSinks)
 
             delegate: Rectangle {
                 id: dev

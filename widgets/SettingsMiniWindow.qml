@@ -7,6 +7,9 @@ import qs.services
 // margen (pad) que tendria en su ventana real. zoom = escala sobre el
 // tamano real. Es ambito de texto: todo RyuText de adentro lee el borrador
 // del panel. Bloquea el mouse para no tocar servicios reales.
+// targetHeight / targetWidth > 0 fuerzan el tamano de la ventana (para
+// igualar varias). autoHeight = alto que tendria sin forzarlo.
+// centerContent: centra el contenido en vertical si sobra espacio.
 Item {
     id: root
 
@@ -14,6 +17,9 @@ Item {
         property string title: ""
         property real zoom: 0.6
         property real pad: Theme.spacing.lg
+        property real targetHeight: 0
+        property real targetWidth: 0
+        property bool centerContent: false
 
         property real naturalWidth: inner.width + 2 * root.pad
         property real naturalHeight: inner.height + 2 * root.pad
@@ -21,6 +27,7 @@ Item {
 
         readonly property real k: root.naturalWidth > 0 ? root.shownWidth / root.naturalWidth : 1
         readonly property real headerH: 22
+        readonly property real autoHeight: root.headerH + Math.round(root.naturalHeight * root.k)
 
         // ---- Ambito de texto (lo lee RyuText) ----
         readonly property bool textScope: true
@@ -31,8 +38,8 @@ Item {
         readonly property bool scopeItalic: SettingsPanel.textItalic
         readonly property real scopeSpacing: SettingsPanel.textSpacing
 
-        width: root.shownWidth
-        height: root.headerH + Math.round(root.naturalHeight * root.k)
+        width: root.targetWidth > 0 ? root.targetWidth : root.shownWidth
+        height: root.targetHeight > 0 ? root.targetHeight : root.autoHeight
 
         Rectangle {
             anchors.fill: parent
@@ -61,6 +68,9 @@ Item {
 
             Item {
                 id: holder
+                y: root.centerContent
+                ? Math.max(0, (view.height - root.naturalHeight * root.k) / 2)
+                : 0
                 width: root.naturalWidth
                 height: root.naturalHeight
                 scale: root.k

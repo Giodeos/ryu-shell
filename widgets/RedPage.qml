@@ -17,12 +17,19 @@ import qs.services
 //  se cierre el menú, corta rápido si la clave no sirve y
 //  borra el registro de una red nueva que falló).
 //  Solo mide la velocidad mientras la pestaña está abierta.
+//  fakeNetworks: redes de ejemplo que se agregan a la lista
+//  (solo las usa la vista previa de Ajustes; en la shell real
+//  queda vacía).
 // ============================================================
 
 Column {
     id: root
 
     spacing: Theme.spacing.md
+
+    // Redes de ejemplo para la vista previa:
+    // [{ inUse: false, ssid: "...", signal: 60, secure: true }]
+    property var fakeNetworks: []
 
     // ---------- Conexión principal: interfaz e IP ----------
     property string iface: ""
@@ -126,7 +133,7 @@ Column {
     Process {
         id: scanProc
         command: ["nmcli", "-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list",
-                  "--rescan", root.firstScan ? "no" : root.forceScan ? "yes" : "auto"]
+        "--rescan", root.firstScan ? "no" : root.forceScan ? "yes" : "auto"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const seen = {};
@@ -142,7 +149,7 @@ Column {
                         inUse: f[0] === "*",
                         ssid: ssid,
                         signal: Number(f[2]) || 0,
-                        secure: (f[3] || "") !== "" && f[3] !== "--"
+                              secure: (f[3] || "") !== "" && f[3] !== "--"
                     });
                 }
                 list.sort((a, b) => (b.inUse - a.inUse) || (b.signal - a.signal));
@@ -231,8 +238,8 @@ Column {
                     width: root.width - 70
                     elide: Text.ElideRight
                     text: Network.wiredConnected ? Network.wiredName
-                        : Network.wifiConnected ? Network.wifiName
-                        : "Sin conexión"
+                    : Network.wifiConnected ? Network.wifiName
+                    : "Sin conexión"
                     size: Theme.font.sm
                     color: Theme.surfaceText
                 }
@@ -330,7 +337,7 @@ Column {
         spacing: 2
 
         Repeater {
-            model: root.networks
+            model: root.networks.concat(root.fakeNetworks)
 
             delegate: Column {
                 id: net
@@ -344,8 +351,8 @@ Column {
                     height: 31
                     radius: Theme.radius.md
                     color: net.modelData.inUse || net.isSelected ? Theme.alpha(Theme.primary, 0.16)
-                         : netHover.hovered ? Theme.alpha(Theme.primary, 0.08)
-                         : "transparent"
+                    : netHover.hovered ? Theme.alpha(Theme.primary, 0.08)
+                    : "transparent"
 
                     Row {
                         anchors.left: parent.left

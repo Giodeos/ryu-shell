@@ -28,12 +28,19 @@ import qs.services
 //  Solo mide mientras esta página existe (pestaña abierta).
 //  Números con NumStyle: level (temperaturas, mouse, brillo),
 //  detail (uso bajo los anillos), list (Más consumo).
+//  fakeApps: filas de ejemplo que se agregan a "Más consumo"
+//  (solo las usa la vista previa de Ajustes; en la shell real
+//  queda vacía).
 // ============================================================
 
 Column {
     id: root
 
     spacing: Theme.spacing.md
+
+    // Filas de ejemplo para la vista previa:
+    // [{ name: "Firefox", cpu: "0,4%", ram: "512 MiB" }]
+    property var fakeApps: []
 
     // ---------- Activar las lecturas solo mientras se ve ----------
     // (y mientras se ve, no sale el aviso en pantalla)
@@ -434,7 +441,7 @@ Column {
         }
 
         Repeater {
-            model: root.topApps
+            model: root.topApps.concat(root.fakeApps)
 
             delegate: Rectangle {
                 id: appRow
